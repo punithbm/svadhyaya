@@ -25,9 +25,9 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
               <ul class="vids">
                 {s.videos.map((v) => (
                   <li>
-                    <a href={yt(v.id)} rel="noopener">
+                    <a href={yt(v.id)} rel="noopener" data-vid={v.id} data-vtitle={v.title}>
                       <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" width="160" height="90" />
-                      <span><b>{v.title}</b><span class="muted small">{v.mins} min · YouTube</span></span>
+                      <span><b>{v.title}</b><span class="muted small">{v.mins} min <span class="vpos"></span></span></span>
                     </a>
                   </li>
                 ))}
@@ -82,6 +82,9 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .vids img { width: 120px; height: 68px; object-fit: cover; border-radius: 5px; flex: none; }
   .vids span { display: flex; flex-direction: column; min-width: 0; }
   .vids b { line-height: 1.3; }
+  .vids a[data-playing] { border-color: var(--sage); background: var(--sage-soft); }
+  .vids a[data-watched] b::after { content: ' ✓'; color: var(--sage); }
+  .vpos { color: var(--sage); }
   @media (max-width: 640px) {
     .steps { margin-top: 32px; }
     .steps > li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 24px 0; }
@@ -104,3 +107,33 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .gl dd { margin: 0; color: var(--ink-2); }
   .gsa { font-family: var(--deva); color: var(--muted); margin-left: 6px; }
 </style>
+
+<script>
+  import { manager, posOf, watchedSet } from '../lib/player';
+  import { fmtTime } from '../lib/time';
+  let off: (() => void) | null = null;
+  document.addEventListener('astro:before-swap', () => { off?.(); off = null; });
+  document.addEventListener('astro:page-load', () => {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.vids a[data-vid]');
+    if (!links.length) return;
+    const m = manager();
+    if (!m) return;
+    const paint = () => {
+      const w = watchedSet();
+      links.forEach((a) => {
+        const id = a.dataset.vid!;
+        a.toggleAttribute('data-playing', m.playing && m.id === id);
+        a.toggleAttribute('data-watched', w.has(id));
+        const p = posOf(id);
+        a.querySelector('.vpos')!.textContent = p > 10 ? `· ▸ ${fmtTime(p)}` : '';
+      });
+    };
+    paint();
+    off = m.onChange(paint) as () => void;
+    links.forEach((a) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still opens YouTube in a new tab
+      e.preventDefault();
+      m.play(a.dataset.vid!, undefined, { title: a.dataset.vtitle!, href: '/start' }, null);
+    }));
+  });
+</script>
