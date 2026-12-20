@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import T from '../components/T.astro';
+import MiniPlayer from '../components/MiniPlayer.astro';
+import { ClientRouter } from 'astro:transitions';
 const { title, description = 'Read the Bhagavad Gita verse by verse, with Swami Sarvapriyananda’s classes and a chanting practice player. In English and Kannada.' } = Astro.props;
 const fullTitle = title ? `${title} · Svādhyāya` : 'Svādhyāya · The Bhagavad Gita, read with a teacher';
 const path = Astro.url.pathname;
@@ -27,7 +29,23 @@ const toggles = `
     <meta name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e1a15" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ClientRouter fallback="swap" />
     <script is:inline>
+      window.__applyPrefs = (d) => {
+        try {
+          const l = localStorage.getItem('lang');
+          const s = localStorage.getItem('script');
+          if (l) d.dataset.lang = l;
+          else if ((navigator.language || '').startsWith('kn')) d.dataset.lang = 'kn';
+          if (s) d.dataset.script = s;
+          else if (d.dataset.lang === 'kn') d.dataset.script = 'kn';
+          d.lang = d.dataset.lang;
+        } catch (e) {}
+      };
+      if (!window.__prefsHooked) {
+        window.__prefsHooked = true;
+        document.addEventListener('astro:before-swap', (e) => window.__applyPrefs(e.newDocument.documentElement));
+      }
       try {
         const d = document.documentElement;
         const l = localStorage.getItem('lang');
@@ -60,6 +78,7 @@ const toggles = `
     <main>
       <slot />
     </main>
+    <MiniPlayer />
     <footer class="foot">
       <div class="wrap">
         <p>
@@ -88,7 +107,7 @@ const toggles = `
         if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
         if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
       });
-      sync();
+      document.addEventListener('astro:page-load', sync);
     </script>
   </body>
 </html>

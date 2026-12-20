@@ -83,13 +83,13 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .vids span { display: flex; flex-direction: column; }
   .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .ess { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
-  @media (max-width: 700px) { .ess { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .ess { grid-template-columns: minmax(0, 1fr); } }
   .ess-i { display: block; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); }
   .ess-i:hover { border-color: var(--ochre-soft); }
   .ess-i .ref { font: 400 0.95rem var(--hand); color: var(--ochre); }
   .gl { margin: 24px 0 0; }
   .gl > div { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
-  @media (max-width: 640px) { .gl > div { grid-template-columns: 1fr; gap: 2px; } }
+  @media (max-width: 640px) { .gl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   .gl dd { margin: 0; color: var(--ink-2); }
   .gsa { font-family: var(--deva); color: var(--muted); margin-left: 6px; }
 </style>

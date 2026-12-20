@@ -41,8 +41,7 @@ const info = chapterInfo[l.ch];
 </Base>
 <style>
   .cls { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; padding-bottom: 72px; align-items: start; }
-  .cls > div:first-child { position: sticky; top: 88px; }
-  @media (max-width: 960px) { .cls { grid-template-columns: 1fr; } .cls > div:first-child { position: static; } }
+  @media (max-width: 960px) { .cls { grid-template-columns: minmax(0, 1fr); } }
   .h-sm { font-size: 1.35rem; }
   .ra { padding: 22px 0; border-top: 1px solid var(--line); }
   .ra-ref { font: 400 1.1rem var(--serif); text-decoration: none; display: inline-block; margin-bottom: 6px; }

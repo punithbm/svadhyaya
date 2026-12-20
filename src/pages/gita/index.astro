@@ -42,12 +42,17 @@ import { chapterInfo } from '../../content/chapters';
 </style>
 <script>
   import counts from '../../data/chapters.json';
-  const f = document.querySelector<HTMLFormElement>('.goto')!;
+  import { navigate } from 'astro:transitions/client';
+  document.addEventListener('astro:page-load', () => {
+  const f = document.querySelector<HTMLFormElement>('.goto:not([data-init])');
+  if (!f) return;
+  f.dataset.init = '';
   f.addEventListener('submit', () => {
     const v = (f.querySelector('input') as HTMLInputElement).value.trim().replace(/[\s:,]+/, '.');
     const m = v.match(/^(\d{1,2})\.(\d{1,2})$/);
     const ok = m && +m[1] >= 1 && +m[1] <= 18 && +m[2] >= (m[1] === '13' ? 0 : 1) && +m[2] <= counts[+m[1] - 1].verses;
     (f.querySelector('.goto-err') as HTMLElement).hidden = !!ok;
-    if (ok) location.href = `/gita/${+m![1]}/${+m![2]}`;
+    if (ok) navigate(`/gita/${+m![1]}/${+m![2]}`);
+  });
   });
 </script>

@@ -21,7 +21,7 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
   <ol class="ps-list">
     {list.map((v) => (
       <li>
-        <a class="ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a>
+        <a class="ref" href={`/gita/${v.ch}/${v.n}`} data-learn-ref={v.ref}>{v.ref}</a>
         <Sloka verse={v} />
         <p class="gist i-en">{gist(v.en.sivananda)}</p>
         <p class="gist i-kn">{gist(v.knMeaning ?? v.en.sivananda)}</p>
@@ -29,10 +29,14 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
     ))}
   </ol>
 </section>
+<script>
+  import { paintLearned } from '../lib/progress';
+  document.addEventListener('astro:page-load', () => paintLearned());
+</script>
 <style>
+  .ref[data-learned]::after { content: ' ✓ learned'; color: var(--sage); font: 400 0.9rem var(--hand); }
   .ps { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; padding-bottom: 72px; align-items: start; }
   .ps-side { position: sticky; top: 88px; }
-  @media (max-width: 900px) { .ps { grid-template-columns: 1fr; } .ps-side { position: sticky; top: 64px; z-index: 5; background: var(--paper); padding-top: 8px; } .tips { display: none; } }
   .ps-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .ps-pick a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; text-decoration: none; color: var(--ink-2); background: var(--card); }
   .ps-pick a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -40,4 +44,11 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
   .ps-list li { padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 120px; }
   .ref { font: 400 1.05rem var(--serif); text-decoration: none; }
   .gist { color: var(--ink-2); font-size: 0.96rem; margin: 8px 0 0; }
+  @media (max-width: 900px) {
+    .ps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .ps-side { position: static; }
+    .tips { display: none; }
+    .ps-pick { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin: 0 -18px 14px; padding-left: 18px; padding-right: 18px; scrollbar-width: none; }
+    .ps-pick a { flex: none; padding: 7px 13px; }
+  }
 </style>

@@ -49,6 +49,10 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
         <Sloka verse={verse} />
         <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥</p>
       </div>
+      <button type="button" class="learn-btn" data-learn-ref={verse.ref} data-ref={verse.ref}>
+        <span class="lb-off"><T en="☐ I know this by heart" kn="☐ ಇದು ನನಗೆ ಬಾಯಿಪಾಠವಾಗಿದೆ" /></span>
+        <span class="lb-on"><T en="✓ Learned by heart" kn="✓ ಬಾಯಿಪಾಠವಾಗಿದೆ" /></span>
+      </button>
 
       <section class="v-sec">
         <h2 class="h-sm"><T en="Meaning" kn="ಅರ್ಥ" /></h2>
@@ -93,7 +97,7 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
 
 <style>
   .verse-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; padding-bottom: 40px; align-items: start; }
-  @media (max-width: 960px) { .verse-page { grid-template-columns: 1fr; gap: 36px; } }
+  @media (max-width: 960px) { .verse-page { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
   .v-head h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); margin-bottom: 18px; }
   .v-card { --step: 52px; --off: 16px; padding: 16px 28px 0 68px; }
   .v-card :global(.sloka) { padding-top: 0; }
@@ -102,13 +106,38 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
   .v-ref { margin: 0; font-family: var(--deva); }
   .v-sec { margin-top: 40px; }
   .h-sm { font-size: 1.35rem; margin-bottom: 14px; }
-  .v-side { position: sticky; top: 88px; }
-  @media (max-width: 960px) { .v-side { position: static; } .v-card { padding-left: 56px; } .v-tag { left: 48px; } }
+  @media (max-width: 960px) { .v-side { position: static; } }
+  @media (max-width: 640px) {
+    .v-card { --step: 44px; --off: 12px; padding: 12px 16px 0 40px; }
+    .v-tag { left: 34px; }
+    .v-ref { line-height: 44px; }
+    .v-card :global(.s-dev) { font-size: 1.3rem; }
+    .v-card :global(.s-kn) { font-size: 1.25rem; }
+    .v-card :global(.s-iast) { font-size: 1.05rem; }
+    .v-head h1 { margin-bottom: 14px; }
+    .v-sec { margin-top: 32px; }
+    .pn { padding-bottom: 32px; }
+  }
+  .learn-btn { margin-top: 14px; border: 1px dashed var(--line); background: none; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--ink-2); font-size: 0.92rem; }
+  .learn-btn .lb-on { display: none; }
+  .learn-btn[data-learned] { border-style: solid; border-color: var(--sage); color: var(--sage); background: var(--sage-soft); }
+  .learn-btn[data-learned] .lb-on { display: inline; }
+  .learn-btn[data-learned] .lb-off { display: none; }
   .pn { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; padding-bottom: 56px; }
 </style>
 
 <script>
+  import { toggleLearned, paintLearned, setLast } from '../../../lib/progress';
+  document.addEventListener('astro:page-load', () => {
+    const b = document.querySelector<HTMLButtonElement>('.learn-btn:not([data-init])');
+    if (!b) return;
+    b.dataset.init = '';
+    setLast(b.dataset.ref!);
+    paintLearned();
+    b.addEventListener('click', () => { toggleLearned(b.dataset.ref!); paintLearned(); });
+  });
   document.addEventListener('keydown', (e) => {
+    if (!document.querySelector('.verse-page')) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
     if (e.key === 'ArrowLeft') document.querySelector<HTMLAnchorElement>('a[rel=prev]')?.click();
     if (e.key === 'ArrowRight') document.querySelector<HTMLAnchorElement>('a[rel=next]')?.click();

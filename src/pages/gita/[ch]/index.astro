@@ -58,5 +58,5 @@ const lecs = c.lectures.map((id: string) => lectureById[id]);
   .ch-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; padding-bottom: 72px; }
   .ch-body aside { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
   .ch-body .lec { grid-template-columns: 44px 1fr auto; }
-  @media (max-width: 900px) { .ch-head, .ch-body { grid-template-columns: 1fr; } .ch-body aside { position: static; max-height: none; } }
+  @media (max-width: 900px) { .ch-head, .ch-body { grid-template-columns: minmax(0, 1fr); } .ch-body aside { position: static; max-height: none; } }
 </style>

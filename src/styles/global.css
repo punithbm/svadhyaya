@@ -98,11 +98,25 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
   .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 24px 16px; }
   .nav.open { display: flex; }
   .nav a { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-  .menu-btn { display: block; }
-  .top .toggles { display: none; }
-  .nav .toggles { display: flex; padding-top: 12px; }
+  .menu-btn { display: block; margin-left: 0; padding: 8px 12px; }
+  .top .wrap { gap: 10px; }
+  .top .wrap > .toggles { display: flex; margin-left: auto; }
+  .top .wrap > .toggles .seg + .seg { display: none; }
+  .nav .toggles { display: flex; padding-top: 14px; }
+  .seg button { padding: 8px 12px; font-size: 0.9rem; min-height: 36px; }
+  .nav a { padding: 13px 0; font-size: 1.05rem; }
 }
+@media (max-width: 380px) { .brand small { display: none; } }
 @media (min-width: 901px) { .nav .toggles { display: none; } }
+@media (max-width: 640px) {
+  body { font-size: 16.5px; }
+  .wrap { padding: 0 18px; }
+  .section { padding: 48px 0; }
+  .vlist a { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+  .lec { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .ruled::before { left: 26px; }
+  .chap-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* bits */
 .kicker { font: 400 1.25rem/1.2 var(--hand); color: var(--ochre); margin: 0 0 6px; }
@@ -121,8 +135,8 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .tag.translator { color: var(--ochre); }
 .section { padding: 72px 0; }
 .band { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; gap: 32px; } }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
 /* ruled card, like a notebook page */
 .ruled {
@@ -151,7 +165,7 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .sloka .s-dev { font: 500 clamp(1.35rem, 2.6vw, 1.75rem)/1.75 var(--deva); }
 .sloka .s-kn { font: 500 clamp(1.3rem, 2.5vw, 1.65rem)/1.8 var(--knserif); }
 .sloka .s-iast { font: italic 400 clamp(1.1rem, 2.1vw, 1.35rem)/1.7 Georgia, serif; }
-.sloka .line { display: block; }
+.sloka .line { display: block; overflow-wrap: break-word; }
 .ruled .sloka .s-dev, .ruled .sloka .s-kn, .ruled .sloka .s-iast { line-height: var(--step); }
 .sloka .line.on { background: linear-gradient(transparent 58%, var(--hl) 58%); }
 .sloka.small .s-dev { font-size: 1.12rem; line-height: 1.6; }
@@ -170,12 +184,12 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 
 .vlist { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
 .vlist li { border-bottom: 1px solid var(--line); }
-.vlist a { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 16px 4px; text-decoration: none; color: inherit; }
+.vlist a { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 16px 4px; text-decoration: none; color: inherit; }
 .vlist a:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
 .vlist .ref { font: 400 1.05rem/1.4 var(--serif); color: var(--ochre); }
 .vlist .gist { color: var(--ink-2); font-size: 0.96rem; margin-top: 4px; }
 
-.lec { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.lec { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid var(--line); }
 .lec .n { font: 400 1rem/1 var(--hand); color: var(--sage); }
 .lec a { color: var(--ink); text-decoration: none; font-weight: 600; }
 .lec a:hover { text-decoration: underline; }
@@ -186,3 +200,9 @@ footer.foot a { color: var(--ink-2); }
 .crumbs { font-size: 0.9rem; color: var(--muted); margin: 28px 0 8px; }
 .crumbs a { color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 360px) {
+  .top .wrap { gap: 6px; }
+  .brand b { font-size: 1.12rem; }
+  .brand .mark { width: 30px; height: 30px; }
+  .seg button { padding: 8px 9px; }
+}
