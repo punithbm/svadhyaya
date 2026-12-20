@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import { chapters } from '../../lib/data';
+import { chapterInfo } from '../../content/chapters';
+---
+<Base title="The Gita" description="All 18 chapters of the Bhagavad Gita, with notes and Swami Sarvapriyananda's classes.">
+  <section class="wrap section">
+    <p class="kicker"><T en="18 chapters · 700 verses" kn="18 ಅಧ್ಯಾಯಗಳು · 700 ಶ್ಲೋಕಗಳು" /></p>
+    <h1><T en="The Bhagavad Gita" kn="ಶ್ರೀಮದ್ ಭಗವದ್ಗೀತೆ" /></h1>
+    <p class="lede">
+      <T en="The green bar shows how much of each chapter Swami has taught so far in the New York series." kn="ಹಸಿರು ಪಟ್ಟಿ ನ್ಯೂಯಾರ್ಕ್ ಸರಣಿಯಲ್ಲಿ ಸ್ವಾಮೀಜಿ ಆ ಅಧ್ಯಾಯದ ಎಷ್ಟು ಭಾಗವನ್ನು ಈವರೆಗೆ ಬೋಧಿಸಿದ್ದಾರೆ ಎಂದು ತೋರಿಸುತ್ತದೆ." />
+    </p>
+    <form class="goto" action="/gita" onsubmit="return false">
+      <label for="goto-in"><T en="Go to a verse" kn="ಶ್ಲೋಕಕ್ಕೆ ಹೋಗಿ" /></label>
+      <input id="goto-in" inputmode="decimal" placeholder="2.47" autocomplete="off" />
+      <button class="btn sm" type="submit">→</button>
+      <span class="goto-err muted small" hidden><T en="Use chapter.verse, like 2.47" kn="ಅಧ್ಯಾಯ.ಶ್ಲೋಕ ಹೀಗೆ ಬರೆಯಿರಿ, ಉದಾ. 2.47" /></span>
+    </form>
+    <div class="chap-grid" style="margin-top:32px">
+      {chapters.map((c) => {
+        const i = chapterInfo[c.ch];
+        return (
+          <a class="chap" href={`/gita/${c.ch}`}>
+            <span class="num"><T en={`chapter ${c.ch}`} kn={`ಅಧ್ಯಾಯ ${c.ch}`} /></span>
+            <h3><T en={i.name.en} kn={i.name.kn} /></h3>
+            <div class="sa">{i.sa}</div>
+            <div class="muted small" style="margin-top:6px">
+              <T en={`${c.verses} verses · ${c.lectures.length} classes`} kn={`${c.verses} ಶ್ಲೋಕಗಳು · ${c.lectures.length} ತರಗತಿಗಳು`} />
+            </div>
+            <div class="bar"><i style={`width:${Math.round((c.taught / c.verses) * 100)}%`} /></div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</Base>
+<style>
+  .goto { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+  .goto label { font-weight: 600; }
+  .goto input { font: inherit; width: 110px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+</style>
+<script>
+  import counts from '../../data/chapters.json';
+  const f = document.querySelector<HTMLFormElement>('.goto')!;
+  f.addEventListener('submit', () => {
+    const v = (f.querySelector('input') as HTMLInputElement).value.trim().replace(/[\s:,]+/, '.');
+    const m = v.match(/^(\d{1,2})\.(\d{1,2})$/);
+    const ok = m && +m[1] >= 1 && +m[1] <= 18 && +m[2] >= (m[1] === '13' ? 0 : 1) && +m[2] <= counts[+m[1] - 1].verses;
+    (f.querySelector('.goto-err') as HTMLElement).hidden = !!ok;
+    if (ok) location.href = `/gita/${+m![1]}/${+m![2]}`;
+  });
+</script>

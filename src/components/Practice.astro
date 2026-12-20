@@ -1,0 +1,130 @@
+---
+import T from './T.astro';
+import type { Verse } from '../lib/data';
+const { verses, compact = false } = Astro.props as { verses: Verse[]; compact?: boolean };
+const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: v.kn })));
+---
+<div class:list={['practice', { compact }]} data-verses={payload}>
+  <div class="p-head">
+    <span class="tag verse"><T en="Recitation drill" kn="ಪಠಣ ಅಭ್ಯಾಸ" /></span>
+    <span class="p-voice muted small"></span>
+  </div>
+  <div class="p-controls">
+    <button class="btn p-go" type="button"><span class="p-go-label"><T en="▶ Start" kn="▶ ಆರಂಭಿಸಿ" /></span><span class="p-stop-label" hidden><T en="■ Stop" kn="■ ನಿಲ್ಲಿಸಿ" /></span></button>
+    <label><T en="Piece" kn="ತುಣುಕು" />
+      <select class="p-unit"><option value="line">½ verse</option><option value="quarter">¼ verse</option></select>
+    </label>
+    <label><T en="Repeat" kn="ಪುನರಾವರ್ತನೆ" />
+      <select class="p-reps"><option>1</option><option selected>2</option><option>3</option></select>
+    </label>
+    <label><T en="Your turn" kn="ನಿಮ್ಮ ಸರದಿ" />
+      <select class="p-pause"><option value="1">short</option><option value="1.4" selected>normal</option><option value="2">long</option></select>
+    </label>
+    <label><T en="Speed" kn="ವೇಗ" />
+      <select class="p-rate"><option value="0.6">slow</option><option value="0.75" selected>steady</option><option value="0.9">natural</option></select>
+    </label>
+  </div>
+  <div class="p-status" aria-live="polite">
+    <span class="p-dot"></span><span class="p-msg"><T en="Listen to a piece, say it back in the pause, then it repeats." kn="ಒಂದು ತುಣುಕನ್ನು ಕೇಳಿ, ವಿರಾಮದಲ್ಲಿ ಅದನ್ನು ಹೇಳಿ; ನಂತರ ಅದು ಮತ್ತೆ ಬರುತ್ತದೆ." /></span>
+  </div>
+  <p class="p-fine muted small">
+    <T en="This uses your device's Sanskrit or Hindi voice, not a recording. For Swami's own chanting, use the class player." kn="ಇದು ನಿಮ್ಮ ಸಾಧನದ ಸಂಸ್ಕೃತ/ಹಿಂದಿ ಧ್ವನಿಯನ್ನು ಬಳಸುತ್ತದೆ, ಧ್ವನಿಮುದ್ರಣವಲ್ಲ. ಸ್ವಾಮೀಜಿಯವರ ಸ್ವಂತ ಪಠಣಕ್ಕೆ ತರಗತಿ ಪ್ಲೇಯರ್ ಬಳಸಿ." />
+  </p>
+</div>
+
+<style>
+  .practice { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .p-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .p-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .p-controls label { display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--ink-2); }
+  .p-controls select { font: inherit; font-size: 0.9rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .p-status { display: flex; gap: 10px; align-items: center; margin-top: 14px; min-height: 28px; color: var(--ink-2); }
+  .p-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+  .practice[data-state='speak'] .p-dot { background: var(--ochre); animation: pulse 1s infinite; }
+  .practice[data-state='turn'] .p-dot { background: var(--sage); }
+  .p-msg :global(b) { font-family: var(--deva); font-weight: 600; color: var(--ink); }
+  .p-fine { margin: 10px 0 0; }
+  .compact .p-fine { display: none; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+</style>
+
+<script>
+  import { Drill, pickVoice, voicesReady } from '../lib/practice';
+  const kn = () => document.documentElement.dataset.lang === 'kn';
+  document.querySelectorAll<HTMLElement>('.practice').forEach(async (root) => {
+    const verses = JSON.parse(root.dataset.verses!);
+    const q = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const msg = q<HTMLElement>('.p-msg');
+    const voiceEl = q<HTMLElement>('.p-voice');
+    const go = q<HTMLButtonElement>('.p-go');
+    const saved = JSON.parse(localStorage.getItem('drill') || '{}');
+    for (const k of ['unit', 'reps', 'pause', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
+
+    if (!('speechSynthesis' in window)) {
+      voiceEl.textContent = 'No speech support in this browser';
+      go.disabled = true;
+      return;
+    }
+    await voicesReady();
+    const v = pickVoice();
+    voiceEl.textContent = v ? `Voice: ${v.name}` : 'No Sanskrit/Hindi voice found on this device';
+    if (!v) msg.textContent = kn()
+      ? 'ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಹಿಂದಿ/ಸಂಸ್ಕೃತ ಧ್ವನಿ ಇಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಹಿಂದಿ ಧ್ವನಿಯನ್ನು ಸೇರಿಸಿ (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi).'
+      : 'No Hindi or Sanskrit voice on this device. Add one in your system settings (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi; Android: Google speech services › Hindi).';
+
+    let drill: Drill | null = null;
+    const clearHl = () => document.querySelectorAll('.sloka .line.on').forEach((e) => e.classList.remove('on'));
+    const setRunning = (on: boolean) => {
+      q<HTMLElement>('.p-go-label').hidden = on;
+      q<HTMLElement>('.p-stop-label').hidden = !on;
+      if (!on) { root.dataset.state = ''; clearHl(); }
+    };
+    go.addEventListener('click', () => {
+      if (drill) { drill.stop(); drill = null; setRunning(false); return; }
+      const opts = {
+        unit: q<HTMLSelectElement>('.p-unit').value as 'line' | 'quarter',
+        reps: +q<HTMLSelectElement>('.p-reps').value,
+        pause: +q<HTMLSelectElement>('.p-pause').value,
+        rate: +q<HTMLSelectElement>('.p-rate').value,
+      };
+      localStorage.setItem('drill', JSON.stringify(opts));
+      drill = new Drill({
+        onVerse: (ref) => {
+          const el = document.querySelector(`.sloka[data-ref="${ref}"]`);
+          if (verses.length > 1) el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        },
+        onChunk: (ref, line, text, rep) => {
+          root.dataset.state = 'speak';
+          clearHl();
+          document.querySelectorAll(`.sloka[data-ref="${ref}"] .line`).forEach((e) => {
+            if (line == null || (e as HTMLElement).dataset.i === String(line)) e.classList.add('on');
+          });
+          msg.innerHTML = line == null
+            ? (kn() ? 'ಇಡೀ ಶ್ಲೋಕ, ಕೇಳಿ…' : 'Whole verse, listen…')
+            : `${kn() ? 'ಕೇಳಿ' : 'Listen'} ${rep ? `(${rep + 1})` : ''}: <b></b>`;
+          const b = msg.querySelector('b');
+          if (b) b.textContent = text;
+        },
+        onTurn: (s) => {
+          root.dataset.state = 'turn';
+          const end = performance.now() + s * 1000;
+          const draw = () => {
+            if (root.dataset.state !== 'turn') return;
+            const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+            msg.textContent = kn() ? `ನಿಮ್ಮ ಸರದಿ, ಈಗ ಹೇಳಿ… ${left}` : `Your turn, say it now… ${left}`;
+            if (left > 0) setTimeout(draw, 250);
+          };
+          draw();
+        },
+        onDone: () => {
+          drill = null;
+          setRunning(false);
+          msg.textContent = kn() ? 'ಮುಗಿಯಿತು. ಮತ್ತೊಮ್ಮೆ ಮಾಡಬಹುದು.' : 'Done. Go again whenever you like.';
+        },
+      });
+      setRunning(true);
+      drill.run(verses, opts);
+    });
+    window.addEventListener('pagehide', () => drill?.stop());
+  });
+</script>

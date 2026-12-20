@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import { lectures, lectureRange, mins } from '../../lib/data';
+import { chapterInfo } from '../../content/chapters';
+const byCh = [...new Set(lectures.map((l) => l.ch))].map((ch) => ({ ch, list: lectures.filter((l) => l.ch === ch) }));
+const hours = Math.round(lectures.reduce((a, l) => a + l.duration, 0) / 3600);
+---
+<Base title="Classes" description="Every class in Swami Sarvapriyananda's Bhagavad Gita series at the Vedanta Society of New York, mapped to the verses it covers.">
+  <section class="wrap section narrow">
+    <p class="kicker"><T en={`${lectures.length} classes · about ${hours} hours`} kn={`${lectures.length} ತರಗತಿಗಳು · ಸುಮಾರು ${hours} ಗಂಟೆಗಳು`} /></p>
+    <h1><T en="The classes, in order" kn="ತರಗತಿಗಳು, ಕ್ರಮವಾಗಿ" /></h1>
+    <p class="lede">
+      <T en="Swami Sarvapriyananda's Gita series at the Vedanta Society of New York, which began in 2019 and is still going. Each class page has the verses it covers, so you can read along." kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯಲ್ಲಿ 2019ರಲ್ಲಿ ಆರಂಭವಾದ, ಇನ್ನೂ ನಡೆಯುತ್ತಿರುವ ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ಗೀತಾ ಸರಣಿ. ಪ್ರತಿ ತರಗತಿ ಪುಟದಲ್ಲಿ ಅದರ ಶ್ಲೋಕಗಳಿವೆ, ಜೊತೆಜೊತೆಗೆ ಓದಬಹುದು." />
+    </p>
+    {byCh.map(({ ch, list }) => (
+      <div class="grp">
+        <h2 class="h-ch"><a href={`/gita/${ch}`}><T en={`Chapter ${ch}: ${chapterInfo[ch].name.en}`} kn={`ಅಧ್ಯಾಯ ${ch}: ${chapterInfo[ch].name.kn}`} /></a></h2>
+        {list.map((l) => (
+          <div class="lec">
+            <span class="n">#{l.num}</span>
+            <a href={`/classes/${l.num}`}>{lectureRange(l)}{l.kind === 'continued' ? ' (contd.)' : l.kind === 'revision' ? ' (revision)' : ''}{l.hasSummary && l.from != null ? ' + chapter summary' : ''}</a>
+            <span class="muted small">{mins(l.duration)} min</span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </section>
+</Base>
+<style>
+  .grp { margin-top: 44px; }
+  .h-ch { font-size: 1.3rem; }
+  .h-ch a { color: var(--ink); text-decoration: none; }
+</style>

@@ -1,0 +1,62 @@
+---
+import Base from '../../../layouts/Base.astro';
+import T from '../../../components/T.astro';
+import VerseList from '../../../components/VerseList.astro';
+import { chapters, versesOf, lectureById, lectureRange, mins, verseByRef } from '../../../lib/data';
+import { chapterInfo } from '../../../content/chapters';
+
+export function getStaticPaths() {
+  return chapters.map((c) => ({ params: { ch: String(c.ch) }, props: { c } }));
+}
+const { c } = Astro.props;
+const info = chapterInfo[c.ch];
+const list = versesOf(c.ch);
+const lecs = c.lectures.map((id: string) => lectureById[id]);
+---
+<Base title={`Chapter ${c.ch}: ${info.name.en}`} description={info.summary.en}>
+  <div class="wrap">
+    <p class="crumbs"><a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a></p>
+  </div>
+  <section class="wrap ch-head">
+    <div>
+      <p class="kicker"><T en={`chapter ${c.ch} · ${info.iast}`} kn={`ಅಧ್ಯಾಯ ${c.ch} · ${info.iast}`} /></p>
+      <h1><T en={info.name.en} kn={info.name.kn} /></h1>
+      <p class="sa-name">{info.sa}</p>
+      <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <a class="btn" href={`/gita/${c.ch}/${list[0].n}`}><T en="Read from the first verse" kn="ಮೊದಲ ಶ್ಲೋಕದಿಂದ ಓದಿ" /></a>
+        <a class="btn ghost" href={`/practice/${c.ch}`}><T en="Practise this chapter" kn="ಈ ಅಧ್ಯಾಯ ಅಭ್ಯಾಸ" /></a>
+      </p>
+    </div>
+    <div class="note keys">
+      <T en="If you read only a few:" kn="ಕೆಲವನ್ನೇ ಓದುವುದಾದರೆ:" />
+      <ul>{info.keys.map((r) => verseByRef[r] && <li><a href={`/gita/${r.replace('.', '/')}`}>{r}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap ch-body">
+    <div>
+      <h2><T en="Verses" kn="ಶ್ಲೋಕಗಳು" /></h2>
+      <VerseList list={list} />
+    </div>
+    <aside>
+      <h2><T en="Classes" kn="ತರಗತಿಗಳು" /></h2>
+      {lecs.length ? lecs.map((l: any) => (
+        <div class="lec">
+          <span class="n">#{l.num}</span>
+          <a href={`/classes/${l.num}`}>{lectureRange(l)}{l.kind === 'continued' ? ' (contd.)' : l.kind === 'revision' ? ' (revision)' : ''}{l.hasSummary && l.from != null ? ' + summary' : ''}</a>
+          <span class="muted small">{mins(l.duration)} min</span>
+        </div>
+      )) : <p class="muted"><T en="Not reached yet in the New York series." kn="ನ್ಯೂಯಾರ್ಕ್ ಸರಣಿಯಲ್ಲಿ ಇನ್ನೂ ತಲುಪಿಲ್ಲ." /></p>}
+    </aside>
+  </section>
+</Base>
+<style>
+  .ch-head { display: grid; grid-template-columns: 1fr 260px; gap: 48px; padding: 8px 24px 48px; align-items: end; }
+  .sa-name { font: 500 1.4rem/1.4 var(--deva); color: var(--ink-2); margin-top: -4px; }
+  .keys ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 1.15rem; }
+  .ch-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; padding-bottom: 72px; }
+  .ch-body aside { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
+  .ch-body .lec { grid-template-columns: 44px 1fr auto; }
+  @media (max-width: 900px) { .ch-head, .ch-body { grid-template-columns: 1fr; } .ch-body aside { position: static; max-height: none; } }
+</style>

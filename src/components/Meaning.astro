@@ -1,0 +1,33 @@
+---
+import T from './T.astro';
+import type { Verse } from '../lib/data';
+const { verse } = Astro.props as { verse: Verse };
+const issue = `https://github.com/punithbm/svadhyaya/issues/new?title=${encodeURIComponent(`Kannada meaning ${verse.ref}`)}&body=${encodeURIComponent(`Verse ${verse.ref}\n\nCurrent:\n${verse.knMeaning ?? ''}\n\nSuggested:\n`)}`;
+---
+<div class="meaning">
+  {verse.knMeaning && (
+    <div class="m-kn i-kn">
+      <p class="m-text" lang="kn">{verse.knMeaning}</p>
+      <p class="m-by small"><span class="tag translator">ಕನ್ನಡ ಅರ್ಥ</span> <span class="muted">ಯಂತ್ರ ಸಹಾಯದಿಂದ ಬರೆದ ಕರಡು, ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ ·</span> <a href={issue} rel="noopener">ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ</a></p>
+    </div>
+  )}
+  <div class="m-en">
+    <p class="m-text" lang="en">{verse.en.sivananda}</p>
+    <p class="m-by small"><span class="tag translator">English</span> <span class="muted">Swami Sivananda</span></p>
+  </div>
+  {verse.en.purohit && (
+    <details class="m-alt">
+      <summary class="small"><T en="Another rendering" kn="ಇನ್ನೊಂದು ಅನುವಾದ" /></summary>
+      <p class="m-text" lang="en">{verse.en.purohit}</p>
+      <p class="m-by small"><span class="muted">Shri Purohit Swami (1935)</span></p>
+    </details>
+  )}
+</div>
+<style>
+  .meaning { display: grid; gap: 18px; }
+  .m-text { font-size: 1.12rem; line-height: 1.7; margin: 0 0 6px; }
+  .m-kn .m-text { font-family: var(--knserif); font-size: 1.1rem; line-height: 1.85; }
+  .m-by { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .m-alt summary { cursor: pointer; color: var(--ink-2); }
+  .m-alt .m-text { color: var(--ink-2); margin-top: 8px; font-size: 1.02rem; }
+</style>

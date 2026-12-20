@@ -1,0 +1,211 @@
+---
+// Swami Sarvapriyananda's class, embedded from the Vedanta Society of New York channel,
+// with a loop tool: mark where he chants, and it plays that part, pauses for you, and repeats.
+import T from './T.astro';
+import { fmtTime, mins, type Lecture } from '../lib/data';
+const { lectures, loopKey, n } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number };
+const fmtDate = (d: string | null) => (d ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
+const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\s*${n}\\b|\\b${n}(st|nd|rd|th)\\s+verse`, 'i').test(title);
+---
+<section class="cp" data-loop-key={loopKey}>
+  <div class="cp-tabs" role="tablist">
+    {lectures.map((l, i) => (
+      <button role="tab" type="button" class="cp-tab" aria-selected={i === 0 ? 'true' : 'false'} data-id={l.id}>
+        <span class="n">#{l.num}</span> {l.title.replace(/^Bhagavad Gita \| /, '')}
+      </button>
+    ))}
+  </div>
+  {lectures.map((l, i) => (
+    <div class="cp-panel" data-id={l.id} hidden={i !== 0}>
+      <div class="cp-video">
+        <button type="button" class="cp-poster" data-id={l.id} aria-label={`Play class ${l.num}`}>
+          <img src={`https://i.ytimg.com/vi/${l.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+          <span class="cp-play">▶</span>
+        </button>
+        <div class="cp-frame"></div>
+      </div>
+      <p class="cp-meta muted small">
+        <T en={`Class ${l.num} · ${mins(l.duration)} min`} kn={`ತರಗತಿ ${l.num} · ${mins(l.duration)} ನಿಮಿಷ`} />
+        {l.date && <> · {fmtDate(l.date)}</>} ·
+        <a href={`https://www.youtube.com/watch?v=${l.id}`} rel="noopener"><T en="Open on YouTube" kn="YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ" /></a> ·
+        <a href={`/classes/${l.num}`}><T en="Class page" kn="ತರಗತಿ ಪುಟ" /></a>
+      </p>
+      {l.outline.length > 0 && (
+        <details class="cp-outline" open={l.outline.some((o) => verseHit(o.title))}>
+          <summary><T en="What the class covers" kn="ತರಗತಿಯಲ್ಲಿ ಏನಿದೆ" /> ({l.outline.length})</summary>
+          <ol>
+            {l.outline.map((o) => (
+              <li class:list={{ hit: verseHit(o.title) }}>
+                <button type="button" class="cp-seek" data-id={l.id} data-t={o.t}>{fmtTime(o.t)}</button> {o.title}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </div>
+  ))}
+
+  <div class="cp-loop">
+    <div class="cp-loop-head">
+      <span class="tag teacher"><T en="Chant with Swami" kn="ಸ್ವಾಮೀಜಿಯವರ ಜೊತೆ ಪಠಿಸಿ" /></span>
+      <span class="muted small cp-loop-info"></span>
+    </div>
+    <p class="small muted cp-help">
+      <T
+        en="Play the class. When Swami starts chanting the verse, press Mark start; when he finishes, press Mark end. Then Loop plays just that part, pauses so you can repeat it, and plays it again. Your marks stay on this device."
+        kn="ತರಗತಿ ಪ್ಲೇ ಮಾಡಿ. ಸ್ವಾಮೀಜಿ ಶ್ಲೋಕ ಪಠಿಸಲು ಶುರು ಮಾಡಿದಾಗ 'ಆರಂಭ ಗುರುತು' ಒತ್ತಿ; ಮುಗಿಸಿದಾಗ 'ಅಂತ್ಯ ಗುರುತು' ಒತ್ತಿ. ನಂತರ 'ಲೂಪ್' ಆ ಭಾಗವನ್ನಷ್ಟೇ ಪ್ಲೇ ಮಾಡಿ, ನೀವು ಹೇಳಲು ವಿರಾಮ ಕೊಟ್ಟು, ಮತ್ತೆ ಪ್ಲೇ ಮಾಡುತ್ತದೆ. ಗುರುತುಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ."
+      />
+    </p>
+    <div class="cp-loop-ctl">
+      <button type="button" class="btn ghost sm cp-back" title="Back 5 seconds">−5s</button>
+      <button type="button" class="btn ghost sm cp-mark-a"><T en="Mark start" kn="ಆರಂಭ ಗುರುತು" /></button>
+      <button type="button" class="btn ghost sm cp-mark-b"><T en="Mark end" kn="ಅಂತ್ಯ ಗುರುತು" /></button>
+      <button type="button" class="btn sm cp-loop-go" disabled><T en="↻ Loop" kn="↻ ಲೂಪ್" /></button>
+      <label class="small"><T en="Repeat" kn="ಪುನರಾವರ್ತನೆ" />
+        <select class="cp-reps"><option>2</option><option selected>3</option><option>5</option><option value="99">∞</option></select>
+      </label>
+      <label class="small"><T en="Pause" kn="ವಿರಾಮ" />
+        <select class="cp-gap"><option value="0.6">short</option><option value="1" selected>same length</option><option value="1.5">long</option></select>
+      </label>
+      <button type="button" class="btn ghost sm cp-clear" hidden><T en="Clear" kn="ಅಳಿಸಿ" /></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cp { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .cp-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+  .cp-tabs:has(.cp-tab:only-child) { display: none; }
+  .cp-tab { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.86rem; white-space: nowrap; cursor: pointer; color: var(--ink-2); }
+  .cp-tab[aria-selected='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }
+  .cp-tab .n { opacity: 0.7; }
+  .cp-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #1a1611; }
+  .cp-poster { position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer; background: none; }
+  .cp-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+  .cp-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(250, 246, 238, 0.92); color: var(--ink); display: grid; place-items: center; font-size: 1.4rem; padding-left: 4px; }
+  .cp-frame, .cp-frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .cp-meta { margin: 10px 2px 4px; }
+  .cp-outline summary { cursor: pointer; color: var(--ink-2); font-size: 0.92rem; padding: 4px 2px; }
+  .cp-outline ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.92rem; columns: 2; column-gap: 24px; }
+  @media (max-width: 640px) { .cp-outline ol { columns: 1; } }
+  .cp-outline li { padding: 3px 0; break-inside: avoid; }
+  .cp-outline li.hit { background: linear-gradient(transparent 60%, var(--hl) 60%); }
+  .cp-seek { border: 0; background: none; color: var(--sage); font-variant-numeric: tabular-nums; cursor: pointer; padding: 0 4px 0 0; font-weight: 600; }
+  .cp-loop { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .cp-loop-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .cp-help { margin: 8px 0 10px; }
+  .cp-loop-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cp-loop-ctl label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
+  .cp-loop-ctl select { font: inherit; font-size: 0.88rem; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .cp-loop-go[disabled] { opacity: 0.4; cursor: default; }
+  .cp[data-looping] .cp-loop-go { background: var(--sage); border-color: var(--sage); }
+</style>
+
+<script>
+  import { fmtTime } from '../lib/time';
+
+  declare global { interface Window { YT: any; onYouTubeIframeAPIReady?: () => void } }
+  let apiP: Promise<any> | null = null;
+  const api = () =>
+    (apiP ??= new Promise((res) => {
+      if (window.YT?.Player) return res(window.YT);
+      window.onYouTubeIframeAPIReady = () => res(window.YT);
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    }));
+
+  document.querySelectorAll<HTMLElement>('.cp').forEach((root) => {
+    const key = 'loop:' + root.dataset.loopKey;
+    const players: Record<string, any> = {};
+    let current = root.querySelector<HTMLElement>('.cp-tab')?.dataset.id!;
+    let loop: { id: string; a: number; b: number | null } | null = JSON.parse(localStorage.getItem(key) || 'null');
+    let looping = false, timer: number | undefined, reps = 0;
+
+    const info = root.querySelector<HTMLElement>('.cp-loop-info')!;
+    const goBtn = root.querySelector<HTMLButtonElement>('.cp-loop-go')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('.cp-clear')!;
+    const kn = () => document.documentElement.dataset.lang === 'kn';
+    const render = () => {
+      const ok = loop && loop.b != null && loop.b > loop.a;
+      goBtn.disabled = !ok;
+      clearBtn.hidden = !loop;
+      info.textContent = loop
+        ? `${kn() ? 'ಗುರುತು' : 'Marked'}: ${fmtTime(Math.floor(loop.a))} → ${loop.b != null ? fmtTime(Math.ceil(loop.b)) : '…'}${loop.id !== current ? ` (#${root.querySelector(`.cp-tab[data-id="${loop.id}"] .n`)?.textContent?.slice(1) ?? ''})` : ''}`
+        : '';
+    };
+    const save = () => { loop ? localStorage.setItem(key, JSON.stringify(loop)) : localStorage.removeItem(key); render(); };
+
+    async function player(id: string, start?: number): Promise<any> {
+      if (players[id]) { if (start != null) { players[id].seekTo(start, true); players[id].playVideo(); } return players[id]; }
+      const YT = await api();
+      const panel = root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"]`)!;
+      panel.querySelector<HTMLElement>('.cp-poster')!.hidden = true;
+      const host = document.createElement('div');
+      panel.querySelector('.cp-frame')!.appendChild(host);
+      return new Promise((res) => {
+        const p = new YT.Player(host, {
+          videoId: id,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, start: Math.floor(start ?? 0) },
+          events: { onReady: () => { players[id] = p; p.playVideo(); res(p); } },
+        });
+      });
+    }
+    const show = (id: string) => {
+      current = id;
+      root.querySelectorAll<HTMLElement>('.cp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
+      root.querySelectorAll<HTMLElement>('.cp-panel').forEach((p) => (p.hidden = p.dataset.id !== id));
+      Object.entries(players).forEach(([pid, p]) => pid !== id && p.pauseVideo?.());
+      render();
+    };
+    const stopLoop = () => { looping = false; clearTimeout(timer); delete root.dataset.looping; };
+
+    async function runLoop() {
+      if (!loop || loop.b == null) return;
+      if (loop.id !== current) show(loop.id);
+      const p = await player(loop.id, loop.a);
+      looping = true; reps = 0; root.dataset.looping = '';
+      const max = +root.querySelector<HTMLSelectElement>('.cp-reps')!.value;
+      const gapF = +root.querySelector<HTMLSelectElement>('.cp-gap')!.value;
+      const tick = () => {
+        if (!looping || !loop || loop.b == null) return;
+        const t = p.getCurrentTime();
+        if (t >= loop.b || t < loop.a - 2) {
+          p.pauseVideo();
+          reps++;
+          if (reps >= max) { stopLoop(); info.textContent = kn() ? 'ಲೂಪ್ ಮುಗಿಯಿತು.' : 'Loop finished.'; return; }
+          const gap = (loop.b - loop.a) * gapF;
+          info.textContent = kn() ? `ನಿಮ್ಮ ಸರದಿ… (${Math.round(gap)} ಸೆ.)` : `Your turn… (${Math.round(gap)}s)`;
+          timer = window.setTimeout(() => { render(); p.seekTo(loop!.a, true); p.playVideo(); timer = window.setTimeout(tick, 400); }, gap * 1000);
+          return;
+        }
+        timer = window.setTimeout(tick, 150);
+      };
+      render();
+      tick();
+    }
+
+    root.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.classList.contains('cp-tab')) show(b.dataset.id!);
+      else if (b.classList.contains('cp-poster')) player(b.dataset.id!);
+      else if (b.classList.contains('cp-seek')) { stopLoop(); player(b.dataset.id!, +b.dataset.t!); }
+      else if (b.classList.contains('cp-back')) { const p = players[current]; p?.seekTo(Math.max(0, p.getCurrentTime() - 5), true); }
+      else if (b.classList.contains('cp-mark-a')) {
+        const p = players[current] ?? (await player(current));
+        loop = { id: current, a: Math.max(0, p.getCurrentTime() - 0.3), b: null };
+        save();
+      } else if (b.classList.contains('cp-mark-b')) {
+        const p = players[current];
+        if (!p || !loop || loop.id !== current) return;
+        loop.b = p.getCurrentTime();
+        save();
+      } else if (b.classList.contains('cp-loop-go')) { looping ? stopLoop() : runLoop(); }
+      else if (b.classList.contains('cp-clear')) { stopLoop(); loop = null; save(); }
+    });
+    document.addEventListener('langchange', render);
+    render();
+  });
+</script>

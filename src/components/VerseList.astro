@@ -1,0 +1,25 @@
+---
+import type { Verse } from '../lib/data';
+import Sloka from './Sloka.astro';
+const { list } = Astro.props as { list: Verse[] };
+const gist = (s: string, n = 150) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
+---
+<ul class="vlist">
+  {list.map((v) => (
+    <li>
+      <a href={`/gita/${v.ch}/${v.n}`}>
+        <span class="ref">{v.ref}</span>
+        <span>
+          <Sloka verse={v} small />
+          <span class="gist i-en">{gist(v.en.sivananda)}</span>
+          <span class="gist i-kn">{gist(v.knMeaning ?? v.en.sivananda)}</span>
+          {v.lectures.length > 0 && <span class="dot" title="Has a class">●</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .gist { display: block; }
+  .dot { color: var(--sage); font-size: 0.6rem; vertical-align: middle; }
+</style>

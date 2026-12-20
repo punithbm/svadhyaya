@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import Sloka from '../../components/Sloka.astro';
+import Meaning from '../../components/Meaning.astro';
+import ClassPlayer from '../../components/ClassPlayer.astro';
+import { lectures, verses, lectureRange, type Lecture } from '../../lib/data';
+import { chapterInfo } from '../../content/chapters';
+
+export function getStaticPaths() {
+  return lectures.map((l, i) => ({ params: { num: String(l.num) }, props: { l, prev: lectures[i - 1] ?? null, next: lectures[i + 1] ?? null } }));
+}
+const { l, prev, next } = Astro.props as { l: Lecture; prev: Lecture | null; next: Lecture | null };
+const covered = l.from == null ? [] : verses.filter((v) => v.ch === l.ch && v.n >= l.from! && v.n <= l.to!);
+const info = chapterInfo[l.ch];
+---
+<Base title={`Class ${l.num}: ${lectureRange(l)}`} description={`Swami Sarvapriyananda, Bhagavad Gita class ${l.num}: ${l.title}`}>
+  <div class="wrap"><p class="crumbs"><a href="/classes"><T en="Classes" kn="ತರಗತಿಗಳು" /></a> › <a href={`/gita/${l.ch}`}><T en={`Chapter ${l.ch}`} kn={`ಅಧ್ಯಾಯ ${l.ch}`} /></a></p></div>
+  <section class="wrap cls">
+    <div>
+      <p class="kicker"><T en={`class ${l.num}`} kn={`ತರಗತಿ ${l.num}`} /></p>
+      <h1>{l.from == null ? <T en={`Chapter ${l.ch} summary`} kn={`ಅಧ್ಯಾಯ ${l.ch} ಸಾರಾಂಶ`} /> : <T en={`Verses ${lectureRange(l)}`} kn={`ಶ್ಲೋಕಗಳು ${lectureRange(l)}`} />}</h1>
+      <ClassPlayer lectures={[l]} loopKey={`class:${l.num}`} />
+      <nav class="pn">
+        {prev ? <a class="btn ghost sm" href={`/classes/${prev.num}`}>← #{prev.num}</a> : <span />}
+        {next ? <a class="btn ghost sm" href={`/classes/${next.num}`}>#{next.num} →</a> : <span />}
+      </nav>
+    </div>
+    <div class="read">
+      <h2 class="h-sm"><T en="Read along" kn="ಜೊತೆಗೆ ಓದಿ" /></h2>
+      {covered.length === 0 && <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>}
+      {covered.map((v) => (
+        <div class="ra">
+          <a class="ra-ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a>
+          <Sloka verse={v} />
+          <Meaning verse={v} />
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .cls { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; padding-bottom: 72px; align-items: start; }
+  .cls > div:first-child { position: sticky; top: 88px; }
+  @media (max-width: 960px) { .cls { grid-template-columns: 1fr; } .cls > div:first-child { position: static; } }
+  .h-sm { font-size: 1.35rem; }
+  .ra { padding: 22px 0; border-top: 1px solid var(--line); }
+  .ra-ref { font: 400 1.1rem var(--serif); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+  .ra :global(.sloka .s-dev) { font-size: 1.3rem; }
+  .ra :global(.sloka) { margin-bottom: 14px; }
+  .ra :global(.m-text) { font-size: 1.02rem; }
+  .pn { display: flex; justify-content: space-between; margin-top: 16px; }
+</style>

@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Sloka from '../components/Sloka.astro';
+import { verseByRef, chapters, lectures } from '../lib/data';
+import { chapterInfo } from '../content/chapters';
+const ex = verseByRef['2.47'];
+const exLec = lectures.find((l) => l.ch === 2 && l.from! <= 47 && l.to! >= 47)!;
+const taught = chapters.reduce((a, c) => a + c.taught, 0);
+---
+<Base>
+  <section class="wrap hero">
+    <div>
+      <p class="kicker"><T en="for anyone starting out" kn="ಹೊಸದಾಗಿ ಆರಂಭಿಸುವವರಿಗೆ" /></p>
+      <h1>
+        <T en="Read the Gita" kn="ಗೀತೆಯನ್ನು" /><br />
+        <span class="hl"><T en="with a teacher" kn="ಗುರುವಿನ ಜೊತೆ" /></span> <T en="beside you." kn="ಕುಳಿತು ಓದಿ." />
+      </h1>
+      <p class="lede">
+        <T
+          en="All 700 verses in Sanskrit, with the meaning in English and Kannada. Next to each verse is the class where Swami Sarvapriyananda teaches it, and a player that helps you chant it until you know it by heart."
+          kn="ಎಲ್ಲ 700 ಶ್ಲೋಕಗಳು ಸಂಸ್ಕೃತದಲ್ಲಿ, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ ಅರ್ಥದೊಂದಿಗೆ. ಪ್ರತಿ ಶ್ಲೋಕದ ಪಕ್ಕದಲ್ಲಿ ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರು ಅದನ್ನು ಬೋಧಿಸುವ ತರಗತಿ, ಮತ್ತು ಬಾಯಿಪಾಠವಾಗುವವರೆಗೆ ಪಠಿಸಲು ಸಹಾಯ ಮಾಡುವ ಪ್ಲೇಯರ್."
+        />
+      </p>
+      <p class="cta">
+        <a class="btn" href="/start"><T en="Start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /> →</a>
+        <a class="btn ghost" href="/gita"><T en="Open the Gita" kn="ಗೀತೆ ತೆರೆಯಿರಿ" /></a>
+      </p>
+      <p class="small muted">
+        <T en={`${lectures.length} classes linked to ${taught} verses so far. Free, no sign-in.`} kn={`ಈವರೆಗೆ ${lectures.length} ತರಗತಿಗಳು ${taught} ಶ್ಲೋಕಗಳಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ. ಉಚಿತ, ಲಾಗಿನ್ ಬೇಕಿಲ್ಲ.`} />
+      </p>
+    </div>
+
+    <div class="sample">
+      <p class="sample-cap"><T en="How a verse page reads (2.47)" kn="ಶ್ಲೋಕದ ಪುಟ ಹೀಗಿರುತ್ತದೆ (2.47)" /></p>
+      <a class="ruled sample-card" href="/gita/2/47">
+        <span class="tag verse"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
+        <Sloka verse={ex} />
+        <p class="sample-m i-en">“{ex.en.sivananda}”</p>
+        <p class="sample-m i-kn">“{ex.knMeaning ?? ex.en.sivananda}”</p>
+        <p class="sample-by"><span class="tag translator"><T en="Translation" kn="ಅನುವಾದ" /></span></p>
+      </a>
+      <div class="note sample-note">
+        <T en={`Swami’s class #${exLec.num}, ${Math.round(exLec.duration / 60)} min.`} kn={`ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿ #${exLec.num}, ${Math.round(exLec.duration / 60)} ನಿಮಿಷ.`} /><br />
+        <T en="Mark where he chants, and repeat after him." kn="ಅವರು ಪಠಿಸುವ ಭಾಗ ಗುರುತಿಸಿ, ಅವರ ನಂತರ ಹೇಳಿ." />
+      </div>
+    </div>
+  </section>
+
+  <section class="band section">
+    <div class="wrap grid2">
+      <div>
+        <h2><T en="Three voices on every page" kn="ಪ್ರತಿ ಪುಟದಲ್ಲಿ ಮೂರು ಧ್ವನಿಗಳು" /></h2>
+        <p class="muted"><T en="Each one looks different, so you always know who is speaking." kn="ಪ್ರತಿಯೊಂದೂ ಬೇರೆ ರೀತಿ ಕಾಣುತ್ತದೆ; ಯಾರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ ಎಂದು ಯಾವಾಗಲೂ ತಿಳಿಯುತ್ತದೆ." /></p>
+      </div>
+      <div class="voices">
+        <div class="voice">
+          <span class="tag verse"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
+          <div>
+            <b><T en="Ruled page: the text itself." kn="ಗೆರೆಯ ಪುಟ: ಮೂಲ ಪಾಠ." /></b>
+            <p><T en="The Sanskrit as it has been chanted for two thousand years. Read it in Devanagari, Kannada script or Roman letters; switch at the top." kn="ಎರಡು ಸಾವಿರ ವರ್ಷಗಳಿಂದ ಪಠಿಸುತ್ತಿರುವ ಸಂಸ್ಕೃತ ಪಾಠ. ದೇವನಾಗರಿ, ಕನ್ನಡ ಲಿಪಿ ಅಥವಾ ರೋಮನ್ ಅಕ್ಷರಗಳಲ್ಲಿ ಓದಿ; ಮೇಲೆ ಬದಲಿಸಬಹುದು." /></p>
+          </div>
+        </div>
+        <div class="voice">
+          <span class="tag teacher"><T en="The teacher" kn="ಗುರು" /></span>
+          <div>
+            <b><T en="Green: Swami Sarvapriyananda’s classes." kn="ಹಸಿರು: ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳು." /></b>
+            <p><T en="Played from the Vedanta Society of New York's channel, exactly as recorded. Nothing here is generated in his voice." kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯ ಚಾನೆಲ್‌ನಿಂದ, ಧ್ವನಿಮುದ್ರಿಸಿದಂತೆಯೇ ಪ್ಲೇ ಆಗುತ್ತದೆ. ಅವರ ಧ್ವನಿಯಲ್ಲಿ ಇಲ್ಲಿ ಏನನ್ನೂ ಕೃತಕವಾಗಿ ರಚಿಸಿಲ್ಲ." /></p>
+          </div>
+        </div>
+        <div class="voice">
+          <span class="tag translator"><T en="The translators" kn="ಅನುವಾದಕರು" /></span>
+          <div>
+            <b><T en="Ochre: whose words the meaning is in." kn="ಕೇಸರಿ: ಅರ್ಥ ಯಾರ ಮಾತುಗಳಲ್ಲಿದೆ." /></b>
+            <p><T en="English by Swami Sivananda. The Kannada meaning is a machine-assisted draft, marked as one, and readers can send corrections." kn="ಇಂಗ್ಲಿಷ್ ಅನುವಾದ ಸ್ವಾಮಿ ಶಿವಾನಂದರದು. ಕನ್ನಡ ಅರ್ಥ ಯಂತ್ರ ಸಹಾಯದ ಕರಡು, ಹಾಗೆಂದೇ ಗುರುತಿಸಲಾಗಿದೆ; ಓದುಗರು ತಿದ್ದುಪಡಿ ಕಳುಹಿಸಬಹುದು." /></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2><T en="Where do you want to begin?" kn="ಎಲ್ಲಿಂದ ಆರಂಭಿಸುತ್ತೀರಿ?" /></h2>
+    <div class="doors">
+      <a class="door" href="/start">
+        <span class="kicker"><T en="new to all this" kn="ಇದೆಲ್ಲ ಹೊಸದು" /></span>
+        <h3><T en="A six-step path" kn="ಆರು ಹೆಜ್ಜೆಗಳ ದಾರಿ" /></h3>
+        <p><T en="What Vedanta is, which classes to watch first, and the words you will keep hearing." kn="ವೇದಾಂತ ಎಂದರೇನು, ಮೊದಲು ಯಾವ ತರಗತಿ ನೋಡಬೇಕು, ಮತ್ತೆ ಮತ್ತೆ ಕೇಳುವ ಪದಗಳು." /></p>
+      </a>
+      <a class="door" href="/gita/2/11">
+        <span class="kicker"><T en="know the story" kn="ಕಥೆ ಗೊತ್ತಿದೆ" /></span>
+        <h3><T en="Go to the teaching" kn="ನೇರವಾಗಿ ಬೋಧನೆಗೆ" /></h3>
+        <p><T en="Chapter 2, verse 11, where Krishna starts to teach. Read a verse, then hear Swami on it." kn="ಅಧ್ಯಾಯ 2, ಶ್ಲೋಕ 11, ಕೃಷ್ಣ ಬೋಧನೆ ಆರಂಭಿಸುವಲ್ಲಿ. ಶ್ಲೋಕ ಓದಿ, ನಂತರ ಸ್ವಾಮೀಜಿಯವರ ವಿವರಣೆ ಕೇಳಿ." /></p>
+      </a>
+      <a class="door" href="/practice">
+        <span class="kicker"><T en="want to chant" kn="ಪಠಿಸಬೇಕು" /></span>
+        <h3><T en="Learn verses by heart" kn="ಶ್ಲೋಕ ಬಾಯಿಪಾಠ" /></h3>
+        <p><T en="Sixteen essential verses. Listen to a line, say it back in the pause, go again." kn="ಹದಿನಾರು ಮುಖ್ಯ ಶ್ಲೋಕಗಳು. ಸಾಲು ಕೇಳಿ, ವಿರಾಮದಲ್ಲಿ ಹೇಳಿ, ಮತ್ತೆ." /></p>
+      </a>
+    </div>
+  </section>
+
+  <section class="band section">
+    <div class="wrap">
+      <h2><T en="The eighteen chapters" kn="ಹದಿನೆಂಟು ಅಧ್ಯಾಯಗಳು" /></h2>
+      <ol class="chap-line">
+        {chapters.map((c) => (
+          <li><a href={`/gita/${c.ch}`}><span class="cn">{c.ch}</span> <T en={chapterInfo[c.ch].name.en} kn={chapterInfo[c.ch].name.kn} /></a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; padding-top: 72px; padding-bottom: 88px; align-items: center; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
+  .sample { position: relative; }
+  .sample-cap { font: 400 1rem var(--hand); color: var(--muted); margin: 0 0 10px; }
+  .sample-card { --step: 36px; --off: 22px; display: block; padding: 22px 24px 14px 62px; color: inherit; text-decoration: none; }
+  .sample-card > .tag { position: absolute; top: -11px; left: 54px; background: var(--card); }
+  .sample-card :global(.s-dev) { font-size: 1.35rem !important; }
+  .sample-card :global(.s-kn) { font-size: 1.3rem !important; }
+  .sample-m { margin: 0 0 0; color: var(--ink-2); font-size: 1rem; line-height: 36px; }
+  .sample-by { margin: 0; line-height: 36px; }
+  .sample-note { position: absolute; right: -10px; bottom: -48px; max-width: 250px; font-size: 1.02rem; }
+  @media (max-width: 900px) { .sample-note { position: static; margin-top: 16px; max-width: none; } }
+  .voices { display: grid; gap: 0; }
+  .voice { display: grid; grid-template-columns: 140px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .voice:last-child { border-bottom: 1px solid var(--line); }
+  .voice p { margin: 4px 0 0; color: var(--ink-2); }
+  .voice .tag { justify-self: start; align-self: start; margin-top: 4px; }
+  @media (max-width: 560px) { .voice { grid-template-columns: 1fr; gap: 8px; } }
+  .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+  @media (max-width: 820px) { .doors { grid-template-columns: 1fr; } }
+  .door { display: block; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .door:hover { border-color: var(--ochre-soft); transform: translateY(-2px); }
+  .door h3 { margin: 4px 0 8px; font-size: 1.4rem; }
+  .door p { color: var(--ink-2); margin: 0; }
+  .door .kicker { font-size: 1.05rem; }
+  .chap-line { list-style: none; padding: 0; margin: 24px 0 0; columns: 3; column-gap: 40px; }
+  @media (max-width: 820px) { .chap-line { columns: 1; } }
+  .chap-line li { break-inside: avoid; border-bottom: 1px solid var(--line); }
+  .chap-line a { display: block; padding: 10px 0; color: var(--ink); text-decoration: none; }
+  .chap-line a:hover { color: var(--ochre); }
+  .cn { display: inline-block; width: 28px; font: 400 1rem var(--hand); color: var(--ochre); }
+</style>

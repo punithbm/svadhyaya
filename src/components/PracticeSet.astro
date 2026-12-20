@@ -1,0 +1,43 @@
+---
+import T from './T.astro';
+import Sloka from './Sloka.astro';
+import Practice from './Practice.astro';
+import type { Verse } from '../lib/data';
+import { chapterInfo } from '../content/chapters';
+const { list, current } = Astro.props as { list: Verse[]; current: string };
+const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
+---
+<section class="wrap ps">
+  <div class="ps-side">
+    <div class="ps-pick">
+      <a href="/practice" aria-current={current === 'essential' ? 'page' : undefined}><T en="16 essential" kn="16 ಮುಖ್ಯ" /></a>
+      {Object.keys(chapterInfo).map((c) => <a href={`/practice/${c}`} aria-current={current === c ? 'page' : undefined}>{c}</a>)}
+    </div>
+    <Practice verses={list} />
+    <p class="small muted tips">
+      <T en="Say it out loud, not in your head. Keep your eyes on the line that is lit. When a line feels easy, switch to ½ verse, then turn the repeats down to 1." kn="ಮನಸ್ಸಿನಲ್ಲಲ್ಲ, ಗಟ್ಟಿಯಾಗಿ ಹೇಳಿ. ಬೆಳಗಿದ ಸಾಲಿನ ಮೇಲೆ ದೃಷ್ಟಿ ಇಡಿ. ಸುಲಭವೆನಿಸಿದಾಗ ½ ಶ್ಲೋಕಕ್ಕೆ ಬದಲಿಸಿ, ನಂತರ ಪುನರಾವರ್ತನೆಯನ್ನು 1ಕ್ಕೆ ಇಳಿಸಿ." />
+    </p>
+  </div>
+  <ol class="ps-list">
+    {list.map((v) => (
+      <li>
+        <a class="ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a>
+        <Sloka verse={v} />
+        <p class="gist i-en">{gist(v.en.sivananda)}</p>
+        <p class="gist i-kn">{gist(v.knMeaning ?? v.en.sivananda)}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .ps { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; padding-bottom: 72px; align-items: start; }
+  .ps-side { position: sticky; top: 88px; }
+  @media (max-width: 900px) { .ps { grid-template-columns: 1fr; } .ps-side { position: sticky; top: 64px; z-index: 5; background: var(--paper); padding-top: 8px; } .tips { display: none; } }
+  .ps-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ps-pick a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; text-decoration: none; color: var(--ink-2); background: var(--card); }
+  .ps-pick a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .ps-list { list-style: none; padding: 0; margin: 0; }
+  .ps-list li { padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 120px; }
+  .ref { font: 400 1.05rem var(--serif); text-decoration: none; }
+  .gist { color: var(--ink-2); font-size: 0.96rem; margin: 8px 0 0; }
+</style>

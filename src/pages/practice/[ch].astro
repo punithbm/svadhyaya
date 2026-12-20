@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import PracticeSet from '../../components/PracticeSet.astro';
+import { versesOf } from '../../lib/data';
+import { chapterInfo } from '../../content/chapters';
+export function getStaticPaths() {
+  return Array.from({ length: 18 }, (_, i) => ({ params: { ch: String(i + 1) } }));
+}
+const ch = Number(Astro.params.ch);
+const info = chapterInfo[ch];
+const list = versesOf(ch);
+---
+<Base title={`Practice chapter ${ch}`}>
+  <section class="wrap" style="padding:48px 24px 28px">
+    <p class="kicker"><T en={`chapter ${ch} · ${list.length} verses`} kn={`ಅಧ್ಯಾಯ ${ch} · ${list.length} ಶ್ಲೋಕಗಳು`} /></p>
+    <h1><T en={info.name.en} kn={info.name.kn} /></h1>
+  </section>
+  <PracticeSet list={list} current={String(ch)} />
+</Base>

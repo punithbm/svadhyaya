@@ -1,0 +1,6 @@
+---
+// Renders both languages; CSS shows the one the reader picked.
+const { en, kn, tag = 'span', ...rest } = Astro.props as { en: string; kn?: string; tag?: string; [k: string]: unknown };
+const Tag = tag as any;
+---
+<Tag class="i-en" lang="en" {...rest}>{en}</Tag><Tag class="i-kn" lang="kn" {...rest}>{kn ?? en}</Tag>

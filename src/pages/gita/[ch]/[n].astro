@@ -1,0 +1,116 @@
+---
+import Base from '../../../layouts/Base.astro';
+import T from '../../../components/T.astro';
+import Sloka from '../../../components/Sloka.astro';
+import Meaning from '../../../components/Meaning.astro';
+import Practice from '../../../components/Practice.astro';
+import ClassPlayer from '../../../components/ClassPlayer.astro';
+import { verses, lectures, lectureById, knDigits, type Verse } from '../../../lib/data';
+import { chapterInfo, speakers } from '../../../content/chapters';
+
+export function getStaticPaths() {
+  return verses.map((v, i) => ({
+    params: { ch: String(v.ch), n: String(v.n) },
+    props: { verse: v, prev: verses[i - 1] ?? null, next: verses[i + 1] ?? null },
+  }));
+}
+const { verse, prev, next } = Astro.props as { verse: Verse; prev: Verse | null; next: Verse | null };
+const info = chapterInfo[verse.ch];
+const own = verse.lectures.map((id) => lectureById[id]);
+const summary = lectures.filter((l) => l.ch === verse.ch && l.hasSummary);
+const shown = own.length ? own : summary;
+const taughtAny = lectures.some((l) => l.ch === verse.ch);
+const sp = verse.speaker ? speakers[verse.speaker] : null;
+const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
+---
+<Base title={`Gita ${verse.ref}`} description={desc}>
+  <div class="wrap">
+    <p class="crumbs">
+      <a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a> ›
+      <a href={`/gita/${verse.ch}`}><T en={`Chapter ${verse.ch}: ${info.name.en}`} kn={`ಅಧ್ಯಾಯ ${verse.ch}: ${info.name.kn}`} /></a>
+    </p>
+  </div>
+  <article class="wrap verse-page">
+    <div class="v-main">
+      <header class="v-head">
+        <p class="kicker">{sp ? <T en={sp.en} kn={sp.kn} /> : <T en={`chapter ${verse.ch}`} kn={`ಅಧ್ಯಾಯ ${verse.ch}`} />}</p>
+        <h1>
+          <T en={verse.n === 0 ? `${verse.ch}.0 · Arjuna’s question` : `${verse.ch}.${verse.n}`} kn={verse.n === 0 ? `${verse.ch}.0 · ಅರ್ಜುನನ ಪ್ರಶ್ನೆ` : `${verse.ch}.${verse.n}`} />
+        </h1>
+        {verse.n === 0 && (
+          <p class="muted small">
+            <T en="Some editions open chapter 13 with this verse and count 35. Shankaracharya's text, which Swami follows, leaves it out and counts 34, so it is numbered 0 here." kn="ಕೆಲವು ಆವೃತ್ತಿಗಳು 13ನೇ ಅಧ್ಯಾಯವನ್ನು ಈ ಶ್ಲೋಕದಿಂದ ಆರಂಭಿಸಿ 35 ಎಣಿಸುತ್ತವೆ. ಸ್ವಾಮೀಜಿ ಅನುಸರಿಸುವ ಶಂಕರಾಚಾರ್ಯರ ಪಾಠದಲ್ಲಿ ಇದಿಲ್ಲ, 34 ಶ್ಲೋಕಗಳು; ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಇದಕ್ಕೆ 0 ಸಂಖ್ಯೆ." />
+          </p>
+        )}
+      </header>
+
+      <div class="ruled v-card">
+        <span class="tag verse v-tag"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
+        <Sloka verse={verse} />
+        <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥</p>
+      </div>
+
+      <section class="v-sec">
+        <h2 class="h-sm"><T en="Meaning" kn="ಅರ್ಥ" /></h2>
+        <Meaning verse={verse} />
+      </section>
+
+      <section class="v-sec">
+        <h2 class="h-sm"><T en="Practise saying it" kn="ಹೇಳಿ ಅಭ್ಯಾಸ ಮಾಡಿ" /></h2>
+        <Practice verses={[verse]} />
+      </section>
+    </div>
+
+    <aside class="v-side">
+      <h2 class="h-sm"><T en="Swami Sarvapriyananda’s class" kn="ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿ" /></h2>
+      {shown.length > 0 ? (
+        <>
+          {!own.length && (
+            <p class="small muted">
+              <T en="There is no class for this exact verse. Here is the chapter summary class." kn="ಈ ಶ್ಲೋಕಕ್ಕೇ ಪ್ರತ್ಯೇಕ ತರಗತಿ ಇಲ್ಲ. ಅಧ್ಯಾಯದ ಸಾರಾಂಶ ತರಗತಿ ಇಲ್ಲಿದೆ." />
+            </p>
+          )}
+          <ClassPlayer lectures={shown} loopKey={verse.ref} n={verse.n} />
+        </>
+      ) : (
+        <div class="note">
+          <T
+            en={taughtAny ? 'Swami has not reached this verse yet in the New York series. New classes are added to the playlist most weeks.' : `The New York series has not reached chapter ${verse.ch} yet. It is ongoing; new classes come most weeks.`}
+            kn={taughtAny ? 'ನ್ಯೂಯಾರ್ಕ್ ಸರಣಿಯಲ್ಲಿ ಸ್ವಾಮೀಜಿ ಇನ್ನೂ ಈ ಶ್ಲೋಕ ತಲುಪಿಲ್ಲ. ಹೊಸ ತರಗತಿಗಳು ಬಹುತೇಕ ಪ್ರತಿ ವಾರ ಸೇರುತ್ತವೆ.' : `ನ್ಯೂಯಾರ್ಕ್ ಸರಣಿ ಇನ್ನೂ ${verse.ch}ನೇ ಅಧ್ಯಾಯ ತಲುಪಿಲ್ಲ. ಸರಣಿ ನಡೆಯುತ್ತಿದೆ; ಹೊಸ ತರಗತಿಗಳು ಬಹುತೇಕ ಪ್ರತಿ ವಾರ ಬರುತ್ತವೆ.`}
+          />
+          <br /><a href="https://www.youtube.com/playlist?list=PLDqahtm2vA72IzPW1nuJohTvoTGCJUKGR" rel="noopener"><T en="Check the playlist" kn="ಪ್ಲೇಲಿಸ್ಟ್ ನೋಡಿ" /></a>
+        </div>
+      )}
+    </aside>
+  </article>
+
+  <nav class="wrap pn" aria-label="Verse navigation">
+    {prev ? <a class="btn ghost" href={`/gita/${prev.ch}/${prev.n}`} rel="prev">← {prev.ref}</a> : <span />}
+    <a class="muted small" href={`/gita/${verse.ch}`}><T en="All verses" kn="ಎಲ್ಲ ಶ್ಲೋಕಗಳು" /></a>
+    {next ? <a class="btn ghost" href={`/gita/${next.ch}/${next.n}`} rel="next">{next.ref} →</a> : <span />}
+  </nav>
+</Base>
+
+<style>
+  .verse-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; padding-bottom: 40px; align-items: start; }
+  @media (max-width: 960px) { .verse-page { grid-template-columns: 1fr; gap: 36px; } }
+  .v-head h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); margin-bottom: 18px; }
+  .v-card { --step: 52px; --off: 16px; padding: 16px 28px 0 68px; }
+  .v-card :global(.sloka) { padding-top: 0; }
+  .v-ref { line-height: 52px; }
+  .v-tag { position: absolute; top: -11px; left: 60px; background: var(--card); }
+  .v-ref { margin: 0; font-family: var(--deva); }
+  .v-sec { margin-top: 40px; }
+  .h-sm { font-size: 1.35rem; margin-bottom: 14px; }
+  .v-side { position: sticky; top: 88px; }
+  @media (max-width: 960px) { .v-side { position: static; } .v-card { padding-left: 56px; } .v-tag { left: 48px; } }
+  .pn { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; padding-bottom: 56px; }
+</style>
+
+<script>
+  document.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'ArrowLeft') document.querySelector<HTMLAnchorElement>('a[rel=prev]')?.click();
+    if (e.key === 'ArrowRight') document.querySelector<HTMLAnchorElement>('a[rel=next]')?.click();
+  });
+</script>

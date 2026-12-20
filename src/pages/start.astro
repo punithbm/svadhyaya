@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Sloka from '../components/Sloka.astro';
+import { path, glossary, essential } from '../content/start';
+import { verseByRef } from '../lib/data';
+const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+---
+<Base title="Start here" description="A short path into Vedanta and the Bhagavad Gita for beginners, with Swami Sarvapriyananda's talks.">
+  <section class="wrap section narrow">
+    <p class="kicker"><T en="start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /></p>
+    <h1><T en="A path into the Gita" kn="ಗೀತೆಯೊಳಗೆ ಒಂದು ದಾರಿ" /></h1>
+    <p class="lede">
+      <T en="You don't need to know Sanskrit or anything about Hinduism. You need about an hour a week, and the patience to read slowly. Six steps, in this order." kn="ಸಂಸ್ಕೃತವಾಗಲೀ ಹಿಂದೂ ಧರ್ಮದ ಬಗ್ಗೆಯಾಗಲೀ ಮೊದಲೇ ತಿಳಿದಿರಬೇಕಿಲ್ಲ. ವಾರಕ್ಕೆ ಸುಮಾರು ಒಂದು ಗಂಟೆ ಮತ್ತು ನಿಧಾನವಾಗಿ ಓದುವ ತಾಳ್ಮೆ ಸಾಕು. ಆರು ಹೆಜ್ಜೆಗಳು, ಈ ಕ್ರಮದಲ್ಲಿ." />
+    </p>
+
+    <ol class="steps">
+      {path.map((s, i) => (
+        <li>
+          <span class="sn">{i + 1}</span>
+          <div>
+            <h2 class="st"><T en={s.title.en} kn={s.title.kn} /></h2>
+            <p><T en={s.body.en} kn={s.body.kn} /></p>
+            {s.videos && (
+              <ul class="vids">
+                {s.videos.map((v) => (
+                  <li>
+                    <a href={yt(v.id)} rel="noopener">
+                      <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" width="160" height="90" />
+                      <span><b>{v.title}</b><span class="muted small">{v.mins} min · YouTube</span></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.links && <p class="links">{s.links.map((l) => <a class="btn ghost sm" href={l.href}><T en={l.label.en} kn={l.label.kn} /> →</a>)}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band section">
+    <div class="wrap narrow">
+      <h2><T en="Sixteen verses to carry with you" kn="ಜೊತೆಗಿಟ್ಟುಕೊಳ್ಳಬೇಕಾದ ಹದಿನಾರು ಶ್ಲೋಕಗಳು" /></h2>
+      <div class="ess">
+        {essential.map((r) => {
+          const v = verseByRef[r];
+          return (
+            <a class="ess-i" href={`/gita/${v.ch}/${v.n}`}>
+              <span class="ref">{r}</span>
+              <Sloka verse={v} small />
+            </a>
+          );
+        })}
+      </div>
+      <p style="margin-top:20px"><a class="btn" href="/practice"><T en="Practise these" kn="ಇವುಗಳನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ" /> →</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section narrow" id="words">
+    <h2><T en="Words you will keep hearing" kn="ಮತ್ತೆ ಮತ್ತೆ ಕೇಳುವ ಪದಗಳು" /></h2>
+    <dl class="gl">
+      {glossary.map((g) => (
+        <div>
+          <dt><b>{g.term}</b> <span class="gsa">{g.sa}</span></dt>
+          <dd><T en={g.def.en} kn={g.def.kn} /></dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+<style>
+  .steps { list-style: none; padding: 0; margin: 48px 0 0; }
+  .steps > li { display: grid; grid-template-columns: 52px 1fr; gap: 18px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .sn { font: 400 2rem/1 var(--hand); color: var(--ochre); }
+  .st { font-size: 1.45rem; margin-bottom: 8px; }
+  .steps p { color: var(--ink-2); }
+  .vids { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .vids a { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .vids a:hover { border-color: var(--sage); }
+  .vids img { width: 120px; height: 68px; object-fit: cover; border-radius: 5px; flex: none; }
+  .vids span { display: flex; flex-direction: column; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .ess { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+  @media (max-width: 700px) { .ess { grid-template-columns: 1fr; } }
+  .ess-i { display: block; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); }
+  .ess-i:hover { border-color: var(--ochre-soft); }
+  .ess-i .ref { font: 400 0.95rem var(--hand); color: var(--ochre); }
+  .gl { margin: 24px 0 0; }
+  .gl > div { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+  @media (max-width: 640px) { .gl > div { grid-template-columns: 1fr; gap: 2px; } }
+  .gl dd { margin: 0; color: var(--ink-2); }
+  .gsa { font-family: var(--deva); color: var(--muted); margin-left: 6px; }
+</style>

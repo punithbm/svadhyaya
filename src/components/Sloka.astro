@@ -1,0 +1,9 @@
+---
+import type { Verse } from '../lib/data';
+const { verse, small = false, id } = Astro.props as { verse: Verse; small?: boolean; id?: string };
+---
+<div class:list={['sloka', { small }]} id={id} data-ref={verse.ref}>
+  <div class="s-dev" lang="sa">{verse.dev.map((l, i) => <span class="line" data-i={i}>{l}</span>)}</div>
+  <div class="s-kn" lang="sa-Knda">{verse.kn.map((l, i) => <span class="line" data-i={i}>{l}</span>)}</div>
+  <div class="s-iast" lang="sa-Latn">{verse.iast.map((l, i) => <span class="line" data-i={i}>{l}</span>)}</div>
+</div>

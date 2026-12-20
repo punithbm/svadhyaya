@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import T from '../components/T.astro';
+const { title, description = 'Read the Bhagavad Gita verse by verse, with Swami Sarvapriyananda’s classes and a chanting practice player. In English and Kannada.' } = Astro.props;
+const fullTitle = title ? `${title} · Svādhyāya` : 'Svādhyāya · The Bhagavad Gita, read with a teacher';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/start', en: 'Start here', kn: 'ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ' },
+  { href: '/gita', en: 'The Gita', kn: 'ಗೀತೆ' },
+  { href: '/classes', en: 'Classes', kn: 'ತರಗತಿಗಳು' },
+  { href: '/practice', en: 'Practice', kn: 'ಅಭ್ಯಾಸ' },
+  { href: '/about', en: 'About', kn: 'ಬಗ್ಗೆ' },
+];
+const toggles = `
+<div class="seg" role="group" aria-label="Language"><button data-set-lang="en">EN</button><button data-set-lang="kn">ಕನ್ನಡ</button></div>
+<div class="seg" role="group" aria-label="Verse script"><button data-set-script="dev" title="Devanagari">देव</button><button data-set-script="kn" title="Kannada script">ಕ</button><button data-set-script="iast" title="Roman (IAST)">Ā</button></div>`;
+---
+<!doctype html>
+<html lang="en" data-lang="en" data-script="dev">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e1a15" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const d = document.documentElement;
+        const l = localStorage.getItem('lang');
+        const s = localStorage.getItem('script');
+        if (l) d.dataset.lang = l;
+        else if ((navigator.language || '').startsWith('kn')) d.dataset.lang = 'kn';
+        if (s) d.dataset.script = s;
+        else if (d.dataset.lang === 'kn') d.dataset.script = 'kn';
+        d.lang = d.dataset.lang;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--ink)"/><path d="M20 9c3.5 4.2 5.2 7.7 5.2 10.7a5.2 5.2 0 0 1-10.4 0C14.8 16.7 16.5 13.2 20 9z" fill="var(--hl)"/><path d="M11 29h18" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 32.5h12" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></svg>
+          <span><b>svādhyāya</b><small><T en="read · listen · repeat" kn="ಓದು · ಕೇಳು · ಪುನರಾವರ್ತಿಸು" /></small></span>
+        </a>
+        <nav class="nav" id="nav">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path === n.href || path.startsWith(n.href + '/') ? 'page' : undefined}><T en={n.en} kn={n.kn} /></a>
+          ))}
+          <div class="toggles" set:html={toggles} />
+        </nav>
+        <div class="toggles" set:html={toggles} />
+        <button class="menu-btn" aria-controls="nav" aria-expanded="false">☰ <span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>
+          <T
+            en="An unofficial study companion, not affiliated with the Vedanta Society of New York or the Ramakrishna Order. Every class belongs to the Vedanta Society of New York and plays from their YouTube channel."
+            kn="ಇದು ಅನಧಿಕೃತ ಅಧ್ಯಯನ ಸಹಾಯಕ; ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿ ಅಥವಾ ರಾಮಕೃಷ್ಣ ಸಂಘದೊಂದಿಗೆ ಸಂಬಂಧವಿಲ್ಲ. ಎಲ್ಲ ತರಗತಿಗಳೂ ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯವು, ಅವರ YouTube ಚಾನೆಲ್‌ನಿಂದಲೇ ಪ್ಲೇ ಆಗುತ್ತವೆ."
+          />
+        </p>
+        <p>
+          <a href="https://vedantany.org/donate" rel="noopener"><T en="Support the Vedanta Society" kn="ವೇದಾಂತ ಸೊಸೈಟಿಗೆ ಬೆಂಬಲ ನೀಡಿ" /></a> ·
+          <a href="/about"><T en="Sources and licences" kn="ಮೂಲಗಳು ಮತ್ತು ಪರವಾನಗಿ" /></a> ·
+          <a href="https://github.com/punithbm/svadhyaya" rel="noopener">GitHub</a>
+        </p>
+      </div>
+    </footer>
+    <script>
+      const d = document.documentElement;
+      const sync = () => {
+        document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === d.dataset.lang)));
+        document.querySelectorAll<HTMLButtonElement>('[data-set-script]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setScript === d.dataset.script)));
+      };
+      document.addEventListener('click', (e) => {
+        const t = (e.target as HTMLElement).closest('button');
+        if (!t) return;
+        if (t.dataset.setLang) { d.dataset.lang = t.dataset.setLang; d.lang = t.dataset.setLang; localStorage.setItem('lang', t.dataset.setLang); sync(); document.dispatchEvent(new CustomEvent('langchange')); }
+        if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
+        if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
+      });
+      sync();
+    </script>
+  </body>
+</html>

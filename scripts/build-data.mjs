@@ -1,0 +1,152 @@
+// Builds src/data/*.json from data/raw (gita/gita dataset, Unlicense) and
+// the Vedanta Society of New York playlist metadata (titles, durations, chapters).
+import fs from 'node:fs';
+import path from 'node:path';
+import Sanscript from '@indic-transliteration/sanscript';
+
+const root = path.resolve(import.meta.dirname, '..');
+const raw = (f) => JSON.parse(fs.readFileSync(path.join(root, 'data/raw', f), 'utf8'));
+const out = (f, d) => {
+  fs.mkdirSync(path.join(root, 'src/data'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/data', f), JSON.stringify(d));
+};
+
+const verses = raw('verse.json');
+const translations = raw('translation.json');
+const tr = (author) =>
+  Object.fromEntries(
+    translations.filter((t) => t.authorName === author).map((t) => [t.verse_id, clean(t.description)]),
+  );
+function clean(s) {
+  return s
+    .replace(/^\s*।।\s*\d+\.\d+\s*।।\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const sivananda = tr('Swami Sivananda');
+const purohit = tr('Shri Purohit Swami');
+
+// Kannada meanings (machine-drafted, reviewed by readers), optional.
+const knMeaning = {};
+for (let c = 1; c <= 18; c++) {
+  const f = path.join(root, 'data/kannada', `kn-${String(c).padStart(2, '0')}.json`);
+  if (!fs.existsSync(f)) continue;
+  for (const row of JSON.parse(fs.readFileSync(f, 'utf8'))) knMeaning[row.ref] = row.kn.trim();
+}
+
+const SPEAKERS = [
+  ['धृतराष्ट्र उवाच', 'dhritarashtra'],
+  ['सञ्जय उवाच', 'sanjaya'],
+  ['अर्जुन उवाच', 'arjuna'],
+  ['श्री भगवानुवाच', 'krishna'],
+  ['श्रीभगवानुवाच', 'krishna'],
+];
+
+function splitVerse(text) {
+  let t = text.replace(/।।\s*\d+\.\d+\s*।।/g, '॥').replace(/\s+/g, ' ').trim();
+  let speaker = null;
+  for (const [s, id] of SPEAKERS) {
+    if (t.startsWith(s)) {
+      speaker = id;
+      t = t.slice(s.length).trim();
+      break;
+    }
+  }
+  // A line ends at every danda. Keep the danda on the line.
+  const lines = t
+    .split(/(?<=[।॥])/)
+    .map((l) => l.trim())
+    .filter((l) => l && l !== '॥' && l !== '।');
+  // Fold a stray trailing double danda back on the last line.
+  return { speaker, lines: lines.map((l, i) => (i === lines.length - 1 ? l.replace(/।$/, '॥') : l)) };
+}
+
+const tl = (s, to) => Sanscript.t(s, 'devanagari', to);
+const toIast = (s) =>
+  tl(s, 'iast')
+    .replace(/\|\|/g, '‖')
+    .replace(/\|/g, '|')
+    .replace(/\s+([|‖])/g, ' $1');
+
+const outVerses = [];
+for (const v of verses) {
+  const ch = v.chapter_number;
+  let n = v.verse_number;
+  // Chapter 13: most editions, and Shankara's text that Swami Sarvapriyananda teaches from,
+  // count 34 verses and leave out Arjuna's opening question. We keep it as 13.0.
+  if (ch === 13) n -= 1;
+  const { speaker, lines } = splitVerse(v.text);
+  outVerses.push({
+    ref: `${ch}.${n}`,
+    ch,
+    n,
+    speaker,
+    dev: lines,
+    kn: lines.map((l) => tl(l, 'kannada')),
+    iast: lines.map(toIast),
+    en: { sivananda: sivananda[v.id] ?? '', purohit: purohit[v.id] ?? '' },
+    knMeaning: knMeaning[`${ch}.${n}`] ?? null,
+  });
+}
+
+// Lectures: parse "Chapter 2 Verses 11-12" style titles.
+const playlist = fs
+  .readFileSync(path.join(root, 'data/raw/gita_playlist.tsv'), 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => l.split('\t'));
+const lectures = [];
+for (const [, id, duration, title] of playlist) {
+  const metaFile = path.join(root, 'data/raw/lectures', `${id}.json`);
+  const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : {};
+  const num = Number(title.match(/^(\d+)/)[1]);
+  const ch = Number(title.match(/Chapter\s+(\d+)/i)[1]);
+  const vm = title.match(/Verses?\s+(\d+)(?:\s*-\s*(\d+))?/i);
+  const from = vm ? Number(vm[1]) : null;
+  const to = vm ? Number(vm[2] ?? vm[1]) : null;
+  const kind = /Summary|Overview/i.test(title) && !vm ? 'summary' : /Cont/i.test(title) ? 'continued' : /Revision/i.test(title) ? 'revision' : 'verses';
+  const outline = (meta.chapters ?? [])
+    .map((c) => ({ t: Math.round(c.start_time), title: c.title.replace(/^<Untitled Chapter \d+>$/, 'Opening') }))
+    .filter((c, i, a) => a.length > 1);
+  lectures.push({
+    id,
+    num,
+    ch,
+    from,
+    to,
+    kind,
+    hasSummary: /Summary|Overview/i.test(title),
+    title: title.replace(/\s*[|Il]\s*Swami Sarvapriyananda\s*$/, '').replace(/^\d+\.?\s*/, '').replace(/\s+I\s+/g, ' | ').replace(/\s+l\s+/g, ' | ').replace(/\s+/g, ' ').trim(),
+    duration: Number(duration),
+    date: meta.upload_date ?? null,
+    outline,
+  });
+}
+lectures.sort((a, b) => a.num - b.num);
+
+// Attach lectures to verses.
+const byRef = Object.fromEntries(outVerses.map((v) => [v.ref, v]));
+for (const v of outVerses) v.lectures = [];
+for (const l of lectures) {
+  if (l.from == null) continue;
+  for (let n = l.from; n <= l.to; n++) byRef[`${l.ch}.${n}`]?.lectures.push(l.id);
+}
+
+const chapters = [];
+for (let c = 1; c <= 18; c++) {
+  const vs = outVerses.filter((v) => v.ch === c && v.n > 0);
+  chapters.push({
+    ch: c,
+    verses: vs.length,
+    lectures: lectures.filter((l) => l.ch === c).map((l) => l.id),
+    taught: vs.filter((v) => v.lectures.length).length,
+  });
+}
+
+out('verses.json', outVerses);
+out('lectures.json', lectures);
+out('chapters.json', chapters);
+const kn = outVerses.filter((v) => v.knMeaning).length;
+console.log(
+  `verses ${outVerses.length}, lectures ${lectures.length}, verses with a class ${outVerses.filter((v) => v.lectures.length).length}, kannada meanings ${kn}`,
+);
