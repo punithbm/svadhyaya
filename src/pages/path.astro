@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { stages, textBySlug } from '../content/journey';
+import series from '../data/series.json';
+const count = (k: string) => ((series as Record<string, any[]>)[k] ?? []).length;
+---
+<Base title="The path" description="A path through Vedanta with the Bhagavad Gita at the centre, using Swami Sarvapriyananda's classes.">
+  <section class="wrap section narrow">
+    <p class="kicker"><T en="the path" kn="ದಾರಿ" /></p>
+    <h1><T en="Vedanta, with the Gita at the centre" kn="ಗೀತೆಯನ್ನು ಕೇಂದ್ರದಲ್ಲಿಟ್ಟು ವೇದಾಂತ" /></h1>
+    <p class="lede"><T en="Vedanta rests on three texts: the Upanishads, the Bhagavad Gita and the Brahma Sutras. The Gita is the one to live with first. It is practical, it speaks to someone in crisis, and it contains the whole teaching. This page lays out what comes before it, beside it and after it." kn="ವೇದಾಂತ ಮೂರು ಗ್ರಂಥಗಳ ಮೇಲೆ ನಿಂತಿದೆ: ಉಪನಿಷತ್ತುಗಳು, ಭಗವದ್ಗೀತೆ, ಬ್ರಹ್ಮಸೂತ್ರಗಳು. ಮೊದಲು ಜೊತೆಗಿರಬೇಕಾದ್ದು ಗೀತೆ. ಅದು ವ್ಯಾವಹಾರಿಕ, ಸಂಕಟದಲ್ಲಿರುವವನೊಂದಿಗೆ ಮಾತನಾಡುತ್ತದೆ, ಇಡೀ ಬೋಧನೆಯನ್ನು ಒಳಗೊಂಡಿದೆ. ಅದರ ಮೊದಲು, ಜೊತೆಗೆ ಮತ್ತು ನಂತರ ಏನು ಎಂಬುದನ್ನು ಈ ಪುಟ ತೋರಿಸುತ್ತದೆ." /></p>
+    <p class="small muted"><T en="There is no rush. Most people spend a year or more on the Gita alone. Your place on every page and in every talk is remembered in this browser." kn="ಆತುರವಿಲ್ಲ. ಬಹಳಷ್ಟು ಜನ ಗೀತೆಯೊಂದರಲ್ಲೇ ಒಂದು ವರ್ಷಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಳೆಯುತ್ತಾರೆ. ಪ್ರತಿ ಪುಟದಲ್ಲೂ ಪ್ರತಿ ಉಪನ್ಯಾಸದಲ್ಲೂ ನೀವು ಎಲ್ಲಿದ್ದಿರಿ ಎಂಬುದನ್ನು ಈ ಬ್ರೌಸರ್ ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತದೆ." /></p>
+
+    <ol class="stages">
+      {stages.map((s) => (
+        <li class:list={['stage', { centre: s.id === 'centre' }]} id={s.id}>
+          <span class="sn">{s.n}</span>
+          <div class="sb">
+            <h2><T en={s.title.en} kn={s.title.kn} /></h2>
+            <p><T en={s.body.en} kn={s.body.kn} /></p>
+            {s.links && (
+              <p class="slinks">{s.links.map((l, i) => <a class={i ? 'btn ghost sm' : 'btn sm'} href={l.href}><T en={l.label.en} kn={l.label.kn} /> →</a>)}</p>
+            )}
+            {s.texts.length > 0 && (
+              <ul class="tlist">
+                {s.texts.map((k) => { const t = textBySlug[k]; return (
+                  <li><a href={`/texts/${t.slug}`}>
+                    <span class="tname">{t.name} <span class="tsa">{t.sa}</span></span>
+                    <span class="tabout"><T en={t.about.en} kn={t.about.kn} /></span>
+                    <span class="tmeta small muted"><T en={`${count(t.playlist)} talks · ${t.when.en}`} kn={`${count(t.playlist)} ಉಪನ್ಯಾಸಗಳು · ${t.when.kn}`} /></span>
+                  </a></li>
+                ); })}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+<style>
+  .stages { list-style: none; margin: 40px 0 0; padding: 0; }
+  .stage { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .sn { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--sage); color: var(--sage); display: grid; place-items: center; font: 400 1.1rem/1 var(--hand); }
+  .centre .sn { background: var(--ochre); border-color: var(--ochre); color: var(--paper); }
+  .centre h2 { color: var(--ochre); }
+  .sb h2 { margin: 2px 0 8px; font-size: 1.4rem; }
+  .sb > p { margin: 0 0 12px; color: var(--ink-2); }
+  .slinks { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tlist { list-style: none; margin: 8px 0 0; padding: 0; }
+  .tlist a { display: grid; gap: 3px; padding: 12px 14px; margin: 0 -14px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+  .tlist a:hover { background: var(--sage-soft); }
+  .tname { font-weight: 700; }
+  .tsa { font: 500 0.95rem var(--deva); color: var(--ochre); margin-left: 6px; }
+  .tabout { color: var(--ink-2); font-size: 0.96rem; }
+  @media (max-width: 640px) { .stage { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; } .sn { width: 30px; height: 30px; font-size: 1rem; } }
+</style>

@@ -25,6 +25,27 @@ export const ytApi = () =>
   }));
 
 type Meta = { title: string; href: string };
+
+// Listening position, kept in this browser only: per video, plus what was playing last.
+const POS = 'pos';
+type NowPlaying = { id: string; t: number; title: string; href: string; at: number };
+const readPos = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(POS) || '{}'); } catch { return {}; } };
+export const posOf = (id: string): number => readPos()[id] ?? 0;
+export const watchedSet = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem('watched') || '[]')); } catch { return new Set(); } };
+export const nowPlaying = (): NowPlaying | null => { try { return JSON.parse(localStorage.getItem('np') || 'null'); } catch { return null; } };
+function savePos(id: string, t: number, dur: number, meta: Meta) {
+  const p = readPos();
+  const done = dur > 0 && t > dur - 45;
+  if (done) delete p[id]; else if (t > 5) p[id] = Math.floor(t);
+  // keep the 200 most recent
+  const keys = Object.keys(p);
+  if (keys.length > 200) for (const k of keys.slice(0, keys.length - 200)) delete p[k];
+  localStorage.setItem(POS, JSON.stringify(p));
+  if (done) {
+    const w = watchedSet(); w.add(id); localStorage.setItem('watched', JSON.stringify([...w]));
+    localStorage.removeItem('np');
+  } else if (t > 5) localStorage.setItem('np', JSON.stringify({ id, t: Math.floor(t), title: meta.title, href: meta.href, at: Date.now() }));
+}
 const PV = { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 } as const;
 
 export class PlayerManager {
@@ -40,6 +61,7 @@ export class PlayerManager {
   private ro: ResizeObserver;
   private raf = 0;
   private listeners = new Set<() => void>();
+  private saver = 0;
 
   constructor(public host: HTMLElement) {
     this.io = new IntersectionObserver((es) => {
@@ -51,6 +73,8 @@ export class PlayerManager {
     addEventListener('resize', () => this.schedule(), { passive: true });
     addEventListener('scroll', () => this.schedule(), { passive: true });
     host.addEventListener('click', (e) => this.onClick(e));
+    addEventListener('pagehide', () => this.save());
+    document.addEventListener('visibilitychange', () => document.hidden && this.save());
     try {
       (navigator as any).mediaSession?.setActionHandler('enterpictureinpicture', () => this.popOut());
     } catch {}
@@ -61,10 +85,25 @@ export class PlayerManager {
 
   get playing() { return !!this.yt && !this.closed; }
   time(): number { try { return this.yt?.getCurrentTime?.() ?? 0; } catch { return 0; } }
+  save() {
+    if (!this.yt || !this.id || this.inPip) return;
+    let d = 0; try { d = this.yt.getDuration?.() ?? 0; } catch {}
+    savePos(this.id, this.time(), d, this.meta);
+  }
+  private onState() {
+    let st = -1; try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
+    clearInterval(this.saver);
+    if (st === 1) this.saver = window.setInterval(() => this.save(), 5000);
+    else if (st === 2 || st === 0) this.save();
+    this.layout(); this.emit();
+  }
 
   async play(id: string, start: number | undefined, meta: Meta, slot?: HTMLElement | null) {
+    if (this.id && this.id !== id) this.save();
     this.closed = false;
     this.meta = meta;
+    // No explicit start: pick up where this video was left.
+    if (start == null) { const p = posOf(id); if (p > 10) start = p; }
     if (slot !== undefined) this.attach(slot);
     const YT = await ytApi();
     if (!this.yt) {
@@ -75,7 +114,7 @@ export class PlayerManager {
           videoId: id,
           host: 'https://www.youtube-nocookie.com',
           playerVars: { ...PV, start: Math.floor(start ?? 0) },
-          events: { onReady: () => { this.yt.playVideo(); res(); }, onStateChange: () => { this.layout(); this.emit(); } },
+          events: { onReady: () => { this.yt.playVideo(); res(); }, onStateChange: () => this.onState() },
         });
       });
       this.id = id;
@@ -100,6 +139,7 @@ export class PlayerManager {
   }
 
   close() {
+    this.save();
     this.closed = true;
     try { this.yt?.stopVideo?.(); } catch {}
     this.layout();
@@ -171,8 +211,10 @@ export class PlayerManager {
     d.body.innerHTML = '<div id="p" style="position:fixed;inset:0"></div>';
     let pp: any = null;
     let last = t;
+    let ticks = 0;
     const poll = pip.setInterval(() => {
       try { const x = pp?.getCurrentTime?.(); if (x && x > 0.5) last = x; } catch {}
+      if (++ticks % 10 === 0) savePos(id, last, 0, this.meta);
     }, 500);
     (pip as any).onYouTubeIframeAPIReady = () => {
       pp = new (pip as any).YT.Player(d.getElementById('p'), {

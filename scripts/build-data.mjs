@@ -150,3 +150,33 @@ const kn = outVerses.filter((v) => v.knMeaning).length;
 console.log(
   `verses ${outVerses.length}, lectures ${lectures.length}, verses with a class ${outVerses.filter((v) => v.lectures.length).length}, kannada meanings ${kn}`,
 );
+
+// Other teaching series (Upanishads, introductory texts, talks).
+const plDir = path.join(root, 'data/raw/playlists');
+const series = {};
+if (fs.existsSync(plDir)) {
+  for (const f of fs.readdirSync(plDir).filter((f) => f.endsWith('.tsv') && f !== 'list.tsv')) {
+    const rows = fs
+      .readFileSync(path.join(plDir, f), 'utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => {
+        const [id, duration, ...t] = l.split('\t');
+        const title = t.join('\t');
+        const num = title.match(/^(\d+)\.\s/);
+        return {
+          id,
+          duration: Number(duration) || 0,
+          n: num ? Number(num[1]) : null,
+          title: title.replace(/\s*[|]\s*Swami Sarvapriyananda.*$/, '').replace(/\s*by Swami Sarvapriyananda\s*$/, '').replace(/^\|\|\s*|\s*\|\|$/g, '').replace(/^\d+\.\s*/, '').replace(/\s*\|\s*$/, '').replace(/\s+\|\s+/g, ': ').trim(),
+        };
+      })
+      .filter((r) => r.duration > 0);
+    // Numbered series: oldest first. Otherwise keep the playlist's own order.
+    if (rows.filter((r) => r.n != null).length >= rows.length / 2) rows.sort((a, b) => (a.n ?? 1e9) - (b.n ?? 1e9));
+    series[f.replace('.tsv', '')] = rows;
+  }
+}
+out('series.json', series);
+console.log(`series ${Object.keys(series).length}, talks ${Object.values(series).reduce((a, r) => a + r.length, 0)}`);

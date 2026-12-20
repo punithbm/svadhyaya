@@ -8,10 +8,11 @@ const fullTitle = title ? `${title} · Svādhyāya` : 'Svādhyāya · The Bhagav
 const path = Astro.url.pathname;
 const nav = [
   { href: '/start', en: 'Start here', kn: 'ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ' },
+  { href: '/path', en: 'The path', kn: 'ದಾರಿ' },
   { href: '/gita', en: 'The Gita', kn: 'ಗೀತೆ' },
   { href: '/classes', en: 'Classes', kn: 'ತರಗತಿಗಳು' },
+  { href: '/living', en: 'Living it', kn: 'ಜೀವನದಲ್ಲಿ' },
   { href: '/practice', en: 'Practice', kn: 'ಅಭ್ಯಾಸ' },
-  { href: '/about', en: 'About', kn: 'ಬಗ್ಗೆ' },
 ];
 const toggles = `
 <div class="seg" role="group" aria-label="Language"><button data-set-lang="en">EN</button><button data-set-lang="kn">ಕನ್ನಡ</button></div>
@@ -107,7 +108,15 @@ const toggles = `
         if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
         if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
       });
-      document.addEventListener('astro:page-load', sync);
+      document.addEventListener('astro:page-load', () => {
+        sync();
+        // Remember the last study page, so the home page can offer to continue there.
+        const p = location.pathname;
+        if (/^\/(gita|texts|classes|practice|living|path)(\/|$)/.test(p)) {
+          const h = document.querySelector<HTMLElement>('h1')?.innerText?.replace(/\s+/g, ' ').trim().slice(0, 80) || p;
+          localStorage.setItem('lastPage', JSON.stringify({ p: p + location.hash, h }));
+        }
+      });
     </script>
   </body>
 </html>

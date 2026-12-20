@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { themes } from '../content/journey';
+import { verseByRef, lectureById } from '../lib/data';
+import TalkList from '../components/TalkList.astro';
+import series from '../data/series.json';
+const all: Record<string, number> = {};
+for (const r of Object.values(series as Record<string, any[]>)) for (const x of r) all[x.id] = x.duration;
+const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: all[id] ?? lectureById[id]?.duration ?? 0 });
+---
+<Base title="Living it" description="Bhagavad Gita verses for worry, anger, work, grief and a restless mind, with Swami Sarvapriyananda's talks.">
+  <section class="wrap section narrow">
+    <p class="kicker"><T en="living it" kn="ಜೀವನದಲ್ಲಿ" /></p>
+    <h1><T en="Verses for an ordinary day" kn="ಸಾಮಾನ್ಯ ದಿನಕ್ಕಾಗಿ ಶ್ಲೋಕಗಳು" /></h1>
+    <p class="lede"><T en="The Gita was spoken to a man who could not face his day. Pick what you are carrying right now. Each has a few verses, one talk, and one small thing to try." kn="ತನ್ನ ದಿನವನ್ನು ಎದುರಿಸಲಾಗದ ಒಬ್ಬನಿಗೆ ಗೀತೆ ಹೇಳಲ್ಪಟ್ಟಿತು. ಈಗ ನೀವು ಹೊತ್ತಿರುವುದನ್ನು ಆರಿಸಿ. ಪ್ರತಿಯೊಂದರಲ್ಲೂ ಕೆಲವು ಶ್ಲೋಕಗಳು, ಒಂದು ಉಪನ್ಯಾಸ, ಪ್ರಯತ್ನಿಸಲು ಒಂದು ಚಿಕ್ಕ ಕೆಲಸ." /></p>
+    <nav class="tjump">{themes.map((t) => <a href={`#${t.slug}`}><T en={t.title.en} kn={t.title.kn} /></a>)}</nav>
+    {themes.map((t) => (
+      <article class="theme" id={t.slug}>
+        <h2><T en={t.title.en} kn={t.title.kn} /></h2>
+        <p class="tline"><T en={t.line.en} kn={t.line.kn} /></p>
+        <ul class="tv">
+          {t.verses.map((r) => { const v = verseByRef[r]; return (
+            <li data-learn-ref={r}><a href={`/gita/${r.replace('.', '/')}`}><b>{r}</b> <span class="i-en">{v.en.sivananda}</span><span class="i-kn">{v.knMeaning ?? v.en.sivananda}</span></a></li>
+          ); })}
+        </ul>
+        <div class="note try"><b><T en="Try: " kn="ಪ್ರಯತ್ನಿಸಿ: " /></b><T en={t.practice.en} kn={t.practice.kn} /></div>
+        <TalkList talks={[talkOf(t.talk.id, t.talk.title)]} series="" />
+      </article>
+    ))}
+  </section>
+</Base>
+<script>
+  import { paintLearned } from '../lib/progress';
+  document.addEventListener('astro:page-load', () => paintLearned());
+</script>
+<style>
+  .tjump { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+  .tjump a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink-2); font-size: 0.92rem; }
+  .tjump a:hover { border-color: var(--sage); color: var(--sage); }
+  .theme { padding: 36px 0 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+  .theme h2 { margin: 0 0 6px; }
+  .tline { font: 400 1.25rem/1.45 var(--hand); color: var(--sage); margin: 0 0 16px; }
+  .tv { list-style: none; padding: 0; margin: 0 0 18px; }
+  .tv a { display: block; padding: 8px 0; text-decoration: none; color: var(--ink-2); border-bottom: 1px dashed var(--line); }
+  .tv b { color: var(--ochre); margin-right: 6px; }
+  .tv li[data-learned] b::after { content: ' ✓'; color: var(--sage); }
+  .tv a:hover span { color: var(--ink); }
+  .try { transform: none; font-family: var(--sans); margin: 0 0 14px; }
+</style>

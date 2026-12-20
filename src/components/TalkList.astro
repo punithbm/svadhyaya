@@ -1,0 +1,57 @@
+---
+// A list of talks that play in the site-wide mini player, resuming where you left off.
+import { mins } from '../lib/data';
+const { talks, series } = Astro.props as { talks: { id: string; title: string; duration: number; n: number | null }[]; series: string };
+---
+<ol class="talks">
+  {talks.map((t, i) => (
+    <li data-watch={t.id}>
+      <button type="button" class="talk" data-play={t.id} data-title={series ? `${series} · ${t.title}` : t.title} data-dur={t.duration}>
+        <span class="tn">{t.n ?? i + 1}</span>
+        <span class="tt">{t.title}</span>
+        <span class="td muted small">{t.duration > 0 && `${mins(t.duration)} min`}<span class="tpos"></span></span>
+      </button>
+    </li>
+  ))}
+</ol>
+<style>
+  .talks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .talks li { border-bottom: 1px solid var(--line); }
+  .talk { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: 13px 4px; cursor: pointer; color: var(--ink); }
+  .talk:hover .tt { text-decoration: underline; text-decoration-color: var(--sage); }
+  .tn { font: 400 1rem/1 var(--hand); color: var(--sage); }
+  .tt { font-weight: 600; }
+  li[data-watched] .tn::after { content: ' ✓'; }
+  li[data-watched] .tt { color: var(--ink-2); font-weight: 500; }
+  li[data-playing] .tt { color: var(--sage); }
+  .tpos { display: block; color: var(--sage); }
+</style>
+<script>
+  import { manager, posOf, watchedSet } from '../lib/player';
+  import { fmtTime } from '../lib/time';
+  let off: (() => void) | null = null;
+  document.addEventListener('astro:before-swap', () => { off?.(); off = null; });
+  document.addEventListener('astro:page-load', () => {
+    const lists = document.querySelectorAll<HTMLElement>('.talks');
+    if (!lists.length) return;
+    const m = manager();
+    if (!m) return;
+    const paint = () => {
+      const w = watchedSet();
+      document.querySelectorAll<HTMLElement>('.talks li[data-watch]').forEach((li) => {
+        const id = li.dataset.watch!;
+        li.toggleAttribute('data-watched', w.has(id));
+        li.toggleAttribute('data-playing', m.playing && m.id === id);
+        const p = posOf(id);
+        li.querySelector('.tpos')!.textContent = p > 10 ? `▸ ${fmtTime(p)}` : '';
+      });
+    };
+    paint();
+    off = m.onChange(paint) as () => void;
+    lists.forEach((l) => l.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-play]');
+      if (!b) return;
+      m.play(b.dataset.play!, undefined, { title: b.dataset.title!, href: location.pathname }, null);
+    }));
+  });
+</script>

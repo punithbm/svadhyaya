@@ -24,12 +24,14 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       </p>
       <p class="cta">
         <a class="btn" href="/start"><T en="Start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /> →</a>
-        <a class="btn ghost" href="/gita"><T en="Open the Gita" kn="ಗೀತೆ ತೆರೆಯಿರಿ" /></a>
+        <a class="btn ghost" href="/path"><T en="See the whole path" kn="ಇಡೀ ದಾರಿ ನೋಡಿ" /></a>
       </p>
-      <p class="resume" hidden>
-        <a href="/"><T en="Continue at" kn="ಮುಂದುವರಿಸಿ:" /> <b class="resume-ref"></b> →</a>
+      <div class="resume" hidden>
+        <a class="r-verse" href="/" hidden><T en="Continue at verse" kn="ಶ್ಲೋಕ ಮುಂದುವರಿಸಿ:" /> <b class="resume-ref"></b> →</a>
+        <a class="r-page" href="/" hidden><T en="Back to" kn="ಮರಳಿ:" /> <b></b> →</a>
+        <button type="button" class="r-listen" hidden>▶ <span></span></button>
         <span class="muted small resume-learned"></span>
-      </p>
+      </div>
       <p class="small muted">
         <T en={`${lectures.length} classes linked to ${taught} verses so far. Free, no sign-in.`} kn={`ಈವರೆಗೆ ${lectures.length} ತರಗತಿಗಳು ${taught} ಶ್ಲೋಕಗಳಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ. ಉಚಿತ, ಲಾಗಿನ್ ಬೇಕಿಲ್ಲ.`} />
       </p>
@@ -118,22 +120,41 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
 
 <script>
   import { getLast, learned } from '../lib/progress';
+  import { manager, nowPlaying } from '../lib/player';
+  import { fmtTime } from '../lib/time';
   document.addEventListener('astro:page-load', () => {
     const p = document.querySelector<HTMLElement>('.resume');
     if (!p) return;
-    const last = getLast();
-    const n = learned().size;
-    if (!last && !n) return;
     const kn = document.documentElement.dataset.lang === 'kn';
-    const a = p.querySelector('a')!;
-    if (last) { a.href = `/gita/${last.replace('.', '/')}`; p.querySelector('.resume-ref')!.textContent = last; } else a.hidden = true;
-    if (n) p.querySelector('.resume-learned')!.textContent = kn ? `${n} ಶ್ಲೋಕಗಳು ಬಾಯಿಪಾಠವಾಗಿವೆ` : `${n} verse${n > 1 ? 's' : ''} learned by heart`;
-    p.hidden = false;
+    let any = false;
+    const last = getLast();
+    if (last) {
+      const a = p.querySelector<HTMLAnchorElement>('.r-verse')!;
+      a.href = `/gita/${last.replace('.', '/')}`; a.querySelector('.resume-ref')!.textContent = last; a.hidden = false; any = true;
+    }
+    try {
+      const lp = JSON.parse(localStorage.getItem('lastPage') || 'null') as { p: string; h: string } | null;
+      if (lp && lp.p.startsWith('/') && !lp.p.startsWith('//') && !lp.p.startsWith('/gita/' + (last || 'x').replace('.', '/'))) {
+        const a = p.querySelector<HTMLAnchorElement>('.r-page')!;
+        a.href = lp.p; a.querySelector('b')!.textContent = lp.h; a.hidden = false; any = true;
+      }
+    } catch {}
+    const np = nowPlaying();
+    if (np && /^[\w-]{11}$/.test(np.id)) {
+      const b = p.querySelector<HTMLButtonElement>('.r-listen')!;
+      b.querySelector('span')!.textContent = `${kn ? 'ಕೇಳುವುದು ಮುಂದುವರಿಸಿ' : 'Keep listening'}: ${np.title} · ${fmtTime(np.t)}`;
+      b.hidden = false; any = true;
+      b.onclick = () => { manager()?.play(np.id, np.t, { title: np.title, href: np.href.startsWith('/') && !np.href.startsWith('//') ? np.href : '/' }, null); b.hidden = true; };
+    }
+    const n = learned().size;
+    if (n) { p.querySelector('.resume-learned')!.textContent = kn ? `${n} ಶ್ಲೋಕಗಳು ಬಾಯಿಪಾಠವಾಗಿವೆ` : `${n} verse${n > 1 ? 's' : ''} learned by heart`; any = true; }
+    p.hidden = !any;
   });
 </script>
 <style>
   .resume { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
-  .resume a { font-weight: 600; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
+  .resume .r-listen { font: inherit; border: 0; cursor: pointer; text-align: left; }
+  .resume a, .resume .r-listen { font-weight: 600; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
   .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; padding-top: 72px; padding-bottom: 88px; align-items: center; }
   @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 40px; } }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
