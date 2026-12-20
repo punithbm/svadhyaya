@@ -104,7 +104,15 @@ const toggles = `
       document.addEventListener('click', (e) => {
         const t = (e.target as HTMLElement).closest('button');
         if (!t) return;
-        if (t.dataset.setLang) { d.dataset.lang = t.dataset.setLang; d.lang = t.dataset.setLang; localStorage.setItem('lang', t.dataset.setLang); sync(); document.dispatchEvent(new CustomEvent('langchange')); }
+        if (t.dataset.setLang) {
+          const l = t.dataset.setLang;
+          d.dataset.lang = l; d.lang = l; localStorage.setItem('lang', l);
+          // The verse follows the language: Kannada script for ಕನ್ನಡ, Devanagari for English.
+          // The script buttons can still pick any script afterwards.
+          const sc = l === 'kn' ? 'kn' : 'dev';
+          if (d.dataset.script !== sc) { d.dataset.script = sc; localStorage.setItem('script', sc); document.dispatchEvent(new CustomEvent('scriptchange')); }
+          sync(); document.dispatchEvent(new CustomEvent('langchange'));
+        }
         if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
         if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
       });
