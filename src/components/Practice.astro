@@ -92,8 +92,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
       q<HTMLElement>('.p-stop-label').hidden = !on;
       if (!on) { root.dataset.state = ''; clearHl(); }
     };
-    go.addEventListener('click', () => {
-      if (drill) { drill.stop(); drill = null; setRunning(false); return; }
+    const start = (list: typeof verses) => {
       const opts = {
         unit: q<HTMLSelectElement>('.p-unit').value as 'line' | 'quarter',
         reps: +q<HTMLSelectElement>('.p-reps').value,
@@ -102,6 +101,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
       };
       localStorage.setItem('drill2', JSON.stringify(opts));
       drill = new Drill({
+        onVoice: (nv) => { voiceEl.textContent = nv ? `Voice: ${nv.name}` : 'No working voice found'; },
         onVerse: (ref) => {
           const el = document.querySelector(`.sloka[data-ref="${ref}"]`);
           if (verses.length > 1) el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -137,8 +137,21 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
       });
       setRunning(true);
       active = drill;
-      drill.run(verses, opts);
+      drill.run(list, opts);
+    };
+    go.addEventListener('click', () => {
+      if (drill) { drill.stop(); drill = null; setRunning(false); return; }
+      start(verses);
     });
+    // "Practise just this verse" buttons in a verse list.
+    document.querySelectorAll<HTMLElement>('[data-drill-one]').forEach((b) => b.addEventListener('click', () => {
+      const one = verses.filter((x: { ref: string }) => x.ref === b.dataset.drillOne);
+      if (!one.length) return;
+      if (drill) { drill.stop(); drill = null; setRunning(false); }
+      start(one);
+      if (matchMedia('(max-width: 900px)').matches) return;
+      root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
     window.addEventListener('pagehide', () => drill?.stop());
   }));
 </script>

@@ -21,7 +21,10 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
   <ol class="ps-list">
     {list.map((v) => (
       <li>
-        <a class="ref" href={`/gita/${v.ch}/${v.n}`} data-learn-ref={v.ref}>{v.ref}</a>
+        <div class="ref-row">
+          <a class="ref" href={`/gita/${v.ch}/${v.n}`} data-learn-ref={v.ref}>{v.ref}</a>
+          <button type="button" class="one" data-drill-one={v.ref}>▶ <T en="Practise this verse" kn="ಈ ಶ್ಲೋಕ ಅಭ್ಯಾಸ" /></button>
+        </div>
         <Sloka verse={v} />
         <p class="gist i-en">{gist(v.en.sivananda)}</p>
         <p class="gist i-kn">{gist(v.knMeaning ?? v.en.sivananda)}</p>
@@ -43,6 +46,9 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
   .ps-list { list-style: none; padding: 0; margin: 0; }
   .ps-list li { padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 120px; }
   .ref { font: 400 1.05rem var(--serif); text-decoration: none; }
+  .ref-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .one { border: 1px solid var(--line); background: var(--card); color: var(--sage); border-radius: 999px; padding: 4px 12px; font: 600 0.85rem var(--sans); cursor: pointer; flex: none; }
+  .one:hover { border-color: var(--sage); }
   .gist { color: var(--ink-2); font-size: 0.96rem; margin: 8px 0 0; }
   @media (max-width: 900px) {
     .ps { grid-template-columns: minmax(0, 1fr); gap: 24px; }

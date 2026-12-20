@@ -158,7 +158,7 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .sloka .s-iast { font: italic 400 clamp(1.1rem, 2.1vw, 1.35rem)/1.7 Georgia, serif; }
 .sloka .line { display: block; overflow-wrap: break-word; }
 .ruled .sloka .s-dev, .ruled .sloka .s-kn, .ruled .sloka .s-iast { line-height: var(--step); }
-.sloka .line.on { background: linear-gradient(transparent 58%, var(--hl) 58%); }
+.sloka .line.on { background: color-mix(in srgb, var(--hl) 75%, transparent); border-radius: 6px; box-shadow: -8px 0 0 color-mix(in srgb, var(--hl) 75%, transparent), 8px 0 0 color-mix(in srgb, var(--hl) 75%, transparent); }
 .sloka.small .s-dev { font-size: 1.12rem; line-height: 1.6; }
 .sloka.small .s-kn { font-size: 1.08rem; line-height: 1.65; }
 .sloka.small .s-iast { font-size: 1rem; }

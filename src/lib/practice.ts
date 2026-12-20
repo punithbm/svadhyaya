@@ -9,21 +9,28 @@ type Hooks = {
   onTurn?: (seconds: number) => void;
   onVerse?: (ref: string) => void;
   onDone?: () => void;
+  onVoice?: (v: SpeechSynthesisVoice | null) => void;
 };
 
 const PREF = ['sa-IN', 'hi-IN', 'mr-IN', 'ne-NP', 'kn-IN'];
 
-export function pickVoice(): SpeechSynthesisVoice | null {
-  if (!('speechSynthesis' in window)) return null;
-  const vs = speechSynthesis.getVoices();
+// Voices that failed to make any sound this session (Chrome's online "Google" voices often do).
+const broken = new Set<string>();
+
+// Ranked candidates: voices installed on the device first (they always play),
+// better-quality ones before plain ones, online voices last.
+export function voiceList(): SpeechSynthesisVoice[] {
+  if (!('speechSynthesis' in window)) return [];
+  const vs = speechSynthesis.getVoices().filter((v) => !broken.has(v.voiceURI));
+  const out: SpeechSynthesisVoice[] = [];
   for (const lang of PREF) {
     const cands = vs.filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
-    // Prefer higher quality voices where the platform marks them.
-    const best = cands.find((v) => /premium|enhanced|natural|neural|google/i.test(v.name)) ?? cands[0];
-    if (best) return best;
+    const score = (v: SpeechSynthesisVoice) => (v.localService ? 0 : 2) + (/premium|enhanced|natural|neural/i.test(v.name) ? 0 : 1);
+    out.push(...cands.sort((a, b) => score(a) - score(b)));
   }
-  return null;
+  return out;
 }
+export const pickVoice = (): SpeechSynthesisVoice | null => voiceList()[0] ?? null;
 
 export function voicesReady(): Promise<void> {
   return new Promise((res) => {
@@ -65,17 +72,35 @@ export class Drill {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
 
-  private say(text: string, rate: number): Promise<number> {
+  private say(text: string, rate: number, tries = 0): Promise<number> {
     return new Promise((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
       const v = this.voice;
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hi-IN';
       u.rate = rate;
+      u.volume = 1;
       let t0 = 0;
+      let done = false;
       u.onstart = () => (t0 = performance.now());
-      const end = () => resolve(t0 ? (performance.now() - t0) / 1000 : text.length * 0.09 / rate);
-      u.onend = end;
-      u.onerror = end;
+      const finish = (ok: boolean) => {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        const dur = t0 ? (performance.now() - t0) / 1000 : 0;
+        // No sound came out (error, or it "ended" instantly): drop this voice and try the next one.
+        if (!this.stopped && v && (!ok || dur < 0.25) && tries < 3) {
+          broken.add(v.voiceURI);
+          speechSynthesis.cancel();
+          this.voice = pickVoice();
+          this.hooks.onVoice?.(this.voice);
+          return resolve(this.say(text, rate, tries + 1));
+        }
+        resolve(dur || (text.length * 0.09) / rate);
+      };
+      // Some online voices never start at all; give up on them after 4 seconds.
+      const guard = window.setTimeout(() => { if (!t0) finish(false); }, 4000);
+      u.onend = () => finish(true);
+      u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
       speechSynthesis.speak(u);
     });
   }
