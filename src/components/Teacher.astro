@@ -4,7 +4,6 @@ import T from './T.astro';
 <section class="teacher wrap">
   <figure class="t-pic">
     <img src="/swami-sketch.webp" alt="Pencil sketch of Swami Sarvapriyananda" width="640" height="640" loading="lazy" />
-    <figcaption class="small muted"><T en="AI pencil-style sketch from a Vedanta Society of New York media-kit photo" kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯ ಮಾಧ್ಯಮ ಫೋಟೋದಿಂದ AI ರಚಿಸಿದ ಪೆನ್ಸಿಲ್ ಶೈಲಿಯ ಚಿತ್ರ" /></figcaption>
   </figure>
   <div class="t-body">
     <p class="kicker"><T en="the teacher" kn="ಗುರು" /></p>
@@ -24,7 +23,6 @@ import T from './T.astro';
   .teacher { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 44px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
   .t-pic { margin: 0; }
   .t-pic img { width: 100%; height: auto; display: block; border-radius: 14px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 12px 30px -18px rgba(47, 42, 36, 0.45); }
-  .t-pic figcaption { text-align: center; margin-top: 10px; font-size: 0.78rem; }
   .t-body h2 { margin: 0 0 12px; }
   .t-body p { color: var(--ink-2); max-width: 36em; }
   @media (max-width: 720px) {
