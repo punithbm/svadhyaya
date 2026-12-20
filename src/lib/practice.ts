@@ -2,7 +2,7 @@
 // The voice says a piece of the verse, stays quiet long enough for you to say it back,
 // repeats, then moves on. At the end it says the whole verse once.
 
-export type DrillVerse = { ref: string; dev: string[]; kn: string[]; audio?: string[] };
+export type DrillVerse = { ref: string; dev: string[]; kn: string[]; iast?: string[]; audio?: string[] };
 export type DrillOpts = { unit: 'line' | 'quarter'; reps: number; pause: number; rate: number };
 type Hooks = {
   onChunk?: (ref: string, lineIdx: number | null, text: string, rep: number) => void;
@@ -11,12 +11,14 @@ type Hooks = {
   onDone?: () => void;
   onVoice?: (v: SpeechSynthesisVoice | null) => void;
   onSource?: (s: 'recording' | 'device') => void;
+  onBlocked?: () => void;
 };
 
 const PREF = ['sa-IN', 'hi-IN', 'mr-IN', 'ne-NP', 'kn-IN'];
 
 // Voices that failed to make any sound this session (Chrome's online "Google" voices often do).
-const broken = new Set<string>();
+const broken = new Set<string>((() => { try { return JSON.parse(sessionStorage.getItem('badVoices') || '[]'); } catch { return []; } })());
+const markBroken = (uri: string) => { broken.add(uri); try { sessionStorage.setItem('badVoices', JSON.stringify([...broken])); } catch {} };
 
 // Ranked candidates: voices installed on the device first (they always play),
 // better-quality ones before plain ones, online voices last.
@@ -29,8 +31,17 @@ export function voiceList(): SpeechSynthesisVoice[] {
     const score = (v: SpeechSynthesisVoice) => (v.localService ? 0 : 2) + (/premium|enhanced|natural|neural/i.test(v.name) ? 0 : 1);
     out.push(...cands.sort((a, b) => score(a) - score(b)));
   }
+  // No Indian-language voice on this device: an English voice reads the verse in Roman letters.
+  // Indian English first, male voices before female, then any English voice.
+  const male = /rishi|male|aaron|daniel|arthur|fred|alex|tom|oliver|james/i;
+  const en = vs.filter((v) => /^en[-_]/i.test(v.lang));
+  const escore = (v: SpeechSynthesisVoice) => (/^en[-_]in/i.test(v.lang) ? 0 : 4) + (male.test(v.name) ? 0 : 2) + (v.localService ? 0 : 1);
+  out.push(...en.sort((a, b) => escore(a) - escore(b)));
   return out;
 }
+export const isRoman = (v: SpeechSynthesisVoice | null) => !!v && /^en[-_]/i.test(v.lang);
+// IAST without diacritics reads better with an English voice.
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[|‖]+/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
 export const pickVoice = (): SpeechSynthesisVoice | null => voiceList()[0] ?? null;
 
 export function voicesReady(): Promise<void> {
@@ -64,6 +75,7 @@ export class Drill {
   private wake: (() => void) | null = null;
   voice: SpeechSynthesisVoice | null = null;
   private seen = new Map<string, number>();
+  private short = new Map<string, boolean>();
   constructor(private hooks: Hooks = {}) {}
 
   stop() {
@@ -74,35 +86,53 @@ export class Drill {
     try { this.audio.pause(); } catch {}
   }
 
-  private say(text: string, rate: number, tries = 0): Promise<number> {
-    return new Promise((resolve) => {
+  private say(c: { text: string; roman: string }, rate: number, tries = 0): Promise<number> {
+    return new Promise(async (resolve) => {
+      const text = isRoman(this.voice) ? c.roman : c.text;
+      // Chrome cuts off an utterance that is queued right after a cancel; let the engine settle.
+      if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 150)); }
+      if (this.stopped) return resolve(0);
       const u = new SpeechSynthesisUtterance(text);
       const v = this.voice;
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hi-IN';
-      u.rate = rate;
+      u.rate = isRoman(v) ? Math.min(1, rate + 0.15) : rate;
       u.volume = 1;
       let t0 = 0;
       let done = false;
+      const estimate = (text.length * 0.09) / rate;
       u.onstart = () => (t0 = performance.now());
-      const finish = (ok: boolean) => {
+      const finish = async (err?: string) => {
         if (done) return;
         done = true;
         clearTimeout(guard);
         const dur = t0 ? (performance.now() - t0) / 1000 : 0;
-        // No sound came out (error, or it "ended" instantly): drop this voice and try the next one.
-        if (!this.stopped && v && (!ok || dur < 0.25) && tries < 3) {
-          broken.add(v.voiceURI);
-          speechSynthesis.cancel();
+        if (this.stopped) return resolve(dur);
+        if (err === 'not-allowed') { this.hooks.onBlocked?.(); return resolve(estimate); }
+        // A real failure: drop this voice and use the next one.
+        if (err && err !== 'interrupted' && err !== 'canceled' && v && tries < 3) {
+          markBroken(v.voiceURI);
           this.voice = pickVoice();
           this.hooks.onVoice?.(this.voice);
-          return resolve(this.say(text, rate, tries + 1));
+          return resolve(this.say(c, rate, tries + 1));
         }
-        resolve(dur || (text.length * 0.09) / rate);
+        // Cut off almost at once: try once more after a pause, then give up on this voice
+        // (macOS voices sometimes stop reading Devanagari in Chrome).
+        if (!err && dur < 0.3 && v && tries < 10) {
+          if (this.short.get(v.voiceURI)) {
+            markBroken(v.voiceURI);
+            this.voice = pickVoice();
+            this.hooks.onVoice?.(this.voice);
+          } else this.short.set(v.voiceURI, true);
+          await new Promise((r) => setTimeout(r, 300));
+          return resolve(this.say(c, rate, tries + 1));
+        }
+        if (v && dur >= 0.3) this.short.delete(v.voiceURI);
+        resolve(dur > 0.3 ? dur : estimate);
       };
-      // Some online voices never start at all; give up on them after 4 seconds.
-      const guard = window.setTimeout(() => { if (!t0) finish(false); }, 4000);
-      u.onend = () => finish(true);
-      u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
+      // Some online voices never start; move on after 4 seconds.
+      const guard = window.setTimeout(() => { if (!t0) { speechSynthesis.cancel(); finish('no-start'); } }, 4000);
+      u.onend = () => finish();
+      u.onerror = (e) => finish(e.error);
       speechSynthesis.speak(u);
     });
   }
@@ -146,19 +176,22 @@ export class Drill {
       if (this.stopped) return;
       this.hooks.onVerse?.(v.ref);
       const lines = useKannada ? v.kn : v.dev;
+      const roman = (v.iast ?? lines).map(plain);
       const rec = v.audio;
-      const chunks: { line: number; text: string }[] = [];
+      const chunks: { line: number; text: string; roman: string }[] = [];
       lines.forEach((l, i) => {
         // Recordings are per half-verse, so with a recording the piece is always a half-verse.
-        if (o.unit === 'quarter' && !rec) quarters(l).forEach((q) => chunks.push({ line: i, text: q }));
-        else chunks.push({ line: i, text: strip(l) });
+        if (o.unit === 'quarter' && !rec) {
+          const r = quarters(roman[i]);
+          quarters(l).forEach((q, k) => chunks.push({ line: i, text: q, roman: r[k] ?? roman[i] }));
+        } else chunks.push({ line: i, text: strip(l), roman: roman[i] });
       });
       this.hooks.onSource?.(rec ? 'recording' : 'device');
       for (const c of chunks) {
         for (let r = 0; r < o.reps; r++) {
           if (this.stopped) return;
           this.hooks.onChunk?.(v.ref, c.line, c.text, r);
-          const measured = rec ? await this.play(rec[c.line], o.rate) : await this.say(c.text, o.rate);
+          const measured = rec ? await this.play(rec[c.line], o.rate) : await this.say(c, o.rate);
           // Some browsers report a short duration on repeats; keep the longest seen.
           const dur = Math.max(measured, this.seen.get(c.text) ?? 0);
           this.seen.set(c.text, dur);
@@ -171,7 +204,7 @@ export class Drill {
       // whole verse once, then your turn
       if (this.stopped) return;
       this.hooks.onChunk?.(v.ref, null, '', 0);
-      const dur = rec ? await this.playAll(rec, o.rate) : await this.say(lines.map(strip).join(' । '), o.rate);
+      const dur = rec ? await this.playAll(rec, o.rate) : await this.say({ text: lines.map(strip).join(' । '), roman: roman.join(', ') }, o.rate);
       if (this.stopped) return;
       const gap = Math.max(3, dur * o.pause + 1);
       this.hooks.onTurn?.(gap);

@@ -8,7 +8,7 @@ import path from 'node:path';
 const clip = (ch: number, n: number, i: number) => (fs.existsSync(path.join(process.cwd(), 'public/audio', String(ch), `${n}-${i}.m4a`)) ? `/audio/${ch}/${n}-${i}.m4a` : null);
 const payload = JSON.stringify(verses.map((v) => {
   const audio = v.dev.map((_, i) => clip(v.ch, v.n, i));
-  return { ref: v.ref, dev: v.dev, kn: v.kn, audio: audio.every(Boolean) ? audio : undefined };
+  return { ref: v.ref, dev: v.dev, kn: v.kn, iast: v.iast, audio: audio.every(Boolean) ? audio : undefined };
 }));
 ---
 <div class:list={['practice', { compact }]} data-verses={payload}>
@@ -64,7 +64,7 @@ const payload = JSON.stringify(verses.map((v) => {
 </style>
 
 <script>
-  import { Drill, pickVoice, voicesReady } from '../lib/practice';
+  import { Drill, pickVoice, voicesReady, isRoman } from '../lib/practice';
   const kn = () => document.documentElement.dataset.lang === 'kn';
   let active: { stop(): void } | null = null;
   document.addEventListener('astro:before-swap', () => { active?.stop(); active = null; document.body.classList.remove('drilling'); });
@@ -86,10 +86,8 @@ const payload = JSON.stringify(verses.map((v) => {
     }
     await voicesReady();
     const v = pickVoice();
-    voiceEl.textContent = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}` : 'No Sanskrit/Hindi voice found on this device';
-    if (!v && !allRecorded) msg.textContent = kn()
-      ? 'ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಹಿಂದಿ/ಸಂಸ್ಕೃತ ಧ್ವನಿ ಇಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಹಿಂದಿ ಧ್ವನಿಯನ್ನು ಸೇರಿಸಿ (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi).'
-      : 'No Hindi or Sanskrit voice on this device. Add one in your system settings (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi; Android: Google speech services › Hindi).';
+    voiceEl.textContent = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}${isRoman(v) ? ' (Roman letters)' : ''}` : 'No Sanskrit/Hindi voice found on this device';
+    if (!v && !allRecorded) msg.textContent = kn() ? 'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಧ್ವನಿಮುದ್ರಿತ ಶ್ಲೋಕಗಳು ಮಾತ್ರ ಪ್ಲೇ ಆಗುತ್ತವೆ.' : 'No speech voice on this device. Recorded verses still play.';
 
     let drill: Drill | null = null;
     const clearHl = () => document.querySelectorAll('.sloka .line.on').forEach((e) => e.classList.remove('on'));
@@ -110,7 +108,8 @@ const payload = JSON.stringify(verses.map((v) => {
       localStorage.setItem('drill2', JSON.stringify(opts));
       drill = new Drill({
         onSource: (src) => { if (src === 'recording') voiceEl.textContent = 'Voice: recorded chant'; else { const dv = pickVoice(); voiceEl.textContent = dv ? `Voice: ${dv.name}` : 'No voice on this device'; } },
-        onVoice: (nv) => { voiceEl.textContent = nv ? `Voice: ${nv.name}` : 'No working voice found'; },
+        onBlocked: () => { msg.textContent = kn() ? 'ಧ್ವನಿಗೆ ಅನುಮತಿ ಬೇಕು: Start ಅನ್ನು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.' : 'The browser blocked sound. Press Start again.'; },
+        onVoice: (nv) => { voiceEl.textContent = nv ? `Voice: ${nv.name}${isRoman(nv) ? ' (Roman letters)' : ''}` : 'No voice on this device'; },
         onVerse: (ref) => {
           const el = document.querySelector(`.sloka[data-ref="${ref}"]`);
           if (verses.length > 1) el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
