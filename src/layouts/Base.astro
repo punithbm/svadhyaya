@@ -37,7 +37,6 @@ const toggles = `
           const l = localStorage.getItem('lang');
           const s = localStorage.getItem('script');
           if (l) d.dataset.lang = l;
-          else if ((navigator.language || '').startsWith('kn')) d.dataset.lang = 'kn';
           if (s) d.dataset.script = s;
           else if (d.dataset.lang === 'kn') d.dataset.script = 'kn';
           d.lang = d.dataset.lang;
@@ -52,7 +51,6 @@ const toggles = `
         const l = localStorage.getItem('lang');
         const s = localStorage.getItem('script');
         if (l) d.dataset.lang = l;
-        else if ((navigator.language || '').startsWith('kn')) d.dataset.lang = 'kn';
         if (s) d.dataset.script = s;
         else if (d.dataset.lang === 'kn') d.dataset.script = 'kn';
         d.lang = d.dataset.lang;

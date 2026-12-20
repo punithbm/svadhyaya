@@ -46,6 +46,7 @@ function savePos(id: string, t: number, dur: number, meta: Meta) {
     localStorage.removeItem('np');
   } else if (t > 5) localStorage.setItem('np', JSON.stringify({ id, t: Math.floor(t), title: meta.title, href: meta.href, at: Date.now() }));
 }
+const RATES = [1, 1.25, 1.5, 1.75, 2];
 const PV = { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 } as const;
 
 export class PlayerManager {
@@ -62,6 +63,13 @@ export class PlayerManager {
   private raf = 0;
   private listeners = new Set<() => void>();
   private saver = 0;
+  rate = (() => { const r = Number(localStorage.getItem('rate')); return RATES.includes(r) ? r : 1; })();
+  setRate(r: number) {
+    this.rate = r;
+    localStorage.setItem('rate', String(r));
+    try { this.yt?.setPlaybackRate?.(r); } catch {}
+    this.layout();
+  }
 
   constructor(public host: HTMLElement) {
     this.io = new IntersectionObserver((es) => {
@@ -93,7 +101,10 @@ export class PlayerManager {
   private onState() {
     let st = -1; try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
     clearInterval(this.saver);
-    if (st === 1) this.saver = window.setInterval(() => this.save(), 5000);
+    if (st === 1) {
+      this.saver = window.setInterval(() => this.save(), 5000);
+      try { if (this.yt.getPlaybackRate?.() !== this.rate) this.yt.setPlaybackRate(this.rate); } catch {}
+    }
     else if (st === 2 || st === 0) this.save();
     this.layout(); this.emit();
   }
@@ -161,6 +172,8 @@ export class PlayerManager {
     try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
     const pp = h.querySelector<HTMLElement>('.mp-pp');
     if (pp) pp.textContent = st === 1 || st === 3 ? '❚❚' : '▶';
+    const rb = h.querySelector<HTMLElement>('.mp-rate');
+    if (rb) rb.textContent = `${this.rate}×`;
     const a = h.querySelector<HTMLAnchorElement>('.mp-title');
     if (a && a.textContent !== this.meta.title) { a.textContent = this.meta.title; a.href = this.meta.href; }
     if (mode === 'docked') {
@@ -189,6 +202,16 @@ export class PlayerManager {
     else if (act === 'rew') this.yt?.seekTo(Math.max(0, this.time() - 10), true);
     else if (act === 'pin') { this.pinned = !this.pinned; this.layout(); }
     else if (act === 'pip') this.popOut();
+    else if (act === 'size') {
+      const order = ['s', 'm', 'l'];
+      const n = order[(order.indexOf(this.host.dataset.size || 'm') + 1) % 3];
+      this.host.dataset.size = n;
+      localStorage.setItem('mpsize', n);
+    }
+    else if (act === 'rate') {
+      const i = (RATES.indexOf(this.rate) + 1) % RATES.length;
+      this.setRate(RATES[i]);
+    }
     else if (act === 'back') {
       if (this.slot?.isConnected) { this.pinned = false; this.slot.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       else location.assign(this.meta.href);
@@ -244,8 +267,10 @@ const BAR = `
     <button type="button" class="mp-b mp-only-m" data-mp="rew" title="Back 10 seconds">↺</button>
     <button type="button" class="mp-b mp-only-m mp-pp" data-mp="toggle" title="Play or pause">❚❚</button>
     <button type="button" class="mp-b mp-only-d" data-mp="back" title="Back to the class">⤢</button>
+    <button type="button" class="mp-b mp-only-d mp-size" data-mp="size" title="Player size">⇲</button>
     <button type="button" class="mp-b mp-only-d mp-pin" data-mp="pin" title="Keep floating">📌</button>
     <button type="button" class="mp-b mp-only-d mp-pip" data-mp="pip" title="Pop out over other tabs" hidden>⧉</button>
+    <button type="button" class="mp-b mp-rate" data-mp="rate" title="Playback speed">1×</button>
     <button type="button" class="mp-b" data-mp="close" title="Close">✕</button>
   </div>
   <div class="mp-video"></div>`;
@@ -259,6 +284,7 @@ export function manager(): PlayerManager | null {
   host.dataset.mode = 'hidden';
   host.setAttribute('aria-label', 'Class video');
   host.innerHTML = BAR;
+  host.dataset.size = ['s', 'm', 'l'].includes(localStorage.getItem('mpsize') || '') ? localStorage.getItem('mpsize')! : 'm';
   document.documentElement.appendChild(host);
   const m = (window.__svp = new PlayerManager(host));
   if (m.canPip) host.querySelector<HTMLElement>('.mp-pip')!.hidden = false;
