@@ -23,6 +23,8 @@ function clean(s) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+// House style: no em dashes, even inside the old translations.
+const noDash = (t) => t.replace(/\s*[—―]\s*/g, ', ').replace(/,\s*([,.;:!?])/g, '$1');
 const sivananda = tr('Swami Sivananda');
 const purohit = tr('Shri Purohit Swami');
 
@@ -84,7 +86,7 @@ for (const v of verses) {
     dev: lines,
     kn: lines.map((l) => tl(l, 'kannada')),
     iast: lines.map(toIast),
-    en: { sivananda: sivananda[v.id] ?? '', purohit: purohit[v.id] ?? '' },
+    en: { sivananda: noDash(sivananda[v.id] ?? ''), purohit: noDash(purohit[v.id] ?? '') },
     knMeaning: knMeaning[`${ch}.${n}`] ?? null,
   });
 }

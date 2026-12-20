@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import Sloka from '../components/Sloka.astro';
+import Teacher from '../components/Teacher.astro';
 import { verseByRef, chapters, lectures } from '../lib/data';
 import { chapterInfo } from '../content/chapters';
 const ex = verseByRef['2.47'];
@@ -49,6 +50,8 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       </div>
     </div>
   </section>
+
+  <Teacher />
 
 
   <section class="wrap section">

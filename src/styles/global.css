@@ -88,7 +88,8 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .brand small { font: 400 0.85rem/1 var(--hand); color: var(--ochre); display: block; margin-top: 3px; }
 .nav { display: flex; gap: 22px; margin-left: auto; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 0.98rem; }
-.nav a:hover, .nav a[aria-current='page'] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ochre-soft); }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current='page'] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--ochre); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .toggles { display: flex; gap: 8px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
 .seg button { border: 0; background: none; padding: 5px 11px; font-size: 0.85rem; cursor: pointer; color: var(--ink-2); }

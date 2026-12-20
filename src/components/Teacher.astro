@@ -1,0 +1,34 @@
+---
+import T from './T.astro';
+---
+<section class="teacher wrap">
+  <figure class="t-pic">
+    <img src="/swami-sketch.webp" alt="Pencil sketch of Swami Sarvapriyananda" width="640" height="640" loading="lazy" />
+    <figcaption class="small muted"><T en="AI pencil-style sketch from a Vedanta Society of New York media-kit photo" kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯ ಮಾಧ್ಯಮ ಫೋಟೋದಿಂದ AI ರಚಿಸಿದ ಪೆನ್ಸಿಲ್ ಶೈಲಿಯ ಚಿತ್ರ" /></figcaption>
+  </figure>
+  <div class="t-body">
+    <p class="kicker"><T en="the teacher" kn="ಗುರು" /></p>
+    <h2>Swami Sarvapriyananda</h2>
+    <p><T
+      en="A monk of the Ramakrishna Order, and since January 2017 the head of the Vedanta Society of New York. He grew up in Bhubaneswar, studied management at XIM, and joined the Order in 1994, taking final vows in 2004. Before coming to America he taught young monks at Belur Math."
+      kn="ರಾಮಕೃಷ್ಣ ಸಂಘದ ಸಂನ್ಯಾಸಿ; 2017ರ ಜನವರಿಯಿಂದ ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯ ಮುಖ್ಯಸ್ಥರು. ಭುವನೇಶ್ವರದಲ್ಲಿ ಬೆಳೆದು, XIM ನಲ್ಲಿ ನಿರ್ವಹಣಾ ಶಾಸ್ತ್ರ ಓದಿ, 1994ರಲ್ಲಿ ಸಂಘ ಸೇರಿದರು; 2004ರಲ್ಲಿ ಸಂನ್ಯಾಸ ದೀಕ್ಷೆ ಪಡೆದರು. ಅಮೆರಿಕಕ್ಕೆ ಬರುವ ಮೊದಲು ಬೇಲೂರು ಮಠದಲ್ಲಿ ಯುವ ಸಂನ್ಯಾಸಿಗಳಿಗೆ ಬೋಧಿಸುತ್ತಿದ್ದರು."
+    /></p>
+    <p><T
+      en="He teaches the classical texts line by line, the way they are taught in the monastery, in plain English and with a lot of humour. His Bhagavad Gita class began in 2020 and is still going, with 177 classes so far."
+      kn="ಶಾಸ್ತ್ರೀಯ ಗ್ರಂಥಗಳನ್ನು ಮಠದಲ್ಲಿ ಬೋಧಿಸುವಂತೆಯೇ ಸಾಲು ಸಾಲಾಗಿ, ಸರಳ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ, ಸಾಕಷ್ಟು ಹಾಸ್ಯದೊಂದಿಗೆ ಬೋಧಿಸುತ್ತಾರೆ. ಅವರ ಭಗವದ್ಗೀತಾ ತರಗತಿ 2020ರಲ್ಲಿ ಆರಂಭವಾಗಿ ಈಗಲೂ ನಡೆಯುತ್ತಿದೆ; ಈವರೆಗೆ 177 ತರಗತಿಗಳು."
+    /></p>
+    <p class="small"><a href="https://www.vedantany.org" rel="noopener"><T en="Vedanta Society of New York" kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿ" /></a> · <a href="https://www.youtube.com/playlist?list=PLDqahtm2vA72IzPW1nuJohTvoTGCJUKGR" rel="noopener"><T en="Gita playlist" kn="ಗೀತಾ ಪ್ಲೇಲಿಸ್ಟ್" /></a></p>
+  </div>
+</section>
+<style>
+  .teacher { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 44px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+  .t-pic { margin: 0; }
+  .t-pic img { width: 100%; height: auto; display: block; border-radius: 14px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 12px 30px -18px rgba(47, 42, 36, 0.45); }
+  .t-pic figcaption { text-align: center; margin-top: 10px; font-size: 0.78rem; }
+  .t-body h2 { margin: 0 0 12px; }
+  .t-body p { color: var(--ink-2); max-width: 36em; }
+  @media (max-width: 720px) {
+    .teacher { grid-template-columns: minmax(0, 1fr); gap: 20px; text-align: left; padding-top: 44px; padding-bottom: 44px; }
+    .t-pic { width: 180px; }
+  }
+</style>
