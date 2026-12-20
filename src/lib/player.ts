@@ -75,7 +75,7 @@ export class PlayerManager {
           videoId: id,
           host: 'https://www.youtube-nocookie.com',
           playerVars: { ...PV, start: Math.floor(start ?? 0) },
-          events: { onReady: () => { this.yt.playVideo(); res(); }, onStateChange: () => this.emit() },
+          events: { onReady: () => { this.yt.playVideo(); res(); }, onStateChange: () => { this.layout(); this.emit(); } },
         });
       });
       this.id = id;
@@ -117,6 +117,10 @@ export class PlayerManager {
     const mode = this.closed || this.inPip ? 'hidden' : docked ? 'docked' : 'mini';
     if (h.dataset.mode !== mode) h.dataset.mode = mode;
     h.dataset.pinned = String(this.pinned);
+    let st = -1;
+    try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
+    const pp = h.querySelector<HTMLElement>('.mp-pp');
+    if (pp) pp.textContent = st === 1 || st === 3 ? '❚❚' : '▶';
     const a = h.querySelector<HTMLAnchorElement>('.mp-title');
     if (a && a.textContent !== this.meta.title) { a.textContent = this.meta.title; a.href = this.meta.href; }
     if (mode === 'docked') {
@@ -141,6 +145,8 @@ export class PlayerManager {
     if (!b) return;
     const act = b.dataset.mp;
     if (act === 'close') this.close();
+    else if (act === 'toggle') { this.yt?.getPlayerState?.() === 1 ? this.yt.pauseVideo() : this.yt?.playVideo(); }
+    else if (act === 'rew') this.yt?.seekTo(Math.max(0, this.time() - 10), true);
     else if (act === 'pin') { this.pinned = !this.pinned; this.layout(); }
     else if (act === 'pip') this.popOut();
     else if (act === 'back') {
@@ -190,9 +196,29 @@ export class PlayerManager {
   }
 }
 
+const BAR = `
+  <div class="mp-bar">
+    <a class="mp-title" href="/"></a>
+    <button type="button" class="mp-b mp-only-m" data-mp="rew" title="Back 10 seconds">↺</button>
+    <button type="button" class="mp-b mp-only-m mp-pp" data-mp="toggle" title="Play or pause">❚❚</button>
+    <button type="button" class="mp-b mp-only-d" data-mp="back" title="Back to the class">⤢</button>
+    <button type="button" class="mp-b mp-only-d mp-pin" data-mp="pin" title="Keep floating">📌</button>
+    <button type="button" class="mp-b mp-only-d mp-pip" data-mp="pip" title="Pop out over other tabs" hidden>⧉</button>
+    <button type="button" class="mp-b" data-mp="close" title="Close">✕</button>
+  </div>
+  <div class="mp-video"></div>`;
+
+// The host is a child of <html>, outside <body>. Page navigation replaces <body> only,
+// so the YouTube iframe is never moved or reloaded (Safari reloads moved iframes).
 export function manager(): PlayerManager | null {
-  if (window.__svp && window.__svp.host.isConnected) return window.__svp;
-  const host = document.getElementById('mini');
-  if (!host) return null;
-  return (window.__svp = new PlayerManager(host));
+  if (window.__svp) return window.__svp;
+  const host = document.createElement('div');
+  host.id = 'mini';
+  host.dataset.mode = 'hidden';
+  host.setAttribute('aria-label', 'Class video');
+  host.innerHTML = BAR;
+  document.documentElement.appendChild(host);
+  const m = (window.__svp = new PlayerManager(host));
+  if (m.canPip) host.querySelector<HTMLElement>('.mp-pip')!.hidden = false;
+  return m;
 }

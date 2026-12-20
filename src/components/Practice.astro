@@ -18,10 +18,10 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
       <select class="p-reps"><option>1</option><option selected>2</option><option>3</option></select>
     </label>
     <label><T en="Your turn" kn="ನಿಮ್ಮ ಸರದಿ" />
-      <select class="p-pause"><option value="1">short</option><option value="1.4" selected>normal</option><option value="2">long</option></select>
+      <select class="p-pause"><option value="1.2">short</option><option value="1.6" selected>normal</option><option value="2.2">long</option></select>
     </label>
     <label><T en="Speed" kn="ವೇಗ" />
-      <select class="p-rate"><option value="0.6">slow</option><option value="0.75" selected>steady</option><option value="0.9">natural</option></select>
+      <select class="p-rate"><option value="0.5">very slow</option><option value="0.6" selected>slow</option><option value="0.72">steady</option><option value="0.85">natural</option></select>
     </label>
   </div>
   <div class="p-status" aria-live="polite">
@@ -68,7 +68,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
     const msg = q<HTMLElement>('.p-msg');
     const voiceEl = q<HTMLElement>('.p-voice');
     const go = q<HTMLButtonElement>('.p-go');
-    const saved = JSON.parse(localStorage.getItem('drill') || '{}');
+    const saved = JSON.parse(localStorage.getItem('drill2') || '{}');
     for (const k of ['unit', 'reps', 'pause', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
 
     if (!('speechSynthesis' in window)) {
@@ -100,7 +100,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
         pause: +q<HTMLSelectElement>('.p-pause').value,
         rate: +q<HTMLSelectElement>('.p-rate').value,
       };
-      localStorage.setItem('drill', JSON.stringify(opts));
+      localStorage.setItem('drill2', JSON.stringify(opts));
       drill = new Drill({
         onVerse: (ref) => {
           const el = document.querySelector(`.sloka[data-ref="${ref}"]`);

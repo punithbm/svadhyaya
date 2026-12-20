@@ -59,11 +59,12 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
         <Meaning verse={verse} />
       </section>
 
-      <section class="v-sec">
-        <h2 class="h-sm"><T en="Practise saying it" kn="ಹೇಳಿ ಅಭ್ಯಾಸ ಮಾಡಿ" /></h2>
-        <Practice verses={[verse]} />
-      </section>
     </div>
+
+    <section class="v-sec v-practice">
+      <h2 class="h-sm"><T en="Practise saying it" kn="ಹೇಳಿ ಅಭ್ಯಾಸ ಮಾಡಿ" /></h2>
+      <Practice verses={[verse]} />
+    </section>
 
     <aside class="v-side">
       <h2 class="h-sm"><T en="Swami Sarvapriyananda’s class" kn="ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿ" /></h2>
@@ -96,8 +97,11 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
 </Base>
 
 <style>
-  .verse-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; padding-bottom: 40px; align-items: start; }
-  @media (max-width: 960px) { .verse-page { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+  .verse-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: 'main side' 'practice side'; column-gap: 48px; padding-bottom: 40px; align-items: start; }
+  .v-main { grid-area: main; }
+  .v-side { grid-area: side; }
+  .v-practice { grid-area: practice; }
+  @media (max-width: 960px) { .verse-page { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side' 'practice'; row-gap: 36px; } .v-side { margin-top: 4px; } }
   .v-head h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); margin-bottom: 18px; }
   .v-card { --step: 52px; --off: 16px; padding: 16px 28px 0 68px; }
   .v-card :global(.sloka) { padding-top: 0; }

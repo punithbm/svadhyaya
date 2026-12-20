@@ -72,7 +72,7 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 </Base>
 <style>
   .steps { list-style: none; padding: 0; margin: 48px 0 0; }
-  .steps > li { display: grid; grid-template-columns: 52px 1fr; gap: 18px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .steps > li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; padding: 28px 0; border-top: 1px solid var(--line); }
   .sn { font: 400 2rem/1 var(--hand); color: var(--ochre); }
   .st { font-size: 1.45rem; margin-bottom: 8px; }
   .steps p { color: var(--ink-2); }
@@ -80,7 +80,18 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .vids a { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
   .vids a:hover { border-color: var(--sage); }
   .vids img { width: 120px; height: 68px; object-fit: cover; border-radius: 5px; flex: none; }
-  .vids span { display: flex; flex-direction: column; }
+  .vids span { display: flex; flex-direction: column; min-width: 0; }
+  .vids b { line-height: 1.3; }
+  @media (max-width: 640px) {
+    .steps { margin-top: 32px; }
+    .steps > li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 24px 0; }
+    .sn { font-size: 1.15rem; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ochre-soft); }
+    .st { font-size: 1.3rem; }
+    .vids a { gap: 12px; padding: 6px; }
+    .vids img { width: 96px; height: 54px; }
+    .vids b { font-size: 0.95rem; }
+    .links .btn { flex: 1; justify-content: center; }
+  }
   .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .ess { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
   @media (max-width: 700px) { .ess { grid-template-columns: minmax(0, 1fr); } }

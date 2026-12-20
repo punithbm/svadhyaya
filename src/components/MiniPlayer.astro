@@ -1,17 +1,6 @@
 ---
 // The site-wide video host. Persisted across navigations so playback never restarts.
 ---
-<div id="mini" data-mode="hidden" transition:persist="mini" aria-label="Class video">
-  <div class="mp-bar">
-    <a class="mp-title" href="/"></a>
-    <button type="button" class="mp-b" data-mp="back" title="Back to the class">⤢</button>
-    <button type="button" class="mp-b mp-pin" data-mp="pin" title="Keep floating">📌</button>
-    <button type="button" class="mp-b mp-pip" data-mp="pip" title="Pop out over other tabs" hidden>⧉</button>
-    <button type="button" class="mp-b" data-mp="close" title="Close">✕</button>
-  </div>
-  <div class="mp-video"></div>
-</div>
-
 <style is:global>
   #mini { position: absolute; z-index: 15; background: #1a1611; overflow: hidden; }
   #mini[data-mode='hidden'] { position: fixed; left: -9999px; top: 0; width: 320px; height: 180px; visibility: hidden; }
@@ -31,9 +20,18 @@
   .mp-b:hover { background: rgba(255, 255, 255, 0.1); opacity: 1; }
   .mp-pin { filter: grayscale(1); opacity: 0.55; }
   #mini[data-pinned='true'] .mp-pin { filter: none; opacity: 1; background: rgba(255, 255, 255, 0.12); }
-  body.drilling #mini[data-mode='mini'] { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html:has(body.drilling) #mini[data-mode='mini'] { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .mp-only-m { display: none; }
   @media (max-width: 640px) {
-    #mini[data-mode='mini'] { right: 10px; width: min(62vw, 280px); height: calc(min(62vw, 280px) * 9 / 16 + 34px); }
+    #mini[data-mode='mini'] { left: 8px; right: 8px; width: auto; height: 72px; border-radius: 12px; }
+    #mini[data-mode='mini'] .mp-video { top: 0; right: auto; width: 128px; height: 72px; }
+    #mini[data-mode='mini'] .mp-bar { left: 128px; height: 72px; padding: 0 4px 0 12px; gap: 0; }
+    #mini[data-mode='mini'] .mp-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 0.8rem; line-height: 1.25; }
+    #mini[data-mode='mini'] .mp-only-d { display: none; }
+    #mini[data-mode='mini'] .mp-only-m { display: inline-grid; place-items: center; }
+    #mini[data-mode='mini'] .mp-b { width: 40px; height: 44px; font-size: 1.05rem; }
+    body.drilling ~ #mini[data-mode='mini'], html:has(body.drilling) #mini[data-mode='mini'] { bottom: calc(92px + env(safe-area-inset-bottom)); }
+    html:has(#mini[data-mode='mini']) body { padding-bottom: 90px; }
   }
   @keyframes mp-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
   @media (prefers-reduced-motion: reduce) { #mini[data-mode='mini'] { animation: none; } }
@@ -41,6 +39,5 @@
 
 <script>
   import { manager } from '../lib/player';
-  const m = manager();
-  if (m && m.canPip) m.host.querySelector<HTMLElement>('.mp-pip')!.hidden = false;
+  manager();
 </script>
