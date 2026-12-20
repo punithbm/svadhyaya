@@ -12,6 +12,7 @@ const { c } = Astro.props;
 const info = chapterInfo[c.ch];
 const list = versesOf(c.ch);
 const lecs = c.lectures.map((id: string) => lectureById[id]);
+import Say from '../../../components/Say.astro';
 ---
 <Base title={`Chapter ${c.ch}: ${info.name.en}`} description={info.summary.en}>
   <div class="wrap">
@@ -21,7 +22,7 @@ const lecs = c.lectures.map((id: string) => lectureById[id]);
     <div>
       <p class="kicker"><T en={`chapter ${c.ch} · ${info.iast}`} kn={`ಅಧ್ಯಾಯ ${c.ch} · ${info.iast}`} /></p>
       <h1><T en={info.name.en} kn={info.name.kn} /></h1>
-      <p class="sa-name">{info.sa}</p>
+      <p class="sa-name">{info.sa} <Say k={`ch-${c.ch}`} text={info.sa} /></p>
       <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>
       <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
         <a class="btn" href={`/gita/${c.ch}/${list[0].n}`}><T en="Read from the first verse" kn="ಮೊದಲ ಶ್ಲೋಕದಿಂದ ಓದಿ" /></a>

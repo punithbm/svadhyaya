@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import { stages, textBySlug } from '../content/journey';
+import Say from '../components/Say.astro';
 import series from '../data/series.json';
 const count = (k: string) => ((series as Record<string, any[]>)[k] ?? []).length;
 ---
@@ -9,8 +10,8 @@ const count = (k: string) => ((series as Record<string, any[]>)[k] ?? []).length
   <section class="wrap section narrow">
     <p class="kicker"><T en="the path" kn="ದಾರಿ" /></p>
     <h1><T en="Vedanta, with the Gita at the centre" kn="ಗೀತೆಯನ್ನು ಕೇಂದ್ರದಲ್ಲಿಟ್ಟು ವೇದಾಂತ" /></h1>
-    <p class="lede"><T en="Vedanta rests on three texts: the Upanishads, the Bhagavad Gita and the Brahma Sutras. The Gita is the one to live with first. It is practical, it speaks to someone in crisis, and it contains the whole teaching. This page lays out what comes before it, beside it and after it." kn="ವೇದಾಂತ ಮೂರು ಗ್ರಂಥಗಳ ಮೇಲೆ ನಿಂತಿದೆ: ಉಪನಿಷತ್ತುಗಳು, ಭಗವದ್ಗೀತೆ, ಬ್ರಹ್ಮಸೂತ್ರಗಳು. ಮೊದಲು ಜೊತೆಗಿರಬೇಕಾದ್ದು ಗೀತೆ. ಅದು ವ್ಯಾವಹಾರಿಕ, ಸಂಕಟದಲ್ಲಿರುವವನೊಂದಿಗೆ ಮಾತನಾಡುತ್ತದೆ, ಇಡೀ ಬೋಧನೆಯನ್ನು ಒಳಗೊಂಡಿದೆ. ಅದರ ಮೊದಲು, ಜೊತೆಗೆ ಮತ್ತು ನಂತರ ಏನು ಎಂಬುದನ್ನು ಈ ಪುಟ ತೋರಿಸುತ್ತದೆ." /></p>
-    <p class="small muted"><T en="There is no rush. Most people spend a year or more on the Gita alone. Your place on every page and in every talk is remembered in this browser." kn="ಆತುರವಿಲ್ಲ. ಬಹಳಷ್ಟು ಜನ ಗೀತೆಯೊಂದರಲ್ಲೇ ಒಂದು ವರ್ಷಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಳೆಯುತ್ತಾರೆ. ಪ್ರತಿ ಪುಟದಲ್ಲೂ ಪ್ರತಿ ಉಪನ್ಯಾಸದಲ್ಲೂ ನೀವು ಎಲ್ಲಿದ್ದಿರಿ ಎಂಬುದನ್ನು ಈ ಬ್ರೌಸರ್ ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತದೆ." /></p>
+    <p class="lede"><T en="Vedanta rests on three texts: the Upanishads, the Bhagavad Gita and the Brahma Sutras. Start with the Gita: it is practical and contains the whole teaching. The stages below show what to read beside it and after it." kn="ವೇದಾಂತ ಮೂರು ಗ್ರಂಥಗಳ ಮೇಲೆ ನಿಂತಿದೆ: ಉಪನಿಷತ್ತುಗಳು, ಭಗವದ್ಗೀತೆ, ಬ್ರಹ್ಮಸೂತ್ರಗಳು. ಗೀತೆಯಿಂದ ಆರಂಭಿಸಿ: ಅದು ವ್ಯಾವಹಾರಿಕ, ಇಡೀ ಬೋಧನೆಯನ್ನು ಒಳಗೊಂಡಿದೆ. ಅದರ ಜೊತೆಗೆ ಮತ್ತು ನಂತರ ಏನು ಓದಬೇಕೆಂದು ಕೆಳಗಿನ ಹಂತಗಳು ತೋರಿಸುತ್ತವೆ." /></p>
+    <p class="small muted"><T en="Allow a year or more for the Gita. Your place on every page and in every talk is saved in this browser." kn="ಗೀತೆಗೆ ಒಂದು ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ಸಮಯ ಕೊಡಿ. ಪ್ರತಿ ಪುಟದಲ್ಲೂ ಪ್ರತಿ ಉಪನ್ಯಾಸದಲ್ಲೂ ನೀವು ಎಲ್ಲಿದ್ದಿರಿ ಎಂಬುದು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ." /></p>
 
     <ol class="stages">
       {stages.map((s) => (
@@ -25,11 +26,11 @@ const count = (k: string) => ((series as Record<string, any[]>)[k] ?? []).length
             {s.texts.length > 0 && (
               <ul class="tlist">
                 {s.texts.map((k) => { const t = textBySlug[k]; return (
-                  <li><a href={`/texts/${t.slug}`}>
-                    <span class="tname">{t.name} <span class="tsa">{t.sa}</span></span>
+                  <li class="tcard">
+                    <span class="tname"><a href={`/texts/${t.slug}`}>{t.name}</a> <span class="tsa">{t.sa}</span><Say k={t.slug} text={t.sa} /></span>
                     <span class="tabout"><T en={t.about.en} kn={t.about.kn} /></span>
                     <span class="tmeta small muted"><T en={`${count(t.playlist)} talks · ${t.when.en}`} kn={`${count(t.playlist)} ಉಪನ್ಯಾಸಗಳು · ${t.when.kn}`} /></span>
-                  </a></li>
+                  </li>
                 ); })}
               </ul>
             )}
@@ -49,8 +50,10 @@ const count = (k: string) => ((series as Record<string, any[]>)[k] ?? []).length
   .sb > p { margin: 0 0 12px; color: var(--ink-2); }
   .slinks { display: flex; gap: 10px; flex-wrap: wrap; }
   .tlist { list-style: none; margin: 8px 0 0; padding: 0; }
-  .tlist a { display: grid; gap: 3px; padding: 12px 14px; margin: 0 -14px; border-radius: 10px; text-decoration: none; color: var(--ink); }
-  .tlist a:hover { background: var(--sage-soft); }
+  .tcard { position: relative; display: grid; gap: 3px; padding: 12px 14px; margin: 0 -14px; border-radius: 10px; }
+  .tcard:hover { background: var(--sage-soft); }
+  .tcard .tname a { color: var(--ink); text-decoration: none; }
+  .tcard .tname a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
   .tname { font-weight: 700; }
   .tsa { font: 500 0.95rem var(--deva); color: var(--ochre); margin-left: 6px; }
   .tabout { color: var(--ink-2); font-size: 0.96rem; }

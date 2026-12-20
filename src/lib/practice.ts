@@ -2,7 +2,7 @@
 // The voice says a piece of the verse, stays quiet long enough for you to say it back,
 // repeats, then moves on. At the end it says the whole verse once.
 
-export type DrillVerse = { ref: string; dev: string[]; kn: string[] };
+export type DrillVerse = { ref: string; dev: string[]; kn: string[]; audio?: string[] };
 export type DrillOpts = { unit: 'line' | 'quarter'; reps: number; pause: number; rate: number };
 type Hooks = {
   onChunk?: (ref: string, lineIdx: number | null, text: string, rep: number) => void;
@@ -10,6 +10,7 @@ type Hooks = {
   onVerse?: (ref: string) => void;
   onDone?: () => void;
   onVoice?: (v: SpeechSynthesisVoice | null) => void;
+  onSource?: (s: 'recording' | 'device') => void;
 };
 
 const PREF = ['sa-IN', 'hi-IN', 'mr-IN', 'ne-NP', 'kn-IN'];
@@ -70,6 +71,7 @@ export class Drill {
     clearTimeout(this.timer);
     this.wake?.();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    try { this.audio.pause(); } catch {}
   }
 
   private say(text: string, rate: number, tries = 0): Promise<number> {
@@ -105,6 +107,29 @@ export class Drill {
     });
   }
 
+  // Play a recorded clip. The speed setting (0.5 to 0.85 for the device voice) maps to
+  // 0.8 to 1.1 here, because the recording is already slow. Pitch is kept.
+  private audio = new Audio();
+  private play(url: string, rate: number): Promise<number> {
+    return new Promise((resolve) => {
+      const a = this.audio;
+      a.src = url;
+      a.playbackRate = Math.min(1.2, Math.max(0.7, 0.8 + (rate - 0.5) * (0.3 / 0.35)));
+      (a as any).preservesPitch = true;
+      const t0 = performance.now();
+      const end = () => { a.onended = a.onerror = null; resolve((performance.now() - t0) / 1000); };
+      a.onended = end;
+      a.onerror = end;
+      this.wake = end;
+      a.play().catch(end);
+    });
+  }
+  private async playAll(urls: string[], rate: number): Promise<number> {
+    let total = 0;
+    for (const u of urls) { if (this.stopped) break; total += await this.play(u, rate); }
+    return total;
+  }
+
   private wait(sec: number): Promise<void> {
     return new Promise((res) => {
       this.wake = res;
@@ -121,16 +146,19 @@ export class Drill {
       if (this.stopped) return;
       this.hooks.onVerse?.(v.ref);
       const lines = useKannada ? v.kn : v.dev;
+      const rec = v.audio;
       const chunks: { line: number; text: string }[] = [];
       lines.forEach((l, i) => {
-        if (o.unit === 'quarter') quarters(l).forEach((q) => chunks.push({ line: i, text: q }));
+        // Recordings are per half-verse, so with a recording the piece is always a half-verse.
+        if (o.unit === 'quarter' && !rec) quarters(l).forEach((q) => chunks.push({ line: i, text: q }));
         else chunks.push({ line: i, text: strip(l) });
       });
+      this.hooks.onSource?.(rec ? 'recording' : 'device');
       for (const c of chunks) {
         for (let r = 0; r < o.reps; r++) {
           if (this.stopped) return;
           this.hooks.onChunk?.(v.ref, c.line, c.text, r);
-          const measured = await this.say(c.text, o.rate);
+          const measured = rec ? await this.play(rec[c.line], o.rate) : await this.say(c.text, o.rate);
           // Some browsers report a short duration on repeats; keep the longest seen.
           const dur = Math.max(measured, this.seen.get(c.text) ?? 0);
           this.seen.set(c.text, dur);
@@ -143,7 +171,7 @@ export class Drill {
       // whole verse once, then your turn
       if (this.stopped) return;
       this.hooks.onChunk?.(v.ref, null, '', 0);
-      const dur = await this.say(lines.map(strip).join(' । '), o.rate);
+      const dur = rec ? await this.playAll(rec, o.rate) : await this.say(lines.map(strip).join(' । '), o.rate);
       if (this.stopped) return;
       const gap = Math.max(3, dur * o.pause + 1);
       this.hooks.onTurn?.(gap);

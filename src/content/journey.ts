@@ -84,7 +84,7 @@ export const texts: Text[] = [
     name: 'Māṇḍūkya Upaniṣad', sa: 'माण्डूक्योपनिषत्',
     by: { en: 'Atharva Veda · 12 mantras, with Gaudapada’s Karika', kn: 'ಅಥರ್ವವೇದ · 12 ಮಂತ್ರಗಳು, ಗೌಡಪಾದರ ಕಾರಿಕೆಯೊಂದಿಗೆ' },
     about: { en: 'Om and the three states, waking, dream and deep sleep, and the fourth (turiya) that is present through all three. This playlist has Swami’s talks on it.', kn: 'ಓಂ ಮತ್ತು ಮೂರು ಅವಸ್ಥೆಗಳು, ಜಾಗ್ರತ್, ಸ್ವಪ್ನ, ಸುಷುಪ್ತಿ, ಹಾಗೂ ಮೂರರಲ್ಲೂ ಇರುವ ನಾಲ್ಕನೆಯದು (ತುರೀಯ). ಈ ಪ್ಲೇಲಿಸ್ಟ್‌ನಲ್ಲಿ ಅದರ ಕುರಿತ ಸ್ವಾಮೀಜಿಯವರ ಉಪನ್ಯಾಸಗಳಿವೆ.' },
-    when: { en: 'When the basics are firm. It is short in words and very deep.', kn: 'ಮೂಲಭೂತ ವಿಷಯಗಳು ಗಟ್ಟಿಯಾದಾಗ. ಪದಗಳಲ್ಲಿ ಚಿಕ್ಕದು, ಅರ್ಥದಲ್ಲಿ ಬಹಳ ಆಳ.' },
+    when: { en: 'After the introductory texts. Short, but dense.', kn: 'ಪ್ರಾಥಮಿಕ ಗ್ರಂಥಗಳ ನಂತರ. ಚಿಕ್ಕದು, ಆದರೆ ಸಾಂದ್ರ.' },
   },
   {
     slug: 'brihadaranyaka', playlist: 'brihadaranyaka', list: 'PLDqahtm2vA73NOlD1HNiwOLmRejE2HkMx',
@@ -112,7 +112,7 @@ export const texts: Text[] = [
     slug: 'yoga-vasistha-sara', playlist: 'yogavasistha', list: 'PLDqahtm2vA73NhIqr_6fj4-gF8LqqFo_M',
     name: 'Yoga Vāsiṣṭha Sāra', sa: 'योगवासिष्ठसारः',
     by: { en: 'An abridgement of the Yoga Vasistha', kn: 'ಯೋಗವಾಸಿಷ್ಠದ ಸಂಕ್ಷೇಪ' },
-    about: { en: 'Vasistha teaching young Rama that the world is like a dream in consciousness. Vivid, poetic, and radical.', kn: 'ಜಗತ್ತು ಚೈತನ್ಯದಲ್ಲಿನ ಕನಸಿನಂತೆ ಎಂದು ವಸಿಷ್ಠರು ಯುವ ರಾಮನಿಗೆ ಬೋಧಿಸುವುದು. ಸ್ಪಷ್ಟ, ಕಾವ್ಯಮಯ, ಮೂಲಗಾಮಿ.' },
+    about: { en: 'Vasistha teaching young Rama that the world is like a dream in consciousness.', kn: 'ಜಗತ್ತು ಚೈತನ್ಯದಲ್ಲಿನ ಕನಸಿನಂತೆ ಎಂದು ವಸಿಷ್ಠರು ಯುವ ರಾಮನಿಗೆ ಬೋಧಿಸುವುದು.' },
     when: { en: 'Later, for reflection.', kn: 'ನಂತರ, ಮನನಕ್ಕಾಗಿ.' },
   },
   {
@@ -134,7 +134,7 @@ export const texts: Text[] = [
     slug: 'advaita-talks', playlist: 'advaita', list: 'PLDqahtm2vA73pdnNxGLfTQCG4dLbXY6Ja',
     name: 'Talks on Advaita', sa: 'अद्वैतम्',
     by: { en: 'Single talks by Swami Sarvapriyananda', kn: 'ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ಏಕ ಉಪನ್ಯಾಸಗಳು' },
-    about: { en: 'Stand-alone talks, each about an hour: What is Vedanta?, The Tenth Man, Tat Tvam Asi, The Real and the Apparent. Each one is complete on its own.', kn: 'ಸ್ವತಂತ್ರ ಉಪನ್ಯಾಸಗಳು, ಪ್ರತಿಯೊಂದೂ ಸುಮಾರು ಒಂದು ಗಂಟೆ: ವೇದಾಂತ ಎಂದರೇನು?, ಹತ್ತನೆಯ ಮನುಷ್ಯ, ತತ್ ತ್ವಮ್ ಅಸಿ, ಸತ್ಯ ಮತ್ತು ತೋರಿಕೆ. ಪ್ರತಿಯೊಂದೂ ತನ್ನಷ್ಟಕ್ಕೆ ಪೂರ್ಣ.' },
+    about: { en: 'Stand-alone talks, each about an hour: What is Vedanta?, The Tenth Man, Tat Tvam Asi, The Real and the Apparent.', kn: 'ಸ್ವತಂತ್ರ ಉಪನ್ಯಾಸಗಳು, ಪ್ರತಿಯೊಂದೂ ಸುಮಾರು ಒಂದು ಗಂಟೆ: ವೇದಾಂತ ಎಂದರೇನು?, ಹತ್ತನೆಯ ಮನುಷ್ಯ, ತತ್ ತ್ವಮ್ ಅಸಿ, ಸತ್ಯ ಮತ್ತು ತೋರಿಕೆ.' },
     when: { en: 'From the start. Begin with "What is Vedanta?".', kn: 'ಆರಂಭದಿಂದಲೇ. "ವೇದಾಂತ ಎಂದರೇನು?" ಇಂದ ಶುರು ಮಾಡಿ.' },
   },
   {
@@ -163,7 +163,7 @@ export const texts: Text[] = [
     name: 'Practical Vedanta', sa: 'व्यावहारिकवेदान्तः',
     by: { en: 'Talks by Swami Sarvapriyananda', kn: 'ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ಉಪನ್ಯಾಸಗಳು' },
     about: { en: 'Free will, anxiety, work, seeing God in everything: the teaching brought down to an ordinary day.', kn: 'ಸ್ವತಂತ್ರ ಇಚ್ಛೆ, ಆತಂಕ, ಕೆಲಸ, ಎಲ್ಲದರಲ್ಲೂ ದೇವರನ್ನು ಕಾಣುವುದು: ಬೋಧನೆಯನ್ನು ಸಾಮಾನ್ಯ ದಿನಕ್ಕೆ ಇಳಿಸುವುದು.' },
-    when: { en: 'Whenever life asks a question.', kn: 'ಜೀವನ ಪ್ರಶ್ನೆ ಕೇಳಿದಾಗಲೆಲ್ಲ.' },
+    when: { en: 'Any time, for questions about work, worry and daily life.', kn: 'ಯಾವಾಗ ಬೇಕಾದರೂ, ಕೆಲಸ, ಚಿಂತೆ, ದೈನಂದಿನ ಜೀವನದ ಪ್ರಶ್ನೆಗಳಿಗೆ.' },
   },
 ];
 
@@ -181,7 +181,7 @@ export const stages: { id: string; n: number; title: Bi; body: Bi; gita?: Bi; te
   {
     id: 'centre', n: 2,
     title: { en: 'The centre: the Bhagavad Gita', kn: 'ಕೇಂದ್ರ: ಭಗವದ್ಗೀತೆ' },
-    body: { en: 'Read the Gita with Swami’s classes, a verse at a time, chanting the ones that matter to you. Everything else on this path either prepares for the Gita or opens out from it.', kn: 'ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿಗಳೊಂದಿಗೆ ಗೀತೆಯನ್ನು ಒಂದೊಂದೇ ಶ್ಲೋಕ ಓದಿ, ನಿಮಗೆ ಮುಖ್ಯವೆನಿಸಿದವನ್ನು ಪಠಿಸಿ. ಈ ದಾರಿಯ ಉಳಿದೆಲ್ಲವೂ ಗೀತೆಗೆ ಸಿದ್ಧಪಡಿಸುತ್ತದೆ ಅಥವಾ ಗೀತೆಯಿಂದ ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ.' },
+    body: { en: 'Read the Gita with Swami’s classes, a verse at a time, chanting the ones that matter to you.', kn: 'ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿಗಳೊಂದಿಗೆ ಗೀತೆಯನ್ನು ಒಂದೊಂದೇ ಶ್ಲೋಕ ಓದಿ, ನಿಮಗೆ ಮುಖ್ಯವೆನಿಸಿದವನ್ನು ಪಠಿಸಿ.' },
     texts: ['four-yogas', 'meditation'],
     links: [{ href: '/gita', label: { en: 'Open the Gita', kn: 'ಗೀತೆ ತೆರೆಯಿರಿ' } }, { href: '/practice', label: { en: 'Practise verses', kn: 'ಶ್ಲೋಕ ಅಭ್ಯಾಸ' } }],
   },
@@ -200,13 +200,13 @@ export const stages: { id: string; n: number; title: Bi; body: Bi; gita?: Bi; te
   {
     id: 'deeper', n: 5,
     title: { en: 'Deeper study', kn: 'ಆಳವಾದ ಅಧ್ಯಯನ' },
-    body: { en: 'For when the teaching has become your own question. Slower, denser, and most rewarding with a teacher.', kn: 'ಬೋಧನೆ ನಿಮ್ಮದೇ ಪ್ರಶ್ನೆಯಾದಾಗ. ನಿಧಾನ, ಸಾಂದ್ರ, ಗುರುವಿನೊಂದಿಗೆ ಹೆಚ್ಚು ಫಲಪ್ರದ.' },
+    body: { en: 'Longer, denser texts. Best studied slowly, with a teacher.', kn: 'ದೀರ್ಘ, ಸಾಂದ್ರ ಗ್ರಂಥಗಳು. ನಿಧಾನವಾಗಿ, ಗುರುವಿನೊಂದಿಗೆ ಓದುವುದು ಉತ್ತಮ.' },
     texts: ['panchadasi', 'ashtavakra', 'yoga-vasistha-sara', 'adhyasa-bhashya', 'brahma-sutra'],
   },
   {
     id: 'living', n: 6,
     title: { en: 'Living it', kn: 'ಜೀವನದಲ್ಲಿ' },
-    body: { en: 'Not a last stage but the whole point, from day one: how the teaching meets anger, worry, work and loss, and makes you more useful to others.', kn: 'ಕೊನೆಯ ಹಂತವಲ್ಲ, ಮೊದಲ ದಿನದಿಂದಲೇ ಮುಖ್ಯ ಉದ್ದೇಶ: ಬೋಧನೆ ಕೋಪ, ಚಿಂತೆ, ಕೆಲಸ, ನಷ್ಟಗಳನ್ನು ಹೇಗೆ ಎದುರಿಸುತ್ತದೆ, ನಿಮ್ಮನ್ನು ಇತರರಿಗೆ ಹೆಚ್ಚು ಉಪಯುಕ್ತರನ್ನಾಗಿ ಹೇಗೆ ಮಾಡುತ್ತದೆ.' },
+    body: { en: 'Not a last stage: from the first day, the teaching applied to anger, worry, work and loss, and to how you treat others.', kn: 'ಕೊನೆಯ ಹಂತವಲ್ಲ: ಮೊದಲ ದಿನದಿಂದಲೇ, ಕೋಪ, ಚಿಂತೆ, ಕೆಲಸ, ನಷ್ಟ ಮತ್ತು ಇತರರೊಂದಿಗಿನ ನಡವಳಿಕೆಯಲ್ಲಿ ಬೋಧನೆಯ ಅನ್ವಯ.' },
     texts: ['practical-vedanta', 'jnana-yoga'],
     links: [{ href: '/living', label: { en: 'Verses for life', kn: 'ಜೀವನಕ್ಕಾಗಿ ಶ್ಲೋಕಗಳು' } }],
   },

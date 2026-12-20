@@ -2,7 +2,14 @@
 import T from './T.astro';
 import type { Verse } from '../lib/data';
 const { verses, compact = false } = Astro.props as { verses: Verse[]; compact?: boolean };
-const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: v.kn })));
+import fs from 'node:fs';
+import path from 'node:path';
+// Recorded chant clips (public/audio/<ch>/<n>-<line>.m4a), where they exist yet.
+const clip = (ch: number, n: number, i: number) => (fs.existsSync(path.join(process.cwd(), 'public/audio', String(ch), `${n}-${i}.m4a`)) ? `/audio/${ch}/${n}-${i}.m4a` : null);
+const payload = JSON.stringify(verses.map((v) => {
+  const audio = v.dev.map((_, i) => clip(v.ch, v.n, i));
+  return { ref: v.ref, dev: v.dev, kn: v.kn, audio: audio.every(Boolean) ? audio : undefined };
+}));
 ---
 <div class:list={['practice', { compact }]} data-verses={payload}>
   <div class="p-head">
@@ -28,7 +35,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
     <span class="p-dot"></span><span class="p-msg"><T en="Listen to a piece, say it back in the pause, then it repeats." kn="ಒಂದು ತುಣುಕನ್ನು ಕೇಳಿ, ವಿರಾಮದಲ್ಲಿ ಅದನ್ನು ಹೇಳಿ; ನಂತರ ಅದು ಮತ್ತೆ ಬರುತ್ತದೆ." /></span>
   </div>
   <p class="p-fine muted small">
-    <T en="This uses your device's Sanskrit or Hindi voice, not a recording. For Swami's own chanting, use the class player." kn="ಇದು ನಿಮ್ಮ ಸಾಧನದ ಸಂಸ್ಕೃತ/ಹಿಂದಿ ಧ್ವನಿಯನ್ನು ಬಳಸುತ್ತದೆ, ಧ್ವನಿಮುದ್ರಣವಲ್ಲ. ಸ್ವಾಮೀಜಿಯವರ ಸ್ವಂತ ಪಠಣಕ್ಕೆ ತರಗತಿ ಪ್ಲೇಯರ್ ಬಳಸಿ." />
+    <T en="A generated chanting voice, not Swami's. Verses not recorded yet use your device's voice. For Swami's own chanting, use the class player." kn="ಕೃತಕವಾಗಿ ರಚಿಸಿದ ಪಠಣ ಧ್ವನಿ, ಸ್ವಾಮೀಜಿಯವರದಲ್ಲ. ಇನ್ನೂ ಧ್ವನಿಮುದ್ರಿಸದ ಶ್ಲೋಕಗಳಿಗೆ ನಿಮ್ಮ ಸಾಧನದ ಧ್ವನಿ. ಸ್ವಾಮೀಜಿಯವರ ಸ್ವಂತ ಪಠಣಕ್ಕೆ ತರಗತಿ ಪ್ಲೇಯರ್ ಬಳಸಿ." />
   </p>
 </div>
 
@@ -71,15 +78,16 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
     const saved = JSON.parse(localStorage.getItem('drill2') || '{}');
     for (const k of ['unit', 'reps', 'pause', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
 
-    if (!('speechSynthesis' in window)) {
+    const allRecorded = verses.every((x: { audio?: string[] }) => x.audio);
+    if (!('speechSynthesis' in window) && !allRecorded) {
       voiceEl.textContent = 'No speech support in this browser';
       go.disabled = true;
       return;
     }
     await voicesReady();
     const v = pickVoice();
-    voiceEl.textContent = v ? `Voice: ${v.name}` : 'No Sanskrit/Hindi voice found on this device';
-    if (!v) msg.textContent = kn()
+    voiceEl.textContent = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}` : 'No Sanskrit/Hindi voice found on this device';
+    if (!v && !allRecorded) msg.textContent = kn()
       ? 'ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಹಿಂದಿ/ಸಂಸ್ಕೃತ ಧ್ವನಿ ಇಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಹಿಂದಿ ಧ್ವನಿಯನ್ನು ಸೇರಿಸಿ (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi).'
       : 'No Hindi or Sanskrit voice on this device. Add one in your system settings (iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi; Android: Google speech services › Hindi).';
 
@@ -101,6 +109,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
       };
       localStorage.setItem('drill2', JSON.stringify(opts));
       drill = new Drill({
+        onSource: (src) => { if (src === 'recording') voiceEl.textContent = 'Voice: recorded chant'; else { const dv = pickVoice(); voiceEl.textContent = dv ? `Voice: ${dv.name}` : 'No voice on this device'; } },
         onVoice: (nv) => { voiceEl.textContent = nv ? `Voice: ${nv.name}` : 'No working voice found'; },
         onVerse: (ref) => {
           const el = document.querySelector(`.sloka[data-ref="${ref}"]`);
@@ -132,7 +141,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, dev: v.dev, kn: 
         onDone: () => {
           drill = null;
           setRunning(false);
-          msg.textContent = kn() ? 'ಮುಗಿಯಿತು. ಮತ್ತೊಮ್ಮೆ ಮಾಡಬಹುದು.' : 'Done. Go again whenever you like.';
+          msg.textContent = kn() ? 'ಮುಗಿಯಿತು.' : 'Done.';
         },
       });
       setRunning(true);

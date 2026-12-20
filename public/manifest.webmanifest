@@ -1,0 +1,15 @@
+{
+  "name": "Svādhyāya: the Gita with a teacher",
+  "short_name": "Svādhyāya",
+  "description": "The Bhagavad Gita and Vedanta with Swami Sarvapriyananda's classes, in English and Kannada.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4eee3",
+  "theme_color": "#f4eee3",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
 import TalkList from '../../components/TalkList.astro';
+import Say from '../../components/Say.astro';
 import { texts, stages, type Text } from '../../content/journey';
 import series from '../../data/series.json';
 export function getStaticPaths() {
@@ -15,7 +16,7 @@ const stage = stages.find((s) => s.texts.includes(t.slug));
 <Base title={t.name} description={t.about.en}>
   <div class="wrap narrow"><p class="crumbs"><a href="/path"><T en="The path" kn="ದಾರಿ" /></a>{stage && <> › <T en={stage.title.en} kn={stage.title.kn} /></>}</p></div>
   <section class="wrap narrow txt">
-    <p class="sa">{t.sa}</p>
+    <p class="sa">{t.sa} <Say k={t.slug} text={t.sa} /></p>
     <h1>{t.name}</h1>
     <p class="muted"><T en={t.by.en} kn={t.by.kn} /></p>
     <p class="lede"><T en={t.about.en} kn={t.about.kn} /></p>
@@ -24,7 +25,7 @@ const stage = stages.find((s) => s.texts.includes(t.slug));
       <h2><T en={`${talks.length} talks · about ${hours} hours`} kn={`${talks.length} ಉಪನ್ಯಾಸಗಳು · ಸುಮಾರು ${hours} ಗಂಟೆಗಳು`} /></h2>
       <a class="small" href={`https://www.youtube.com/playlist?list=${t.list}`} rel="noopener"><T en="Playlist on YouTube" kn="YouTube ಪ್ಲೇಲಿಸ್ಟ್" /></a>
     </div>
-    <p class="small muted"><T en="Tap a talk to play it in the corner player; it keeps playing while you browse, and picks up where you stopped." kn="ಉಪನ್ಯಾಸವನ್ನು ಒತ್ತಿದರೆ ಮೂಲೆಯ ಪ್ಲೇಯರ್‌ನಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ; ಬೇರೆ ಪುಟ ನೋಡುವಾಗಲೂ ಮುಂದುವರಿಯುತ್ತದೆ, ನಿಲ್ಲಿಸಿದಲ್ಲಿಂದಲೇ ಆರಂಭವಾಗುತ್ತದೆ." /></p>
+    <p class="small muted"><T en="Talks keep playing while you browse, and resume where you stopped." kn="ಬೇರೆ ಪುಟ ನೋಡುವಾಗಲೂ ಉಪನ್ಯಾಸ ಮುಂದುವರಿಯುತ್ತದೆ, ನಿಲ್ಲಿಸಿದಲ್ಲಿಂದಲೇ ಆರಂಭವಾಗುತ್ತದೆ." /></p>
     <TalkList talks={talks} series={t.name} />
   </section>
 </Base>

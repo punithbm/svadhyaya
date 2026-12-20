@@ -13,7 +13,7 @@ const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: a
   <section class="wrap section narrow">
     <p class="kicker"><T en="living it" kn="ಜೀವನದಲ್ಲಿ" /></p>
     <h1><T en="Verses for an ordinary day" kn="ಸಾಮಾನ್ಯ ದಿನಕ್ಕಾಗಿ ಶ್ಲೋಕಗಳು" /></h1>
-    <p class="lede"><T en="The Gita was spoken to a man who could not face his day. Pick what you are carrying right now. Each has a few verses, one talk, and one small thing to try." kn="ತನ್ನ ದಿನವನ್ನು ಎದುರಿಸಲಾಗದ ಒಬ್ಬನಿಗೆ ಗೀತೆ ಹೇಳಲ್ಪಟ್ಟಿತು. ಈಗ ನೀವು ಹೊತ್ತಿರುವುದನ್ನು ಆರಿಸಿ. ಪ್ರತಿಯೊಂದರಲ್ಲೂ ಕೆಲವು ಶ್ಲೋಕಗಳು, ಒಂದು ಉಪನ್ಯಾಸ, ಪ್ರಯತ್ನಿಸಲು ಒಂದು ಚಿಕ್ಕ ಕೆಲಸ." /></p>
+    <p class="lede"><T en="Pick what you are dealing with. Each has a few verses, one talk and one thing to try." kn="ನೀವು ಎದುರಿಸುತ್ತಿರುವುದನ್ನು ಆರಿಸಿ. ಪ್ರತಿಯೊಂದರಲ್ಲೂ ಕೆಲವು ಶ್ಲೋಕಗಳು, ಒಂದು ಉಪನ್ಯಾಸ, ಪ್ರಯತ್ನಿಸಲು ಒಂದು ಕೆಲಸ." /></p>
     <nav class="tjump">{themes.map((t) => <a href={`#${t.slug}`}><T en={t.title.en} kn={t.title.kn} /></a>)}</nav>
     {themes.map((t) => (
       <article class="theme" id={t.slug}>

@@ -64,8 +64,8 @@ export const path: Step[] = [
   {
     title: { en: 'Learn a few verses by heart', kn: 'ಕೆಲವು ಶ್ಲೋಕಗಳನ್ನು ಕಂಠಪಾಠ ಮಾಡಿ' },
     body: {
-      en: 'A verse you can say from memory comes back to you when you need it. Start with the sixteen below, one a week. The practice player says each line, pauses for you to repeat, and goes again.',
-      kn: 'ಬಾಯಿಪಾಠವಾದ ಶ್ಲೋಕ ಬೇಕಾದಾಗ ನೆನಪಿಗೆ ಬರುತ್ತದೆ. ಕೆಳಗಿನ ಹದಿನಾರರಿಂದ ಆರಂಭಿಸಿ, ವಾರಕ್ಕೊಂದು. ಅಭ್ಯಾಸ ಪ್ಲೇಯರ್ ಪ್ರತಿ ಸಾಲನ್ನು ಹೇಳಿ, ನೀವು ಪುನರಾವರ್ತಿಸಲು ನಿಲ್ಲಿಸಿ, ಮತ್ತೆ ಹೇಳುತ್ತದೆ.',
+      en: 'A verse you know by heart comes back when you need it. Learn the sixteen below, one a week.',
+      kn: 'ಬಾಯಿಪಾಠವಾದ ಶ್ಲೋಕ ಬೇಕಾದಾಗ ನೆನಪಿಗೆ ಬರುತ್ತದೆ. ಕೆಳಗಿನ ಹದಿನಾರನ್ನು ವಾರಕ್ಕೊಂದರಂತೆ ಕಲಿಯಿರಿ.',
     },
     links: [{ href: '/practice', label: { en: 'Open practice', kn: 'ಅಭ್ಯಾಸ ತೆರೆಯಿರಿ' } }],
   },

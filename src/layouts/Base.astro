@@ -22,7 +22,7 @@ const toggles = `
 <html lang="en" data-lang="en" data-script="dev">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
@@ -30,6 +30,12 @@ const toggles = `
     <meta name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e1a15" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Svādhyāya" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <ClientRouter fallback="swap" />
     <script is:inline>
       window.__applyPrefs = (d) => {
@@ -114,6 +120,7 @@ const toggles = `
         if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
         if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
       });
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {});
       document.addEventListener('astro:page-load', () => {
         sync();
         // Remember the last study page, so the home page can offer to continue there.

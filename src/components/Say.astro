@@ -1,0 +1,48 @@
+---
+// Small speaker button that says a Sanskrit name in the site's chant voice
+// (public/audio/names/<k>.m4a), or the device voice if that clip is not recorded yet.
+import fs from 'node:fs';
+import path from 'node:path';
+const { k, text } = Astro.props as { k: string; text: string };
+const has = fs.existsSync(path.join(process.cwd(), 'public/audio/names', `${k}.m4a`));
+---
+<button type="button" class="say" data-say-src={has ? `/audio/names/${k}.m4a` : undefined} data-say-text={text} aria-label={`Hear ${text}`} title="Hear it">
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<style>
+  .say { position: relative; z-index: 2; display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; vertical-align: middle; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ochre); cursor: pointer; padding: 0; }
+  .say:hover { border-color: var(--ochre); }
+  .say[data-playing] { background: var(--ochre); color: var(--paper); border-color: var(--ochre); }
+</style>
+<script>
+  import { pickVoice, voicesReady } from '../lib/practice';
+  const a = new Audio();
+  if (!(window as any).__sayHooked) {
+    (window as any).__sayHooked = true;
+    document.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.say');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.say[data-playing]').forEach((x) => x.removeAttribute('data-playing'));
+      b.setAttribute('data-playing', '');
+      const done = () => b.removeAttribute('data-playing');
+      const src = b.dataset.saySrc;
+      if (src) {
+        a.src = src;
+        a.onended = a.onerror = done;
+        a.play().catch(done);
+        return;
+      }
+      if (!('speechSynthesis' in window)) return done();
+      await voicesReady();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.sayText!);
+      const v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hi-IN';
+      u.rate = 0.7;
+      u.onend = u.onerror = done;
+      speechSynthesis.speak(u);
+    }, true);
+  }
+</script>
