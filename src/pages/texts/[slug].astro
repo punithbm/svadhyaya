@@ -14,7 +14,7 @@ const hours = Math.round(talks.reduce((a, x) => a + x.duration, 0) / 3600);
 const stage = stages.find((s) => s.texts.includes(t.slug));
 ---
 <Base title={t.name} description={t.about.en}>
-  <div class="wrap narrow"><p class="crumbs"><a href="/path"><T en="The path" kn="ದಾರಿ" /></a>{stage && <> › <T en={stage.title.en} kn={stage.title.kn} /></>}</p></div>
+  <div class="wrap narrow"><p class="crumbs"><a href="/path"><T en="The Path" kn="ದಾರಿ" /></a>{stage && <> › <T en={stage.title.en} kn={stage.title.kn} /></>}</p></div>
   <section class="wrap narrow txt">
     <p class="sa">{t.sa} <Say k={t.slug} text={t.sa} /></p>
     <h1>{t.name}</h1>

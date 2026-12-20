@@ -1,7 +1,10 @@
 ---
 // A list of talks that play in the site-wide mini player, resuming where you left off.
 import { mins } from '../lib/data';
-const { talks, series } = Astro.props as { talks: { id: string; title: string; duration: number; n: number | null }[]; series: string };
+import { fmtTime } from '../lib/time';
+import T from './T.astro';
+type Talk = { id: string; title: string; duration: number; n: number | null; outline?: { t: number; title: string }[] };
+const { talks, series } = Astro.props as { talks: Talk[]; series: string };
 ---
 <ol class="talks">
   {talks.map((t, i) => (
@@ -11,6 +14,16 @@ const { talks, series } = Astro.props as { talks: { id: string; title: string; d
         <span class="tt">{t.title}</span>
         <span class="td muted small">{t.duration > 0 && `${mins(t.duration)} min`}<span class="tpos"></span></span>
       </button>
+      {t.outline && t.outline.length > 1 && (
+        <details class="km">
+          <summary><T en="Key moments" kn="ಮುಖ್ಯ ಭಾಗಗಳು" /> ({t.outline.length})</summary>
+          <ol>
+            {t.outline.map((o) => (
+              <li><button type="button" class="km-go" data-play={t.id} data-t={o.t} data-title={series ? `${series} · ${t.title}` : t.title}>{fmtTime(o.t)}</button> {o.title}</li>
+            ))}
+          </ol>
+        </details>
+      )}
     </li>
   ))}
 </ol>
@@ -25,6 +38,13 @@ const { talks, series } = Astro.props as { talks: { id: string; title: string; d
   li[data-watched] .tt { color: var(--ink-2); font-weight: 500; }
   li[data-playing] .tt { color: var(--sage); }
   .tpos { display: block; color: var(--sage); }
+  .km { margin: -6px 0 10px 56px; font-size: 0.9rem; }
+  .km summary { cursor: pointer; color: var(--ink-2); padding: 2px 0; }
+  .km ol { list-style: none; margin: 6px 0 4px; padding: 0; }
+  .km li { padding: 3px 0; border: 0; }
+  .km-go { font: inherit; font-variant-numeric: tabular-nums; color: var(--sage); background: none; border: 0; padding: 0 6px 0 0; cursor: pointer; }
+  .km-go:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .km { margin-left: 12px; } }
 </style>
 <script>
   import { manager, posOf, watchedSet } from '../lib/player';
@@ -51,7 +71,8 @@ const { talks, series } = Astro.props as { talks: { id: string; title: string; d
     lists.forEach((l) => l.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-play]');
       if (!b) return;
-      m.play(b.dataset.play!, undefined, { title: b.dataset.title!, href: location.pathname }, null);
+      const t = b.dataset.t != null ? +b.dataset.t : undefined;
+      m.play(b.dataset.play!, t, { title: b.dataset.title!, href: location.pathname }, null);
     }));
   });
 </script>

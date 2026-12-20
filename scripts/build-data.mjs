@@ -153,6 +153,15 @@ console.log(
   `verses ${outVerses.length}, lectures ${lectures.length}, verses with a class ${outVerses.filter((v) => v.lectures.length).length}, kannada meanings ${kn}`,
 );
 
+// Key moments from YouTube chapter markers (data/raw/chapters/<id>.json, empty when a talk has none).
+function chaptersOf(id) {
+  const f = path.join(root, 'data/raw/chapters', `${id}.json`);
+  let c = [];
+  try { c = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
+  if (!Array.isArray(c) || c.length < 2) return [];
+  return c.map((x) => ({ t: Math.round(x.start_time), title: noDash(String(x.title)).replace(/^<Untitled Chapter \d+>$/, 'Opening').trim() }));
+}
+
 // Other teaching series (Upanishads, introductory texts, talks).
 const plDir = path.join(root, 'data/raw/playlists');
 const series = {};
@@ -171,6 +180,7 @@ if (fs.existsSync(plDir)) {
           id,
           duration: Number(duration) || 0,
           n: num ? Number(num[1]) : null,
+          outline: chaptersOf(id),
           title: title.replace(/\s*[|]\s*Swami Sarvapriyananda.*$/, '').replace(/\s*by Swami Sarvapriyananda\s*$/, '').replace(/^\|\|\s*|\s*\|\|$/g, '').replace(/^\d+\.\s*/, '').replace(/\s*\|\s*$/, '').replace(/\s+\|\s+/g, ': ').trim(),
         };
       })

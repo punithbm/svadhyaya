@@ -5,9 +5,9 @@ import { themes } from '../content/journey';
 import { verseByRef, lectureById } from '../lib/data';
 import TalkList from '../components/TalkList.astro';
 import series from '../data/series.json';
-const all: Record<string, number> = {};
-for (const r of Object.values(series as Record<string, any[]>)) for (const x of r) all[x.id] = x.duration;
-const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: all[id] ?? lectureById[id]?.duration ?? 0 });
+const all: Record<string, any> = {};
+for (const r of Object.values(series as Record<string, any[]>)) for (const x of r) all[x.id] = x;
+const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: all[id]?.duration ?? lectureById[id]?.duration ?? 0, outline: all[id]?.outline ?? lectureById[id]?.outline ?? [] });
 ---
 <Base title="Living it" description="Bhagavad Gita verses for worry, anger, work, grief and a restless mind, with Swami Sarvapriyananda's talks.">
   <section class="wrap section narrow">
