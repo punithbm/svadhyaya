@@ -141,20 +141,26 @@ const payload = JSON.stringify(verses.map((v) => {
     const srcSel = root.querySelector<HTMLSelectElement>('.p-src');
     if (srcSel && saved.src) srcSel.value = saved.src;
     const src = () => srcSel?.value ?? 'gen';
-    const syncSrc = () => { root.dataset.src = src(); };
+    // Swami where his chant exists (a cut file, or the class video on this page).
+    const hasSwami = (x: { swami: Chant | null; swamiAudio: string | null }) =>
+      !!x.swamiAudio || (!!x.swami && !!document.querySelector(`.cp-tab[data-id="${x.swami.id}"]`));
+    let genLabel = '';
+    const label = () => { voiceEl.textContent = src() === 'swami' && verses.some(hasSwami) ? 'Voice: Swami (class)' : genLabel; };
+    const syncSrc = () => { root.dataset.src = src(); label(); };
     srcSel?.addEventListener('change', () => { syncSrc(); localStorage.setItem('drill2', JSON.stringify({ ...JSON.parse(localStorage.getItem('drill2') || '{}'), src: src() })); });
     syncSrc();
     for (const k of ['unit', 'reps', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
 
     const allRecorded = verses.every((x: { audio?: string[] }) => x.audio);
-    if (!('speechSynthesis' in window) && !allRecorded) {
+    if (!('speechSynthesis' in window) && !allRecorded && !verses.some(hasSwami)) {
       voiceEl.textContent = 'No speech support in this browser';
       go.disabled = true;
       return;
     }
     await voicesReady();
     const v = pickVoice();
-    voiceEl.textContent = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}${isRoman(v) ? ' (Roman letters)' : ''}` : 'No Sanskrit/Hindi voice found on this device';
+    genLabel = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}${isRoman(v) ? ' (Roman letters)' : ''}` : 'No Sanskrit/Hindi voice found on this device';
+    label();
     if (!v && !allRecorded) msg.textContent = kn() ? 'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಧ್ವನಿಮುದ್ರಿತ ಶ್ಲೋಕಗಳು ಮಾತ್ರ ಪ್ಲೇ ಆಗುತ್ತವೆ.' : 'No speech voice on this device. Recorded verses still play.';
 
     let drill: { stop(): void } | null = null;
@@ -174,9 +180,7 @@ const payload = JSON.stringify(verses.map((v) => {
       };
       localStorage.setItem('drill2', JSON.stringify({ ...opts, src: src() }));
       const done = () => { drill = null; active = null; setRunning(false); msg.textContent = kn() ? 'ಮುಗಿಯಿತು.' : 'Done.'; };
-      // Swami where his chant exists (a cut file, or the class video on this page), the generated voice elsewhere.
-      const hasSwami = (x: { swami: Chant | null; swamiAudio: string | null }) =>
-        !!x.swamiAudio || (!!x.swami && !!document.querySelector(`.cp-tab[data-id="${x.swami.id}"]`));
+      // Swami where his chant exists, the generated voice elsewhere.
       const runs: { swami: boolean; list: typeof verses }[] = [];
       for (const x of list) {
         const sw = src() === 'swami' && hasSwami(x);
