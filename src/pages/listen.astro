@@ -131,6 +131,7 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
       const on = !audio.paused;
       q<HTMLElement>('.ls-play-l').hidden = on;
       q<HTMLElement>('.ls-pause-l').hidden = !on;
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
     };
 
     audio.addEventListener('play', setBtn);
