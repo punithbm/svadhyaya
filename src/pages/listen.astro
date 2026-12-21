@@ -1,0 +1,170 @@
+---
+// Swami's recitations, verse after verse, as one playlist. Plain audio, so it keeps playing with
+// the screen locked and shows on the lock screen and in CarPlay.
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Sloka from '../components/Sloka.astro';
+import { verses } from '../lib/data';
+import { chapterInfo } from '../content/chapters';
+const list = verses.filter((v) => v.swami);
+const chapters = [...new Set(list.map((v) => v.ch))];
+const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
+---
+<Base title="Listen" description="Swami Sarvapriyananda chanting the Bhagavad Gita, verse after verse. Press play and leave it on.">
+  <section class="wrap" style="padding-top:48px;padding-bottom:20px">
+    <p class="kicker"><T en="press play, leave it on" kn="ಪ್ಲೇ ಒತ್ತಿ, ಹಾಗೇ ಬಿಡಿ" /></p>
+    <h1><T en="Listen to Swami chant" kn="ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ ಕೇಳಿ" /></h1>
+    <p class="lede"><T en="Swami Sarvapriyananda's recitation of each verse, taken from his classes, one after another. It keeps playing with the screen locked and in the car." kn="ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳಿಂದ ಪ್ರತಿ ಶ್ಲೋಕದ ಪಠಣ, ಒಂದರ ನಂತರ ಒಂದು. ಪರದೆ ಲಾಕ್ ಆದರೂ, ಕಾರಿನಲ್ಲೂ ಕೇಳುತ್ತಲೇ ಇರುತ್ತದೆ." /></p>
+  </section>
+
+  <section class="wrap">
+    {list.length === 0 ? (
+      <p class="note"><T en="No recitations yet." kn="ಇನ್ನೂ ಪಠಣಗಳಿಲ್ಲ." /></p>
+    ) : (
+      <div class="ls" data-tracks={JSON.stringify(tracks)} data-names={JSON.stringify(Object.fromEntries(chapters.map((c) => [c, chapterInfo[c].name.en])))}>
+        <div class="ls-chips" role="group" aria-label="Chapter">
+          <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en={`All · ${list.length}`} kn={`ಎಲ್ಲಾ · ${list.length}`} /></button>
+          {chapters.map((c) => (
+            <button type="button" class="ls-chip" data-ch={c} aria-pressed="false">
+              <T en={`Ch ${c} · ${list.filter((v) => v.ch === c).length}`} kn={`ಅ ${c} · ${list.filter((v) => v.ch === c).length}`} />
+            </button>
+          ))}
+        </div>
+
+        <div class="ls-now">
+          <p class="ls-ref"></p>
+          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /></div>)}
+        </div>
+
+        <div class="ls-ctl">
+          <button type="button" class="btn ghost ls-prev" aria-label="Previous verse">⏮</button>
+          <button type="button" class="btn ls-play"><span class="ls-play-l"><T en="▶ Play" kn="▶ ಪ್ಲೇ" /></span><span class="ls-pause-l" hidden><T en="❚❚ Pause" kn="❚❚ ನಿಲ್ಲಿಸಿ" /></span></button>
+          <button type="button" class="btn ghost ls-next" aria-label="Next verse">⏭</button>
+          <label class="small"><T en="Each verse" kn="ಪ್ರತಿ ಶ್ಲೋಕ" />
+            <select class="ls-reps"><option value="1">once</option><option value="2">twice</option><option value="3">3 times</option></select>
+          </label>
+          <label class="small"><input type="checkbox" class="ls-loop" checked /> <T en="Start again at the end" kn="ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ಆರಂಭಿಸಿ" /></label>
+        </div>
+        <p class="small muted ls-fine">
+          <T en="Recordings of Swami Sarvapriyananda's classes at the Vedanta Society of New York, used with their permission." kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯಲ್ಲಿ ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳ ಧ್ವನಿಮುದ್ರಣ, ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ." />
+        </p>
+        <audio class="ls-audio" preload="auto"></audio>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .ls { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 48px; }
+  .ls-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .ls-chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; cursor: pointer; color: var(--ink-2); }
+  .ls-chip[aria-pressed='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }
+  .ls-ref { font: 600 1rem/1.2 var(--sans, inherit); color: var(--ochre); margin: 0 0 6px; min-height: 1.2em; }
+  .ls-now { min-height: 140px; }
+  .ls-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; }
+  .ls-ctl label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
+  .ls-ctl select { font: inherit; font-size: 0.9rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .ls-play { min-width: 120px; justify-content: center; }
+  .ls-fine { margin: 14px 0 0; }
+</style>
+
+<script>
+  type Track = { ref: string; ch: number; src: string };
+  let stopPage: (() => void) | null = null;
+  document.addEventListener('astro:before-swap', () => { stopPage?.(); stopPage = null; });
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('.ls:not([data-init])');
+    if (!root) return;
+    root.dataset.init = '';
+    const all: Track[] = JSON.parse(root.dataset.tracks!);
+    const names: Record<string, string> = JSON.parse(root.dataset.names!);
+    const audio = root.querySelector<HTMLAudioElement>('.ls-audio')!;
+    const q = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const repsSel = q<HTMLSelectElement>('.ls-reps');
+    const loopBox = q<HTMLInputElement>('.ls-loop');
+    const saved = JSON.parse(localStorage.getItem('listen') || '{}');
+    if (saved.reps) repsSel.value = saved.reps;
+    if (saved.loop === false) loopBox.checked = false;
+    const remember = () => localStorage.setItem('listen', JSON.stringify({ ch: chosen, reps: repsSel.value, loop: loopBox.checked, ref: list[i]?.ref }));
+
+    let chosen: string = saved.ch && (saved.ch === 'all' || all.some((t) => String(t.ch) === saved.ch)) ? saved.ch : 'all';
+    let list = all, i = 0, rep = 0;
+    const pick = (ch: string, keepRef?: string) => {
+      chosen = ch;
+      list = ch === 'all' ? all : all.filter((t) => String(t.ch) === ch);
+      i = Math.max(0, list.findIndex((t) => t.ref === keepRef));
+      root.querySelectorAll<HTMLElement>('.ls-chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === ch)));
+    };
+    pick(chosen, saved.ref);
+
+    const show = () => {
+      const t = list[i];
+      root.querySelectorAll<HTMLElement>('.ls-verse').forEach((e) => (e.hidden = e.dataset.ref !== t.ref));
+      q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}`;
+      const ms = (navigator as any).mediaSession;
+      if (ms && 'MediaMetadata' in window) {
+        ms.metadata = new (window as any).MediaMetadata({
+          title: `Bhagavad Gita ${t.ref}`,
+          artist: 'Swami Sarvapriyananda',
+          album: `Chapter ${t.ch}: ${names[t.ch] ?? ''}`,
+          artwork: [{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+        });
+      }
+    };
+    const load = (play: boolean) => {
+      rep = 0;
+      audio.src = list[i].src;
+      show();
+      remember();
+      if (play) audio.play().catch(() => {});
+    };
+    const go = (d: number, play = !audio.paused) => {
+      i = (i + d + list.length) % list.length;
+      load(play);
+    };
+    const setBtn = () => {
+      const on = !audio.paused;
+      q<HTMLElement>('.ls-play-l').hidden = on;
+      q<HTMLElement>('.ls-pause-l').hidden = !on;
+    };
+
+    audio.addEventListener('play', setBtn);
+    audio.addEventListener('pause', setBtn);
+    audio.addEventListener('ended', () => {
+      rep++;
+      if (rep < +repsSel.value) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+      if (i === list.length - 1 && !loopBox.checked) { setBtn(); return; }
+      // Same audio element and an immediate play() so the lock screen and CarPlay carry on.
+      i = (i + 1) % list.length;
+      load(true);
+    });
+
+    q<HTMLButtonElement>('.ls-play').addEventListener('click', () => {
+      if (!audio.src) load(true);
+      else if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+    q<HTMLButtonElement>('.ls-prev').addEventListener('click', () => go(-1));
+    q<HTMLButtonElement>('.ls-next').addEventListener('click', () => go(1));
+    repsSel.addEventListener('change', remember);
+    loopBox.addEventListener('change', remember);
+    root.querySelectorAll<HTMLElement>('.ls-chip').forEach((b) => b.addEventListener('click', () => {
+      const playing = !audio.paused;
+      pick(b.dataset.ch!);
+      load(playing);
+    }));
+
+    const ms = (navigator as any).mediaSession;
+    if (ms) {
+      const h: [string, () => void][] = [
+        ['play', () => audio.play()], ['pause', () => audio.pause()],
+        ['previoustrack', () => go(-1, true)], ['nexttrack', () => go(1, true)],
+      ];
+      for (const [a, f] of h) { try { ms.setActionHandler(a, f); } catch {} }
+    }
+    show();
+    audio.src = list[i].src;
+    stopPage = () => { audio.pause(); for (const a of ['play', 'pause', 'previoustrack', 'nexttrack']) { try { ms?.setActionHandler(a, null); } catch {} } };
+  });
+</script>

@@ -6,36 +6,40 @@ import fs from 'node:fs';
 import path from 'node:path';
 // Recorded chant clips (public/audio/<ch>/<n>-<line>.m4a), where they exist yet.
 const clip = (ch: number, n: number, i: number) => (fs.existsSync(path.join(process.cwd(), 'public/audio', String(ch), `${n}-${i}.m4a`)) ? `/audio/${ch}/${n}-${i}.m4a` : null);
+const allSwami = verses.some((v) => v.swami || v.chants?.length);
 const payload = JSON.stringify(verses.map((v) => {
   const audio = v.dev.map((_, i) => clip(v.ch, v.n, i));
-  return { ref: v.ref, dev: v.dev, kn: v.kn, iast: v.iast, audio: audio.every(Boolean) ? audio : undefined };
+  return { ref: v.ref, dev: v.dev, kn: v.kn, iast: v.iast, audio: audio.every(Boolean) ? audio : undefined, swami: v.chants?.[0] ?? null, swamiAudio: v.swami ?? null };
 }));
 ---
-<div class:list={['practice', { compact }]} data-verses={payload}>
+<div class:list={['practice', { compact }]} data-verses={payload} data-full={verses.every((v) => v.swami) ? '' : undefined}>
   <div class="p-head">
     <span class="tag verse"><T en="Recitation drill" kn="ಪಠಣ ಅಭ್ಯಾಸ" /></span>
     <span class="p-voice muted small"></span>
   </div>
   <div class="p-controls">
     <button class="btn p-go" type="button"><span class="p-go-label"><T en="▶ Start" kn="▶ ಆರಂಭಿಸಿ" /></span><span class="p-stop-label" hidden><T en="■ Stop" kn="■ ನಿಲ್ಲಿಸಿ" /></span></button>
-    <label><T en="Piece" kn="ತುಣುಕು" />
+    {allSwami && (
+      <label><T en="Voice" kn="ಧ್ವನಿ" />
+        <select class="p-src"><option value="swami">Swami (class)</option><option value="gen">Generated</option></select>
+      </label>
+    )}
+    <label class="p-piece"><T en="Piece" kn="ತುಣುಕು" />
       <select class="p-unit"><option value="line">½ verse</option><option value="quarter">¼ verse</option></select>
     </label>
     <label><T en="Repeat" kn="ಪುನರಾವರ್ತನೆ" />
       <select class="p-reps"><option>1</option><option selected>2</option><option>3</option></select>
     </label>
-    <label><T en="Your turn" kn="ನಿಮ್ಮ ಸರದಿ" />
-      <select class="p-pause"><option value="1.2">short</option><option value="1.6" selected>normal</option><option value="2.2">long</option></select>
-    </label>
-    <label><T en="Speed" kn="ವೇಗ" />
+    <label class="p-speed"><T en="Speed" kn="ವೇಗ" />
       <select class="p-rate"><option value="0.5">very slow</option><option value="0.6" selected>slow</option><option value="0.72">steady</option><option value="0.85">natural</option></select>
     </label>
   </div>
   <div class="p-status" aria-live="polite">
-    <span class="p-dot"></span><span class="p-msg"><T en="Listen to a piece, say it back in the pause, then it repeats." kn="ಒಂದು ತುಣುಕನ್ನು ಕೇಳಿ, ವಿರಾಮದಲ್ಲಿ ಅದನ್ನು ಹೇಳಿ; ನಂತರ ಅದು ಮತ್ತೆ ಬರುತ್ತದೆ." /></span>
+    <span class="p-dot"></span><span class="p-msg"><T en="Listen and chant along. Each piece repeats, then it moves on." kn="ಕೇಳಿ, ಜೊತೆಗೆ ಪಠಿಸಿ. ಪ್ರತಿ ತುಣುಕು ಮತ್ತೆ ಬರುತ್ತದೆ, ನಂತರ ಮುಂದಿನದು." /></span>
   </div>
   <p class="p-fine muted small">
-    <T en="A generated chanting voice, not Swami's. Verses not recorded yet use your device's voice. For Swami's own chanting, use the class player." kn="ಕೃತಕವಾಗಿ ರಚಿಸಿದ ಪಠಣ ಧ್ವನಿ, ಸ್ವಾಮೀಜಿಯವರದಲ್ಲ. ಇನ್ನೂ ಧ್ವನಿಮುದ್ರಿಸದ ಶ್ಲೋಕಗಳಿಗೆ ನಿಮ್ಮ ಸಾಧನದ ಧ್ವನಿ. ಸ್ವಾಮೀಜಿಯವರ ಸ್ವಂತ ಪಠಣಕ್ಕೆ ತರಗತಿ ಪ್ಲೇಯರ್ ಬಳಸಿ." />
+    {allSwami && <span class="p-fine-swami"><T en="Swami (class): his recitation of the whole verse from the class, with the Vedanta Society of New York's permission. Verses without it yet use the generated voice." kn="ಸ್ವಾಮೀಜಿ (ತರಗತಿ): ತರಗತಿಯಿಂದ ಇಡೀ ಶ್ಲೋಕದ ಅವರ ಪಠಣ, ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯ ಅನುಮತಿಯೊಂದಿಗೆ. ಇನ್ನೂ ಇಲ್ಲದ ಶ್ಲೋಕಗಳಿಗೆ ಕೃತಕ ಧ್ವನಿ." /> </span>}
+    <span class="p-fine-gen"><T en="Generated: a generated chanting voice, not Swami's. Verses not recorded yet use your device's voice." kn="ಕೃತಕ: ಕೃತಕವಾಗಿ ರಚಿಸಿದ ಪಠಣ ಧ್ವನಿ, ಸ್ವಾಮೀಜಿಯವರದಲ್ಲ. ಇನ್ನೂ ಧ್ವನಿಮುದ್ರಿಸದ ಶ್ಲೋಕಗಳಿಗೆ ನಿಮ್ಮ ಸಾಧನದ ಧ್ವನಿ." /></span>
   </p>
 </div>
 
@@ -51,6 +55,7 @@ const payload = JSON.stringify(verses.map((v) => {
   .practice[data-state='turn'] .p-dot { background: var(--sage); }
   .p-msg :global(b) { font-family: var(--deva); font-weight: 600; color: var(--ink); }
   .p-fine { margin: 10px 0 0; }
+  .practice[data-src='swami'][data-full] .p-piece, .practice[data-src='swami'][data-full] .p-speed { display: none; }
   .compact .p-fine { display: none; }
   @keyframes pulse { 50% { opacity: 0.35; } }
   @media (max-width: 900px) {
@@ -65,6 +70,63 @@ const payload = JSON.stringify(verses.map((v) => {
 
 <script>
   import { Drill, pickVoice, voicesReady, isRoman } from '../lib/practice';
+  import { manager } from '../lib/player';
+  type Chant = { id: string; a: number; b: number };
+
+  // Swami's own recitation: the cut audio file, or else the class video in the class player.
+  function swamiDrill(list: { ref: string; swami: Chant | null; swamiAudio: string | null }[], reps: number, hooks: {
+    onChunk: (ref: string, rep: number) => void; onDone: () => void;
+  }) {
+    const m = manager();
+    let stopped = false, timer = 0, wake: (() => void) | null = null;
+    const sleep = (ms: number) => new Promise<void>((r) => { wake = r; timer = window.setTimeout(r, ms); });
+    const audio = new Audio();
+    const handle = { stop() { stopped = true; clearTimeout(timer); wake?.(); audio.pause(); try { m?.yt?.pauseVideo(); } catch {} } };
+    const playFile = (url: string) => new Promise<void>((res) => {
+      wake = res;
+      audio.onended = audio.onerror = () => res();
+      if (audio.src !== new URL(url, location.href).href) audio.src = url;
+      audio.currentTime = 0;
+      audio.play().catch(() => res());
+    });
+    (async () => {
+      for (const v of list) {
+        if (v.swamiAudio) {
+          for (let r = 0; r < reps; r++) {
+            if (stopped) return;
+            hooks.onChunk(v.ref, r);
+            await playFile(v.swamiAudio);
+            if (stopped) return;
+            await sleep(1000);
+          }
+          continue;
+        }
+        const c = v.swami;
+        if (!m || !c) continue;
+        document.querySelector<HTMLElement>(`.cp-tab[data-id="${c.id}"]`)?.click();
+        const slot = document.querySelector<HTMLElement>(`.cp-panel[data-id="${c.id}"] .cp-video`);
+        const p = await m.play(c.id, c.a, { title: `Swami chanting ${v.ref}`, href: location.pathname }, slot ?? undefined);
+        for (let r = 0; r < reps; r++) {
+          if (stopped) return;
+          if (r) { p.seekTo(c.a, true); p.playVideo(); }
+          hooks.onChunk(v.ref, r);
+          // Wait for the end mark. Give up if the video is moved away or stalls.
+          const t0 = performance.now(), limit = (c.b - c.a + 20) * 1000;
+          await sleep(500);
+          while (!stopped && performance.now() - t0 < limit) {
+            const t = m.time();
+            if (t >= c.b || m.id !== c.id || m.closed) break;
+            await sleep(120);
+          }
+          if (stopped) return;
+          try { p.pauseVideo(); } catch {}
+          await sleep(1000);
+        }
+      }
+      if (!stopped) hooks.onDone();
+    })();
+    return handle;
+  }
   const kn = () => document.documentElement.dataset.lang === 'kn';
   let active: { stop(): void } | null = null;
   document.addEventListener('astro:before-swap', () => { active?.stop(); active = null; document.body.classList.remove('drilling'); });
@@ -76,7 +138,13 @@ const payload = JSON.stringify(verses.map((v) => {
     const voiceEl = q<HTMLElement>('.p-voice');
     const go = q<HTMLButtonElement>('.p-go');
     const saved = JSON.parse(localStorage.getItem('drill2') || '{}');
-    for (const k of ['unit', 'reps', 'pause', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
+    const srcSel = root.querySelector<HTMLSelectElement>('.p-src');
+    if (srcSel && saved.src) srcSel.value = saved.src;
+    const src = () => srcSel?.value ?? 'gen';
+    const syncSrc = () => { root.dataset.src = src(); };
+    srcSel?.addEventListener('change', () => { syncSrc(); localStorage.setItem('drill2', JSON.stringify({ ...JSON.parse(localStorage.getItem('drill2') || '{}'), src: src() })); });
+    syncSrc();
+    for (const k of ['unit', 'reps', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
 
     const allRecorded = verses.every((x: { audio?: string[] }) => x.audio);
     if (!('speechSynthesis' in window) && !allRecorded) {
@@ -89,7 +157,7 @@ const payload = JSON.stringify(verses.map((v) => {
     voiceEl.textContent = allRecorded ? 'Voice: recorded chant' : v ? `Voice: ${v.name}${isRoman(v) ? ' (Roman letters)' : ''}` : 'No Sanskrit/Hindi voice found on this device';
     if (!v && !allRecorded) msg.textContent = kn() ? 'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಧ್ವನಿಮುದ್ರಿತ ಶ್ಲೋಕಗಳು ಮಾತ್ರ ಪ್ಲೇ ಆಗುತ್ತವೆ.' : 'No speech voice on this device. Recorded verses still play.';
 
-    let drill: Drill | null = null;
+    let drill: { stop(): void } | null = null;
     const clearHl = () => document.querySelectorAll('.sloka .line.on').forEach((e) => e.classList.remove('on'));
     const setRunning = (on: boolean) => {
       if (on) root.dataset.running = ''; else delete root.dataset.running;
@@ -102,11 +170,50 @@ const payload = JSON.stringify(verses.map((v) => {
       const opts = {
         unit: q<HTMLSelectElement>('.p-unit').value as 'line' | 'quarter',
         reps: +q<HTMLSelectElement>('.p-reps').value,
-        pause: +q<HTMLSelectElement>('.p-pause').value,
         rate: +q<HTMLSelectElement>('.p-rate').value,
       };
-      localStorage.setItem('drill2', JSON.stringify(opts));
-      drill = new Drill({
+      localStorage.setItem('drill2', JSON.stringify({ ...opts, src: src() }));
+      const done = () => { drill = null; active = null; setRunning(false); msg.textContent = kn() ? 'ಮುಗಿಯಿತು.' : 'Done.'; };
+      // Swami where his chant exists (a cut file, or the class video on this page), the generated voice elsewhere.
+      const hasSwami = (x: { swami: Chant | null; swamiAudio: string | null }) =>
+        !!x.swamiAudio || (!!x.swami && !!document.querySelector(`.cp-tab[data-id="${x.swami.id}"]`));
+      const runs: { swami: boolean; list: typeof verses }[] = [];
+      for (const x of list) {
+        const sw = src() === 'swami' && hasSwami(x);
+        if (runs.length && runs[runs.length - 1].swami === sw) runs[runs.length - 1].list.push(x);
+        else runs.push({ swami: sw, list: [x] });
+      }
+      let stopped = false, cur: { stop(): void } | null = null;
+      const next = () => {
+        const r = runs.shift();
+        if (stopped) return;
+        if (!r) return done();
+        cur = r.swami ? swamiRun(r.list, next) : genRun(r.list, next);
+      };
+      setRunning(true);
+      drill = active = { stop() { stopped = true; cur?.stop(); } };
+      next();
+    };
+    const swamiRun = (list: typeof verses, onDone: () => void) => {
+        voiceEl.textContent = 'Voice: Swami (class)';
+        return swamiDrill(list, +q<HTMLSelectElement>('.p-reps').value, {
+          onChunk: (ref, r) => {
+            root.dataset.state = 'speak';
+            clearHl();
+            document.querySelectorAll(`.sloka[data-ref="${ref}"] .line`).forEach((e) => e.classList.add('on'));
+            if (!r && verses.length > 1) document.querySelector(`.sloka[data-ref="${ref}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            msg.textContent = (kn() ? 'ಸ್ವಾಮೀಜಿ ಪಠಿಸುತ್ತಿದ್ದಾರೆ, ಕೇಳಿ' : 'Swami chants, listen') + (r ? ` (${r + 1})` : '') + '…';
+          },
+          onDone,
+        });
+    };
+    const genRun = (list: typeof verses, onDone: () => void) => {
+      const opts = {
+        unit: q<HTMLSelectElement>('.p-unit').value as 'line' | 'quarter',
+        reps: +q<HTMLSelectElement>('.p-reps').value,
+        rate: +q<HTMLSelectElement>('.p-rate').value,
+      };
+      const d = new Drill({
         onSource: (src) => { if (src === 'recording') voiceEl.textContent = 'Voice: recorded chant'; else { const dv = pickVoice(); voiceEl.textContent = dv ? `Voice: ${dv.name}` : 'No voice on this device'; } },
         onBlocked: () => { msg.textContent = kn() ? 'ಧ್ವನಿಗೆ ಅನುಮತಿ ಬೇಕು: Start ಅನ್ನು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.' : 'The browser blocked sound. Press Start again.'; },
         onVoice: (nv) => { voiceEl.textContent = nv ? `Voice: ${nv.name}${isRoman(nv) ? ' (Roman letters)' : ''}` : 'No voice on this device'; },
@@ -126,26 +233,10 @@ const payload = JSON.stringify(verses.map((v) => {
           const b = msg.querySelector('b');
           if (b) b.textContent = text;
         },
-        onTurn: (s) => {
-          root.dataset.state = 'turn';
-          const end = performance.now() + s * 1000;
-          const draw = () => {
-            if (root.dataset.state !== 'turn') return;
-            const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
-            msg.textContent = kn() ? `ನಿಮ್ಮ ಸರದಿ, ಈಗ ಹೇಳಿ… ${left}` : `Your turn, say it now… ${left}`;
-            if (left > 0) setTimeout(draw, 250);
-          };
-          draw();
-        },
-        onDone: () => {
-          drill = null;
-          setRunning(false);
-          msg.textContent = kn() ? 'ಮುಗಿಯಿತು.' : 'Done.';
-        },
+        onDone,
       });
-      setRunning(true);
-      active = drill;
-      drill.run(list, opts);
+      d.run(list, opts);
+      return d;
     };
     go.addEventListener('click', () => {
       if (drill) { drill.stop(); drill = null; setRunning(false); return; }

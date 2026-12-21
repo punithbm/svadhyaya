@@ -3,7 +3,7 @@
 // repeats, then moves on. At the end it says the whole verse once.
 
 export type DrillVerse = { ref: string; dev: string[]; kn: string[]; iast?: string[]; audio?: string[] };
-export type DrillOpts = { unit: 'line' | 'quarter'; reps: number; pause: number; rate: number };
+export type DrillOpts = { unit: 'line' | 'quarter'; reps: number; rate: number };
 type Hooks = {
   onChunk?: (ref: string, lineIdx: number | null, text: string, rep: number) => void;
   onTurn?: (seconds: number) => void;
@@ -196,19 +196,17 @@ export class Drill {
           const dur = Math.max(measured, this.seen.get(c.text) ?? 0);
           this.seen.set(c.text, dur);
           if (this.stopped) return;
-          const gap = Math.max(1.5, dur * o.pause + 0.5);
-          this.hooks.onTurn?.(gap);
-          await this.wait(gap);
+          // A short breath between repeats, no pause to fill.
+          await this.wait(0.8);
         }
       }
-      // whole verse once, then your turn
+      // whole verse once
       if (this.stopped) return;
       this.hooks.onChunk?.(v.ref, null, '', 0);
       const dur = rec ? await this.playAll(rec, o.rate) : await this.say({ text: lines.map(strip).join(' । '), roman: roman.join(', ') }, o.rate);
       if (this.stopped) return;
-      const gap = Math.max(3, dur * o.pause + 1);
-      this.hooks.onTurn?.(gap);
-      await this.wait(gap);
+      void dur;
+      await this.wait(1);
     }
     this.hooks.onDone?.();
   }

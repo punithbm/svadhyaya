@@ -134,6 +134,24 @@ for (const l of lectures) {
   for (let n = l.from; n <= l.to; n++) byRef[`${l.ch}.${n}`]?.lectures.push(l.id);
 }
 
+// Where Swami chants each verse in a class (scripts/find-chants.py): times for the embed.
+const lecNum = Object.fromEntries(lectures.map((l) => [l.id, l.num]));
+for (const v of outVerses) v.chants = [];
+const chantDir = path.join(root, 'data/raw/chants');
+if (fs.existsSync(chantDir)) {
+  for (const f of fs.readdirSync(chantDir).filter((f) => f.endsWith('.json'))) {
+    const c = JSON.parse(fs.readFileSync(path.join(chantDir, f), 'utf8'));
+    if (!(c.id in lecNum)) continue;
+    for (const x of c.chants) byRef[x.ref]?.chants.push({ id: c.id, a: x.a, b: x.b });
+  }
+  for (const v of outVerses) v.chants.sort((p, q) => lecNum[p.id] - lecNum[q.id]);
+}
+// Swami's recitation cut into a file (scripts/cut-chants.py), with the Vedanta Society's permission.
+for (const v of outVerses) {
+  const f = `/audio/swami/${v.ch}/${v.n}.m4a`;
+  v.swami = fs.existsSync(path.join(root, 'public', f)) ? f : null;
+}
+
 const chapters = [];
 for (let c = 1; c <= 18; c++) {
   const vs = outVerses.filter((v) => v.ch === c && v.n > 0);
@@ -150,7 +168,7 @@ out('lectures.json', lectures);
 out('chapters.json', chapters);
 const kn = outVerses.filter((v) => v.knMeaning).length;
 console.log(
-  `verses ${outVerses.length}, lectures ${lectures.length}, verses with a class ${outVerses.filter((v) => v.lectures.length).length}, kannada meanings ${kn}`,
+  `verses ${outVerses.length}, lectures ${lectures.length}, verses with a class ${outVerses.filter((v) => v.lectures.length).length}, with Swami's chant marked ${outVerses.filter((v) => v.chants.length).length}, as audio ${outVerses.filter((v) => v.swami).length}, kannada meanings ${kn}`,
 );
 
 // Key moments from YouTube chapter markers (data/raw/chapters/<id>.json, empty when a talk has none).

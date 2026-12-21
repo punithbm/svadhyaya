@@ -1,0 +1,13 @@
+2.42 1_9KcYaCKtE 2611.7-2637.2 check 0.47
+2.1 6HuD2JJzzjs 1517.0-1539.4 check 0.00
+2.2 6HuD2JJzzjs 1961.1-1983.1 check 0.00
+2.3 6HuD2JJzzjs 2424.5-2447.0 check 0.00
+2.17 q75mTlhe5uQ 2667.1-2673.1 length 6.0s
+2.55 AnW0ml9SbtI 901.7-924.2 check 0.47
+2.31 teJ9uRPAkE8 78.8-88.6 check 0.31
+2.14 QD6PMVBDrZ4 1702.1-1724.6 check 0.00
+2.21 mawD3Xf5JQA 1865.9-1888.4 check 0.00
+2.23 rBQ12gOkufg 470.9-487.7 check 0.25
+2.24 rBQ12gOkufg 1177.8-1189.2 check 0.00
+2.25 rBQ12gOkufg 2731.3-2764.1 length 32.8s
+2.40 yMlB2hH30Pk 2906.6-2916.9 check 0.00

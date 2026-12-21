@@ -75,7 +75,7 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
               <T en="There is no class for this exact verse. Here is the chapter summary class." kn="ಈ ಶ್ಲೋಕಕ್ಕೇ ಪ್ರತ್ಯೇಕ ತರಗತಿ ಇಲ್ಲ. ಅಧ್ಯಾಯದ ಸಾರಾಂಶ ತರಗತಿ ಇಲ್ಲಿದೆ." />
             </p>
           )}
-          <ClassPlayer lectures={shown} loopKey={verse.ref} n={verse.n} />
+          <ClassPlayer lectures={shown} loopKey={verse.ref} n={verse.n} chants={verse.chants} />
         </>
       ) : (
         <div class="note">

@@ -3,11 +3,12 @@
 // with a loop tool: mark where he chants, and it plays that part, pauses for you, and repeats.
 import T from './T.astro';
 import { fmtTime, mins, type Lecture } from '../lib/data';
-const { lectures, loopKey, n } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number };
+const { lectures, loopKey, n, chants = [] } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number; chants?: { id: string; a: number; b: number }[] };
+const found = chants.filter((c) => lectures.some((l) => l.id === c.id));
 const fmtDate = (d: string | null) => (d ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
 const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\s*${n}\\b|\\b${n}(st|nd|rd|th)\\s+verse`, 'i').test(title);
 ---
-<section class="cp" data-loop-key={loopKey}>
+<section class="cp" data-loop-key={loopKey} data-chants={JSON.stringify(found)}>
   <div class="cp-tabs" role="tablist" data-titles={JSON.stringify(Object.fromEntries(lectures.map((l) => [l.id, `Class ${l.num} · ${l.title.replace(/^Bhagavad Gita \| /, '')}`])))}>
     {lectures.map((l, i) => (
       <button role="tab" type="button" class="cp-tab" aria-selected={i === 0 ? 'true' : 'false'} data-id={l.id}>
@@ -50,7 +51,11 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
       <span class="muted small cp-loop-info"></span>
     </div>
     <p class="small muted cp-help">
-      <T en="Mark where Swami starts and stops chanting the verse, then press Loop: it plays that part, pauses for your turn, and repeats. Marks are saved in this browser." kn="ಸ್ವಾಮೀಜಿ ಶ್ಲೋಕ ಪಠಿಸಲು ಆರಂಭಿಸುವ ಮತ್ತು ಮುಗಿಸುವ ಜಾಗ ಗುರುತಿಸಿ, ನಂತರ Loop ಒತ್ತಿ: ಆ ಭಾಗ ಪ್ಲೇ ಆಗಿ, ನಿಮ್ಮ ಸರದಿಗೆ ನಿಲ್ಲಿಸಿ, ಮತ್ತೆ ಪ್ಲೇ ಆಗುತ್ತದೆ. ಗುರುತುಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ." />
+      {found.length > 0 ? (
+        <T en="Press Loop to hear Swami chant this verse, again and again. If the part is off, mark your own start and end. Your marks are saved in this browser." kn="ಸ್ವಾಮೀಜಿ ಈ ಶ್ಲೋಕ ಪಠಿಸುವುದನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಕೇಳಲು Loop ಒತ್ತಿ. ಭಾಗ ಸರಿಯಾಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮದೇ ಆರಂಭ ಮತ್ತು ಅಂತ್ಯ ಗುರುತಿಸಿ. ನಿಮ್ಮ ಗುರುತುಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ." />
+      ) : (
+        <T en="Mark where Swami starts and stops chanting the verse, then press Loop: it plays that part again and again. Marks are saved in this browser." kn="ಸ್ವಾಮೀಜಿ ಶ್ಲೋಕ ಪಠಿಸಲು ಆರಂಭಿಸುವ ಮತ್ತು ಮುಗಿಸುವ ಜಾಗ ಗುರುತಿಸಿ, ನಂತರ Loop ಒತ್ತಿ: ಆ ಭಾಗ ಮತ್ತೆ ಮತ್ತೆ ಪ್ಲೇ ಆಗುತ್ತದೆ. ಗುರುತುಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ." />
+      )}
     </p>
     <div class="cp-loop-ctl">
       <button type="button" class="btn ghost sm cp-back" title="Back 5 seconds">−5s</button>
@@ -59,9 +64,6 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
       <button type="button" class="btn sm cp-loop-go" disabled><T en="↻ Loop" kn="↻ ಲೂಪ್" /></button>
       <label class="small"><T en="Repeat" kn="ಪುನರಾವರ್ತನೆ" />
         <select class="cp-reps"><option>2</option><option selected>3</option><option>5</option><option value="99">∞</option></select>
-      </label>
-      <label class="small"><T en="Pause" kn="ವಿರಾಮ" />
-        <select class="cp-gap"><option value="0.6">short</option><option value="1" selected>same length</option><option value="1.5">long</option></select>
       </label>
       <button type="button" class="btn ghost sm cp-clear" hidden><T en="Clear" kn="ಅಳಿಸಿ" /></button>
     </div>
@@ -115,7 +117,11 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
     const slotOf = (id: string) => root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"] .cp-video`);
     const meta = (id: string) => ({ title: titles[id], href: location.pathname });
     let current = ids[0];
-    let loop: { id: string; a: number; b: number | null } | null = JSON.parse(localStorage.getItem(key) || 'null');
+    // Swami's chant of this verse, found ahead of time, unless the reader has marked their own.
+    type Loop = { id: string; a: number; b: number | null; auto?: boolean };
+    const auto: Loop[] = JSON.parse(root.dataset.chants || '[]').map((c: Loop) => ({ ...c, auto: true }));
+    const autoFor = (id: string) => auto.find((c) => c.id === id) ?? null;
+    let loop: Loop | null = JSON.parse(localStorage.getItem(key) || 'null') ?? autoFor(current) ?? auto[0] ?? null;
     let looping = false, timer: number | undefined, reps = 0;
 
     const info = root.querySelector<HTMLElement>('.cp-loop-info')!;
@@ -125,18 +131,19 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
     const render = () => {
       const ok = loop && loop.b != null && loop.b > loop.a;
       goBtn.disabled = !ok;
-      clearBtn.hidden = !loop;
+      clearBtn.hidden = !loop || !!loop.auto;
       info.textContent = loop
-        ? `${kn() ? 'ಗುರುತು' : 'Marked'}: ${fmtTime(Math.floor(loop.a))} → ${loop.b != null ? fmtTime(Math.ceil(loop.b)) : '…'}${loop.id !== current ? ` (${titles[loop.id]?.split(' · ')[0] ?? ''})` : ''}`
+        ? `${loop.auto ? (kn() ? 'ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ' : "Swami's chant") : kn() ? 'ಗುರುತು' : 'Marked'}: ${fmtTime(Math.floor(loop.a))} → ${loop.b != null ? fmtTime(Math.ceil(loop.b)) : '…'}${loop.id !== current ? ` (${titles[loop.id]?.split(' · ')[0] ?? ''})` : ''}`
         : '';
     };
-    const save = () => { loop ? localStorage.setItem(key, JSON.stringify(loop)) : localStorage.removeItem(key); render(); };
+    const save = () => { loop && !loop.auto ? localStorage.setItem(key, JSON.stringify(loop)) : localStorage.removeItem(key); render(); };
     const play = (id: string, t?: number) => m.play(id, t, meta(id), slotOf(id));
 
     const show = (id: string) => {
       current = id;
       root.querySelectorAll<HTMLElement>('.cp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
       root.querySelectorAll<HTMLElement>('.cp-panel').forEach((p) => (p.hidden = p.dataset.id !== id));
+      if (loop?.auto && !looping) loop = autoFor(id) ?? loop;
       if (m.playing && m.id === id) m.attach(slotOf(id));
       else m.layout();
       render();
@@ -154,7 +161,6 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
       const p = await play(loop.id, loop.a);
       looping = true; reps = 0; root.dataset.looping = '';
       const max = +root.querySelector<HTMLSelectElement>('.cp-reps')!.value;
-      const gapF = +root.querySelector<HTMLSelectElement>('.cp-gap')!.value;
       const tick = () => {
         if (!looping || !loop || loop.b == null) return;
         if (m.id !== loop.id || m.closed) { stopLoop(); return; }
@@ -163,8 +169,7 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
           p.pauseVideo();
           reps++;
           if (reps >= max) { stopLoop(); info.textContent = kn() ? 'ಲೂಪ್ ಮುಗಿಯಿತು.' : 'Loop finished.'; return; }
-          const gap = (loop.b - loop.a) * gapF;
-          info.textContent = kn() ? `ನಿಮ್ಮ ಸರದಿ… (${Math.round(gap)} ಸೆ.)` : `Your turn… (${Math.round(gap)}s)`;
+          const gap = 1;
           timer = window.setTimeout(() => { render(); p.seekTo(loop!.a, true); p.playVideo(); timer = window.setTimeout(tick, 400); }, gap * 1000);
           return;
         }
@@ -190,7 +195,7 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
         loop.b = m.time();
         save();
       } else if (b.classList.contains('cp-loop-go')) { looping ? stopLoop() : runLoop(); }
-      else if (b.classList.contains('cp-clear')) { stopLoop(); loop = null; save(); }
+      else if (b.classList.contains('cp-clear')) { stopLoop(); loop = null; save(); loop = autoFor(current) ?? auto[0] ?? null; render(); }
     });
     document.addEventListener('langchange', render);
     render();

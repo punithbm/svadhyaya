@@ -13,6 +13,10 @@ export type Verse = {
   en: { sivananda: string; purohit: string };
   knMeaning: string | null;
   lectures: string[];
+  /** Where Swami chants this verse in a class, in seconds. */
+  chants: { id: string; a: number; b: number }[];
+  /** Swami's recitation as an audio file, where cut. */
+  swami: string | null;
 };
 export type Lecture = {
   id: string;
