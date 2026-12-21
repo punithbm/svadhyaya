@@ -1,0 +1,18 @@
+{
+ "id": "qmB-SJeiaQE",
+ "ch": 3,
+ "from": 43,
+ "to": 43,
+ "chants": [
+  {
+   "ref": "3.42",
+   "a": 503.5,
+   "b": 511.5,
+   "score": 0.92,
+   "how": "roman"
+  }
+ ],
+ "missing": [
+  "3.43"
+ ]
+}

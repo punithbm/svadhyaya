@@ -1,0 +1,23 @@
+{
+ "id": "gPtdb9xMcVA",
+ "ch": 4,
+ "from": 7,
+ "to": 8,
+ "chants": [
+  {
+   "ref": "4.7",
+   "a": 701.5,
+   "b": 718.4,
+   "score": 0.69,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "4.8",
+   "a": 1109.3,
+   "b": 1123.0,
+   "score": 0.99,
+   "how": "roman"
+  }
+ ],
+ "missing": []
+}
