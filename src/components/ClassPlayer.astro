@@ -1,6 +1,5 @@
 ---
-// Swami Sarvapriyananda's class, embedded from the Vedanta Society of New York channel,
-// with a loop tool: mark where he chants, and it plays that part, pauses for you, and repeats.
+// Swami Sarvapriyananda's class, embedded from the Vedanta Society of New York channel.
 import T from './T.astro';
 import { fmtTime, mins, type Lecture } from '../lib/data';
 const { lectures, loopKey, n, chants = [] } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number; chants?: { id: string; a: number; b: number }[] };
@@ -45,29 +44,6 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
     </div>
   ))}
 
-  <div class="cp-loop">
-    <div class="cp-loop-head">
-      <span class="tag teacher"><T en="Chant with Swami" kn="ಸ್ವಾಮೀಜಿಯವರ ಜೊತೆ ಪಠಿಸಿ" /></span>
-      <span class="muted small cp-loop-info"></span>
-    </div>
-    <p class="small muted cp-help">
-      {found.length > 0 ? (
-        <T en="Press Loop to hear Swami chant this verse, again and again. If the part is off, mark your own start and end. Your marks are saved in this browser." kn="ಸ್ವಾಮೀಜಿ ಈ ಶ್ಲೋಕ ಪಠಿಸುವುದನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಕೇಳಲು Loop ಒತ್ತಿ. ಭಾಗ ಸರಿಯಾಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮದೇ ಆರಂಭ ಮತ್ತು ಅಂತ್ಯ ಗುರುತಿಸಿ. ನಿಮ್ಮ ಗುರುತುಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ." />
-      ) : (
-        <T en="Mark where Swami starts and stops chanting the verse, then press Loop: it plays that part again and again. Marks are saved in this browser." kn="ಸ್ವಾಮೀಜಿ ಶ್ಲೋಕ ಪಠಿಸಲು ಆರಂಭಿಸುವ ಮತ್ತು ಮುಗಿಸುವ ಜಾಗ ಗುರುತಿಸಿ, ನಂತರ Loop ಒತ್ತಿ: ಆ ಭಾಗ ಮತ್ತೆ ಮತ್ತೆ ಪ್ಲೇ ಆಗುತ್ತದೆ. ಗುರುತುಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ." />
-      )}
-    </p>
-    <div class="cp-loop-ctl">
-      <button type="button" class="btn ghost sm cp-back" title="Back 5 seconds">−5s</button>
-      <button type="button" class="btn ghost sm cp-mark-a"><T en="Mark start" kn="ಆರಂಭ ಗುರುತು" /></button>
-      <button type="button" class="btn ghost sm cp-mark-b"><T en="Mark end" kn="ಅಂತ್ಯ ಗುರುತು" /></button>
-      <button type="button" class="btn sm cp-loop-go" disabled><T en="↻ Loop" kn="↻ ಲೂಪ್" /></button>
-      <label class="small"><T en="Repeat" kn="ಪುನರಾವರ್ತನೆ" />
-        <select class="cp-reps"><option>2</option><option selected>3</option><option>5</option><option value="99">∞</option></select>
-      </label>
-      <button type="button" class="btn ghost sm cp-clear" hidden><T en="Clear" kn="ಅಳಿಸಿ" /></button>
-    </div>
-  </div>
 </section>
 
 <style>
@@ -89,116 +65,41 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
   .cp-outline li { padding: 3px 0; break-inside: avoid; }
   .cp-outline li.hit { background: linear-gradient(transparent 60%, var(--hl) 60%); }
   .cp-seek { border: 0; background: none; color: var(--sage); font-variant-numeric: tabular-nums; cursor: pointer; padding: 0 4px 0 0; font-weight: 600; }
-  .cp-loop { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 14px; }
-  .cp-loop-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .cp-help { margin: 8px 0 10px; }
-  .cp-loop-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .cp-loop-ctl label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
-  .cp-loop-ctl select { font: inherit; font-size: 0.88rem; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-  .cp-loop-go[disabled] { opacity: 0.4; cursor: default; }
-  .cp[data-looping] .cp-loop-go { background: var(--sage); border-color: var(--sage); }
 </style>
 
 <script>
-  import { fmtTime } from '../lib/time';
   import { manager } from '../lib/player';
-
-  let stopAll: (() => void) | null = null;
-  document.addEventListener('astro:before-swap', () => { stopAll?.(); stopAll = null; });
 
   function init() {
     const m = manager();
     const root = document.querySelector<HTMLElement>('.cp:not([data-init])');
     if (!m || !root) return;
     root.dataset.init = '';
-    const key = 'loop:' + root.dataset.loopKey;
     const titles: Record<string, string> = JSON.parse(root.querySelector<HTMLElement>('.cp-tabs')!.dataset.titles!);
     const ids = Object.keys(titles);
     const slotOf = (id: string) => root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"] .cp-video`);
     const meta = (id: string) => ({ title: titles[id], href: location.pathname });
     let current = ids[0];
-    // Swami's chant of this verse, found ahead of time, unless the reader has marked their own.
-    type Loop = { id: string; a: number; b: number | null; auto?: boolean };
-    const auto: Loop[] = JSON.parse(root.dataset.chants || '[]').map((c: Loop) => ({ ...c, auto: true }));
-    const autoFor = (id: string) => auto.find((c) => c.id === id) ?? null;
-    let loop: Loop | null = JSON.parse(localStorage.getItem(key) || 'null') ?? autoFor(current) ?? auto[0] ?? null;
-    let looping = false, timer: number | undefined, reps = 0;
-
-    const info = root.querySelector<HTMLElement>('.cp-loop-info')!;
-    const goBtn = root.querySelector<HTMLButtonElement>('.cp-loop-go')!;
-    const clearBtn = root.querySelector<HTMLButtonElement>('.cp-clear')!;
-    const kn = () => document.documentElement.dataset.lang === 'kn';
-    const render = () => {
-      const ok = loop && loop.b != null && loop.b > loop.a;
-      goBtn.disabled = !ok;
-      clearBtn.hidden = !loop || !!loop.auto;
-      info.textContent = loop
-        ? `${loop.auto ? (kn() ? 'ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ' : "Swami's chant") : kn() ? 'ಗುರುತು' : 'Marked'}: ${fmtTime(Math.floor(loop.a))} → ${loop.b != null ? fmtTime(Math.ceil(loop.b)) : '…'}${loop.id !== current ? ` (${titles[loop.id]?.split(' · ')[0] ?? ''})` : ''}`
-        : '';
-    };
-    const save = () => { loop && !loop.auto ? localStorage.setItem(key, JSON.stringify(loop)) : localStorage.removeItem(key); render(); };
     const play = (id: string, t?: number) => m.play(id, t, meta(id), slotOf(id));
-
     const show = (id: string) => {
       current = id;
       root.querySelectorAll<HTMLElement>('.cp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
       root.querySelectorAll<HTMLElement>('.cp-panel').forEach((p) => (p.hidden = p.dataset.id !== id));
-      if (loop?.auto && !looping) loop = autoFor(id) ?? loop;
       if (m.playing && m.id === id) m.attach(slotOf(id));
       else m.layout();
-      render();
     };
-    const stopLoop = () => { looping = false; clearTimeout(timer); delete root.dataset.looping; };
-    stopAll = stopLoop;
 
     // A class already playing from an earlier page docks back into this page if it belongs here.
     if (m.playing && m.id && ids.includes(m.id)) { show(m.id); m.attach(slotOf(m.id)); m.meta = meta(m.id); }
     else m.attach(null);
 
-    async function runLoop() {
-      if (!loop || loop.b == null) return;
-      if (loop.id !== current) show(loop.id);
-      const p = await play(loop.id, loop.a);
-      looping = true; reps = 0; root.dataset.looping = '';
-      const max = +root.querySelector<HTMLSelectElement>('.cp-reps')!.value;
-      const tick = () => {
-        if (!looping || !loop || loop.b == null) return;
-        if (m.id !== loop.id || m.closed) { stopLoop(); return; }
-        const t = p.getCurrentTime();
-        if (t >= loop.b || t < loop.a - 2) {
-          p.pauseVideo();
-          reps++;
-          if (reps >= max) { stopLoop(); info.textContent = kn() ? 'ಲೂಪ್ ಮುಗಿಯಿತು.' : 'Loop finished.'; return; }
-          const gap = 1;
-          timer = window.setTimeout(() => { render(); p.seekTo(loop!.a, true); p.playVideo(); timer = window.setTimeout(tick, 400); }, gap * 1000);
-          return;
-        }
-        timer = window.setTimeout(tick, 150);
-      };
-      render();
-      tick();
-    }
-
-    root.addEventListener('click', async (e) => {
+    root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
       if (!b) return;
       if (b.classList.contains('cp-tab')) show(b.dataset.id!);
       else if (b.classList.contains('cp-poster')) play(b.dataset.id!);
-      else if (b.classList.contains('cp-seek')) { stopLoop(); show(b.dataset.id!); play(b.dataset.id!, +b.dataset.t!); }
-      else if (b.classList.contains('cp-back')) { if (m.playing) m.yt.seekTo(Math.max(0, m.time() - 5), true); }
-      else if (b.classList.contains('cp-mark-a')) {
-        if (!(m.playing && m.id === current)) await play(current);
-        loop = { id: current, a: Math.max(0, m.time() - 0.3), b: null };
-        save();
-      } else if (b.classList.contains('cp-mark-b')) {
-        if (!loop || !m.playing || m.id !== loop.id) return;
-        loop.b = m.time();
-        save();
-      } else if (b.classList.contains('cp-loop-go')) { looping ? stopLoop() : runLoop(); }
-      else if (b.classList.contains('cp-clear')) { stopLoop(); loop = null; save(); loop = autoFor(current) ?? auto[0] ?? null; render(); }
+      else if (b.classList.contains('cp-seek')) { show(b.dataset.id!); play(b.dataset.id!, +b.dataset.t!); }
     });
-    document.addEventListener('langchange', render);
-    render();
   }
 
   document.addEventListener('astro:page-load', init);

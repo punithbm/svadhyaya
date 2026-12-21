@@ -22,9 +22,14 @@ const info = chapterInfo[l.ch];
       <h1>{l.from == null ? <T en={`Chapter ${l.ch} summary`} kn={`ಅಧ್ಯಾಯ ${l.ch} ಸಾರಾಂಶ`} /> : <T en={`Verses ${lectureRange(l)}`} kn={`ಶ್ಲೋಕಗಳು ${lectureRange(l)}`} />}</h1>
       <ClassPlayer lectures={[l]} loopKey={`class:${l.num}`} />
       <nav class="pn">
-        {prev ? <a class="btn ghost sm" href={`/classes/${prev.num}`}>← #{prev.num}</a> : <span />}
-        {next ? <a class="btn ghost sm" href={`/classes/${next.num}`}>#{next.num} →</a> : <span />}
+        {prev ? <a class="btn ghost sm" href={`/classes/${prev.num}`}>← <T en={`Class ${prev.num}`} kn={`ತರಗತಿ ${prev.num}`} /></a> : <span />}
+        {next && (
+          <a class="btn sm" href={`/classes/${next.num}`}>
+            <T en={`Next: class ${next.num}`} kn={`ಮುಂದಿನದು: ತರಗತಿ ${next.num}`} /> →
+          </a>
+        )}
       </nav>
+      {next && <p class="muted small"><T en={`When this class ends, class ${next.num} (${next.from == null ? `Chapter ${next.ch} summary` : `verses ${lectureRange(next)}`}) starts on its own.`} kn={`ಈ ತರಗತಿ ಮುಗಿದಾಗ ತರಗತಿ ${next.num} ತಾನಾಗಿ ಆರಂಭವಾಗುತ್ತದೆ.`} /></p>}
     </div>
     <div class="read">
       <h2 class="h-sm"><T en="Read along" kn="ಜೊತೆಗೆ ಓದಿ" /></h2>

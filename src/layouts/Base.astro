@@ -7,14 +7,10 @@ const { title, description = 'Read the Bhagavad Gita verse by verse, with Swami 
 const fullTitle = title ? `${title} · Svādhyāya` : 'Svādhyāya · The Bhagavad Gita, read with a teacher';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
 // Text pages belong under The Path in the menu.
-const section = path.startsWith('/texts/') ? '/path' : path;
+const section = path.startsWith('/texts/') ? '/path' : path.startsWith('/practice') ? '/gita' : path;
 const nav = [
-  { href: '/start', en: 'Start here', kn: 'ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ' },
-  { href: '/path', en: 'The Path', kn: 'ದಾರಿ' },
   { href: '/gita', en: 'The Gita', kn: 'ಗೀತೆ' },
   { href: '/classes', en: 'Classes', kn: 'ತರಗತಿಗಳು' },
-  { href: '/living', en: 'Living it', kn: 'ಜೀವನದಲ್ಲಿ' },
-  { href: '/practice', en: 'Practice', kn: 'ಅಭ್ಯಾಸ' },
   { href: '/listen', en: 'Listen', kn: 'ಆಲಿಸಿ' },
 ];
 const toggles = `
@@ -95,6 +91,12 @@ const toggles = `
             kn="ಇದು ಅನಧಿಕೃತ ಅಧ್ಯಯನ ಸಹಾಯಕ; ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿ ಅಥವಾ ರಾಮಕೃಷ್ಣ ಸಂಘದೊಂದಿಗೆ ಸಂಬಂಧವಿಲ್ಲ. ಎಲ್ಲ ತರಗತಿಗಳೂ ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯವು, ಅವರ YouTube ಚಾನೆಲ್‌ನಿಂದಲೇ ಪ್ಲೇ ಆಗುತ್ತವೆ."
           />
         </p>
+        <p class="foot-nav">
+          <a href="/start"><T en="Start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /></a> ·
+          <a href="/practice"><T en="Practice" kn="ಅಭ್ಯಾಸ" /></a> ·
+          <a href="/living"><T en="Living it" kn="ಜೀವನದಲ್ಲಿ" /></a> ·
+          <a href="/path"><T en="The Path" kn="ದಾರಿ" /></a>
+        </p>
         <p>
           <a href="https://vedantany.org/donate" rel="noopener"><T en="Support the Vedanta Society" kn="ವೇದಾಂತ ಸೊಸೈಟಿಗೆ ಬೆಂಬಲ ನೀಡಿ" /></a> ·
           <a href="/about"><T en="Sources and licences" kn="ಮೂಲಗಳು ಮತ್ತು ಪರವಾನಗಿ" /></a> ·
@@ -103,6 +105,8 @@ const toggles = `
       </div>
     </footer>
     <script>
+      import { autoNext } from '../lib/autonext';
+      document.addEventListener('astro:page-load', autoNext);
       const d = document.documentElement;
       const sync = () => {
         document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === d.dataset.lang)));
