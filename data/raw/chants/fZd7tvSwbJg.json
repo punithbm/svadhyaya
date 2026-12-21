@@ -1,0 +1,30 @@
+{
+ "id": "fZd7tvSwbJg",
+ "ch": 3,
+ "from": 40,
+ "to": 42,
+ "chants": [
+  {
+   "ref": "3.40",
+   "a": 213.9,
+   "b": 228.1,
+   "score": 0.99,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "3.41",
+   "a": 1353.3,
+   "b": 1371.9,
+   "score": 0.95,
+   "how": "roman"
+  },
+  {
+   "ref": "3.42",
+   "a": 2803.1,
+   "b": 2816.5,
+   "score": 0.94,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}
