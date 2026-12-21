@@ -33,7 +33,7 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
 
         <div class="ls-now">
           <p class="ls-ref"></p>
-          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /></div>)}
+          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /><p class="ls-en">{v.en.sivananda}</p></div>)}
         </div>
 
         <div class="ls-ctl">
@@ -55,6 +55,10 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
 </Base>
 
 <style>
+  /* Roman letters under the verse whatever the chosen script, then the meaning. */
+  .ls-verse :global(.s-iast) { display: block; margin-top: 8px; font-size: 1.1rem; color: var(--ink-2); }
+  .ls-en { margin: 12px 0 0; color: var(--ink-2); max-width: 62ch; }
+
   .ls { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 48px; }
   .ls-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
   .ls-chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; cursor: pointer; color: var(--ink-2); }

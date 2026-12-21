@@ -19,11 +19,6 @@ const payload = JSON.stringify(verses.map((v) => {
   </div>
   <div class="p-controls">
     <button class="btn p-go" type="button"><span class="p-go-label"><T en="▶ Start" kn="▶ ಆರಂಭಿಸಿ" /></span><span class="p-stop-label" hidden><T en="■ Stop" kn="■ ನಿಲ್ಲಿಸಿ" /></span></button>
-    {allSwami && (
-      <label><T en="Voice" kn="ಧ್ವನಿ" />
-        <select class="p-src"><option value="swami">Swami (class)</option><option value="gen">Generated</option></select>
-      </label>
-    )}
     <label class="p-piece"><T en="Piece" kn="ತುಣುಕು" />
       <select class="p-unit"><option value="line">½ verse</option><option value="quarter">¼ verse</option></select>
     </label>
@@ -55,7 +50,7 @@ const payload = JSON.stringify(verses.map((v) => {
   .practice[data-state='turn'] .p-dot { background: var(--sage); }
   .p-msg :global(b) { font-family: var(--deva); font-weight: 600; color: var(--ink); }
   .p-fine { margin: 10px 0 0; }
-  .practice[data-src='swami'][data-full] .p-piece, .practice[data-src='swami'][data-full] .p-speed { display: none; }
+  .practice[data-full] .p-piece, .practice[data-full] .p-speed, .practice[data-full] .p-fine-gen { display: none; }
   .compact .p-fine { display: none; }
   @keyframes pulse { 50% { opacity: 0.35; } }
   @media (max-width: 900px) {
@@ -138,16 +133,14 @@ const payload = JSON.stringify(verses.map((v) => {
     const voiceEl = q<HTMLElement>('.p-voice');
     const go = q<HTMLButtonElement>('.p-go');
     const saved = JSON.parse(localStorage.getItem('drill2') || '{}');
-    const srcSel = root.querySelector<HTMLSelectElement>('.p-src');
-    if (srcSel && saved.src) srcSel.value = saved.src;
-    const src = () => srcSel?.value ?? 'gen';
+    // Swami's voice always plays where his chant exists; no switch to the generated voice.
+    const src = () => 'swami';
     // Swami where his chant exists (a cut file, or the class video on this page).
     const hasSwami = (x: { swami: Chant | null; swamiAudio: string | null }) =>
       !!x.swamiAudio || (!!x.swami && !!document.querySelector(`.cp-tab[data-id="${x.swami.id}"]`));
     let genLabel = '';
     const label = () => { voiceEl.textContent = src() === 'swami' && verses.some(hasSwami) ? 'Voice: Swami (class)' : genLabel; };
     const syncSrc = () => { root.dataset.src = src(); label(); };
-    srcSel?.addEventListener('change', () => { syncSrc(); localStorage.setItem('drill2', JSON.stringify({ ...JSON.parse(localStorage.getItem('drill2') || '{}'), src: src() })); });
     syncSrc();
     for (const k of ['unit', 'reps', 'rate']) if (saved[k]) q<HTMLSelectElement>('.p-' + k).value = saved[k];
 
@@ -178,7 +171,7 @@ const payload = JSON.stringify(verses.map((v) => {
         reps: +q<HTMLSelectElement>('.p-reps').value,
         rate: +q<HTMLSelectElement>('.p-rate').value,
       };
-      localStorage.setItem('drill2', JSON.stringify({ ...opts, src: src() }));
+      localStorage.setItem('drill2', JSON.stringify(opts));
       const done = () => { drill = null; active = null; setRunning(false); msg.textContent = kn() ? 'ಮುಗಿಯಿತು.' : 'Done.'; };
       // Swami where his chant exists, the generated voice elsewhere.
       const runs: { swami: boolean; list: typeof verses }[] = [];
