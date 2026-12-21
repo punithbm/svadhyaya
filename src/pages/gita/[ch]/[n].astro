@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import T from '../../../components/T.astro';
 import Sloka from '../../../components/Sloka.astro';
+import SwamiSay from '../../../components/SwamiSay.astro';
 import Meaning from '../../../components/Meaning.astro';
 import Practice from '../../../components/Practice.astro';
 import ClassPlayer from '../../../components/ClassPlayer.astro';
@@ -47,7 +48,7 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
       <div class="ruled v-card">
         <span class="tag verse v-tag"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
         <Sloka verse={verse} />
-        <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥</p>
+        <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥ <SwamiSay verse={verse} label /></p>
       </div>
       <button type="button" class="learn-btn" data-learn-ref={verse.ref} data-ref={verse.ref}>
         <span class="lb-off"><T en="☐ I know this by heart" kn="☐ ಇದು ನನಗೆ ಬಾಯಿಪಾಠವಾಗಿದೆ" /></span>

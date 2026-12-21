@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
 import Sloka from '../../components/Sloka.astro';
+import SwamiSay from '../../components/SwamiSay.astro';
 import Meaning from '../../components/Meaning.astro';
 import ClassPlayer from '../../components/ClassPlayer.astro';
 import { lectures, verses, lectureRange, type Lecture } from '../../lib/data';
@@ -36,7 +37,7 @@ const info = chapterInfo[l.ch];
       {covered.length === 0 && <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>}
       {covered.map((v) => (
         <div class="ra">
-          <a class="ra-ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a>
+          <a class="ra-ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a> <SwamiSay verse={v} />
           <Sloka verse={v} />
           <Meaning verse={v} />
         </div>

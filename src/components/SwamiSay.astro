@@ -1,0 +1,47 @@
+---
+// Plays Swami's own recitation of a verse (public/audio/swami/<ch>/<n>.m4a), cut from his class
+// with the Vedanta Society of New York's permission. Renders nothing for a verse without one.
+import T from './T.astro';
+import type { Verse } from '../lib/data';
+const { verse, label = false } = Astro.props as { verse: Verse; label?: boolean };
+---
+{verse.swami && (
+  <button type="button" class:list={['ssay', { 'ssay-l': label }]} data-ssay={verse.swami} data-ref={verse.ref} aria-label={`Hear Swami chant ${verse.ref}`} title="Hear Swami chant it">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    {label && <span><T en="Hear Swami" kn="ಸ್ವಾಮೀಜಿ ಪಠಣ" /></span>}
+  </button>
+)}
+<style>
+  .ssay { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 30px; height: 30px; padding: 0; vertical-align: middle; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ochre); cursor: pointer; font: inherit; font-size: 0.9rem; -webkit-user-select: none; user-select: none; }
+  .ssay-l { width: auto; height: 34px; padding: 0 14px 0 11px; }
+  .ssay:hover { border-color: var(--ochre); }
+  .ssay[data-playing] { background: var(--ochre); border-color: var(--ochre); color: var(--paper); }
+</style>
+<script>
+  // One shared player: a second press stops it, another verse's button switches to that verse.
+  if (!(window as any).__ssay) {
+    const a = ((window as any).__ssay = new Audio());
+    const off = () => {
+      document.querySelectorAll('.ssay[data-playing]').forEach((b) => b.removeAttribute('data-playing'));
+      document.querySelectorAll('.sloka .line.ssay-on').forEach((e) => e.classList.remove('ssay-on', 'on'));
+    };
+    a.onended = a.onerror = off;
+    document.addEventListener('astro:before-swap', () => { a.pause(); off(); });
+    document.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.ssay');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const same = b.hasAttribute('data-playing');
+      a.pause();
+      off();
+      if (same) return;
+      a.src = b.dataset.ssay!;
+      a.currentTime = 0;
+      a.play().then(() => {
+        document.querySelectorAll(`.ssay[data-ref="${b.dataset.ref}"]`).forEach((x) => x.setAttribute('data-playing', ''));
+        document.querySelectorAll(`.sloka[data-ref="${b.dataset.ref}"] .line`).forEach((x) => x.classList.add('ssay-on', 'on'));
+      }).catch(off);
+    }, true);
+  }
+</script>
