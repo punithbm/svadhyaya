@@ -26,7 +26,10 @@ def check(clip, verse, work):
     """Transcribe the finished clip and score it against the verse's Devanagari."""
     wav = os.path.join(work, 'check.wav')
     run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', clip, '-ar', '16000', '-ac', '1', wav])
-    return fc.best_sub(fc.dskel(''.join(verse['dev'])), fc.dskel(fc.whisper_text(wav)))
+    want = fc.dskel(''.join(verse['dev']))
+    r = fc.best_sub(want, fc.dskel(fc.whisper_text(wav)))
+    # Sanskrit decoding sometimes collapses into repeated syllables on a clean chant; Hindi reads it.
+    return r if r >= CHECK else max(r, fc.best_sub(want, fc.dskel(fc.whisper_text(wav, lang='hi'))))
 
 
 def run(cmd):
@@ -40,23 +43,35 @@ def main():
     redo = '--redo' in args
     cache = args[args.index('--cache') + 1] if '--cache' in args else None
 
-    # Best take per verse.
-    best = {}
+    # Every take per verse, best first. A take that fails the check gives way to the next.
+    takes = {}
     for f in sorted(glob.glob(os.path.join(root, 'data/raw/chants/*.json'))):
         d = json.load(open(f))
         for c in d['chants']:
-            key = (RANK.get(c['how'], 1), c['score'])
-            if c['ref'] not in best or key > best[c['ref']][0]:
-                best[c['ref']] = (key, d['id'], c['a'], c['b'])
+            takes.setdefault(c['ref'], []).append(((RANK.get(c['how'], 1), c['score']), d['id'], c['a'], c['b']))
+    for t in takes.values():
+        t.sort(reverse=True)
+    dst_of = lambda ref: os.path.join(out, ref.split('.')[0], ref.split('.')[1] + '.m4a')
+    if redo:
+        for ref in takes:
+            if os.path.exists(dst_of(ref)):
+                os.remove(dst_of(ref))
+    print(f'{len(takes)} verses with a recitation, {sum(not os.path.exists(dst_of(r)) for r in takes)} to cut', flush=True)
+    for k in range(max(map(len, takes.values()), default=0)):
+        todo = {}
+        for ref, t in takes.items():
+            if k < len(t) and not os.path.exists(dst_of(ref)):
+                _, vid, a, b = t[k]
+                todo.setdefault(vid, []).append((ref, a, b, dst_of(ref)))
+        if todo:
+            cut_all(todo, verses, cache, rejected)
+    if rejected:
+        f = os.path.join(root, 'data', 'raw', 'chants-rejected.txt')
+        open(f, 'a').write('\n'.join(rejected) + '\n')
+        print(f'{len(rejected)} takes failed the check, listed in {f}', flush=True)
 
-    todo = {}
-    for ref, (_, vid, a, b) in best.items():
-        ch, n = ref.split('.')
-        dst = os.path.join(out, ch, f'{n}.m4a')
-        if redo or not os.path.exists(dst):
-            todo.setdefault(vid, []).append((ref, a, b, dst))
-    print(f'{len(best)} verses with a recitation, {sum(map(len, todo.values()))} to cut from {len(todo)} classes', flush=True)
 
+def cut_all(todo, verses, cache, rejected):
     for vid, items in todo.items():
         work = os.path.join(cache, vid) if cache else tempfile.mkdtemp(prefix='cut-')
         os.makedirs(work, exist_ok=True)
@@ -90,10 +105,6 @@ def main():
         finally:
             if not cache:
                 shutil.rmtree(work, ignore_errors=True)
-    if rejected:
-        f = os.path.join(root, 'data', 'raw', 'chants-rejected.txt')
-        open(f, 'a').write('\n'.join(rejected) + '\n')
-        print(f'{len(rejected)} clips failed the check, listed in {f}', flush=True)
 
 
 if __name__ == '__main__':

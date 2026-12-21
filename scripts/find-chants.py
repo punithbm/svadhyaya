@@ -88,8 +88,8 @@ def whisper_words(wav, out):
     return [(s['offsets']['from'] / 1000, s['offsets']['to'] / 1000, s['text'].strip()) for s in segs if s['text'].strip()]
 
 
-def whisper_text(wav, prompt=None):
-    cmd = ['whisper-cli', '-m', MODEL, '-f', wav, '-l', 'sa', '-np', '-nt']
+def whisper_text(wav, prompt=None, lang='sa'):
+    cmd = ['whisper-cli', '-m', MODEL, '-f', wav, '-l', lang, '-np', '-nt']
     if prompt:
         cmd += ['--prompt', prompt]
     return run(cmd, check=True).stdout.strip()
