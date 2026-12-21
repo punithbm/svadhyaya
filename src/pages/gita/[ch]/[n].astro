@@ -48,12 +48,15 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
       <div class="ruled v-card">
         <span class="tag verse v-tag"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
         <Sloka verse={verse} />
-        <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥ <SwamiSay verse={verse} label /></p>
+        <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥</p>
       </div>
+      <div class="v-actions">
+      <SwamiSay verse={verse} label />
       <button type="button" class="learn-btn" data-learn-ref={verse.ref} data-ref={verse.ref}>
         <span class="lb-off"><T en="☐ I know this by heart" kn="☐ ಇದು ನನಗೆ ಬಾಯಿಪಾಠವಾಗಿದೆ" /></span>
         <span class="lb-on"><T en="✓ Learned by heart" kn="✓ ಬಾಯಿಪಾಠವಾಗಿದೆ" /></span>
       </button>
+      </div>
 
       <section class="v-sec">
         <h2 class="h-sm"><T en="Meaning" kn="ಅರ್ಥ" /></h2>
@@ -123,7 +126,8 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
     .v-sec { margin-top: 32px; }
     .pn { padding-bottom: 32px; }
   }
-  .learn-btn { margin-top: 14px; border: 1px dashed var(--line); background: none; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--ink-2); font-size: 0.92rem; }
+  .v-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  .learn-btn { border: 1px dashed var(--line); background: none; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--ink-2); font-size: 0.92rem; }
   .learn-btn .lb-on { display: none; }
   .learn-btn[data-learned] { border-style: solid; border-color: var(--sage); color: var(--sage); background: var(--sage-soft); }
   .learn-btn[data-learned] .lb-on { display: inline; }

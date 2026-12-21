@@ -13,7 +13,11 @@ const { verse, label = false } = Astro.props as { verse: Verse; label?: boolean 
 )}
 <style>
   .ssay { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 30px; height: 30px; padding: 0; vertical-align: middle; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ochre); cursor: pointer; font: inherit; font-size: 0.9rem; -webkit-user-select: none; user-select: none; }
-  .ssay-l { width: auto; height: 34px; padding: 0 14px 0 11px; }
+  .ssay-l { width: auto; height: auto; padding: 7px 14px 7px 12px; font-size: 0.92rem; line-height: inherit; color: var(--ink-2); }
+  .ssay-l svg { color: var(--ochre); flex: none; }
+  .ssay-l[data-playing] svg { color: inherit; }
+  :global(.vlist) .ssay { display: flex; width: 26px; height: 26px; margin-top: 8px; }
+  :global(.ra) .ssay { width: 26px; height: 26px; }
   .ssay:hover { border-color: var(--ochre); }
   .ssay[data-playing] { background: var(--ochre); border-color: var(--ochre); color: var(--paper); }
 </style>

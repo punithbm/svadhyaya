@@ -37,7 +37,7 @@ const info = chapterInfo[l.ch];
       {covered.length === 0 && <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>}
       {covered.map((v) => (
         <div class="ra">
-          <a class="ra-ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a> <SwamiSay verse={v} />
+          <div class="ra-head"><a class="ra-ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a><SwamiSay verse={v} /></div>
           <Sloka verse={v} />
           <Meaning verse={v} />
         </div>
@@ -50,7 +50,8 @@ const info = chapterInfo[l.ch];
   @media (max-width: 960px) { .cls { grid-template-columns: minmax(0, 1fr); } }
   .h-sm { font-size: 1.35rem; }
   .ra { padding: 22px 0; border-top: 1px solid var(--line); }
-  .ra-ref { font: 400 1.1rem var(--serif); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+  .ra-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .ra-ref { font: 400 1.1rem/1 var(--serif); text-decoration: none; }
   .ra :global(.sloka .s-dev) { font-size: 1.3rem; }
   .ra :global(.sloka) { margin-bottom: 14px; }
   .ra :global(.m-text) { font-size: 1.02rem; }
