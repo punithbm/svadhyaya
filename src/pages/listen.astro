@@ -31,11 +31,6 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
           ))}
         </div>
 
-        <div class="ls-now">
-          <p class="ls-ref"></p>
-          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /><p class="ls-en">{v.en.sivananda}</p></div>)}
-        </div>
-
         <div class="ls-ctl">
           <button type="button" class="btn ghost ls-prev" aria-label="Previous verse">⏮</button>
           <button type="button" class="btn ls-play"><span class="ls-play-l"><T en="▶ Play" kn="▶ ಪ್ಲೇ" /></span><span class="ls-pause-l" hidden><T en="❚❚ Pause" kn="❚❚ ನಿಲ್ಲಿಸಿ" /></span></button>
@@ -45,6 +40,11 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
           </label>
           <label class="small"><input type="checkbox" class="ls-loop" checked /> <T en="Start again at the end" kn="ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ಆರಂಭಿಸಿ" /></label>
         </div>
+        <div class="ls-now">
+          <p class="ls-ref"></p>
+          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /><p class="ls-en">{v.en.sivananda}</p></div>)}
+        </div>
+
         <p class="small muted ls-fine">
           <T en="Recordings of Swami Sarvapriyananda's classes at the Vedanta Society of New York, used with their permission." kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯಲ್ಲಿ ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳ ಧ್ವನಿಮುದ್ರಣ, ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ." />
         </p>
@@ -65,7 +65,8 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
   .ls-chip[aria-pressed='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }
   .ls-ref { font: 600 1rem/1.2 var(--sans, inherit); color: var(--ochre); margin: 0 0 6px; min-height: 1.2em; }
   .ls-now { min-height: 140px; }
-  .ls-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; }
+  .ls-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .ls-ctl button { user-select: none; -webkit-user-select: none; }
   .ls-ctl label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
   .ls-ctl select { font: inherit; font-size: 0.9rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
   .ls-play { min-width: 120px; justify-content: center; }
