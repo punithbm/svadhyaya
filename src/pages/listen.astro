@@ -12,7 +12,9 @@ const withSwami = new Set(swami.map((v) => v.ch));
 const chapters = Object.keys(chapterInfo).map(Number);
 const first = swami[0] ?? verses[0];
 // [ref, 1 when Swami's clip exists]; the file paths follow from that.
-const tracks = verses.map((v) => [v.ref, v.swami ? 1 : 0]);
+// Verse, version of Swami's clip (0 without one), version of the gita/gita recitation.
+const ver = (u: string) => u.split('?v=')[1];
+const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recite)]);
 ---
 <Base title="Listen to the Bhagavad Gita chanted" description="Hear the Bhagavad Gita chanted, verse after verse: Swami Sarvapriyananda's own recitations, or all 18 chapters in full. Press play and leave it on.">
   <section class="wrap" style="padding-top:48px;padding-bottom:20px">
@@ -94,9 +96,9 @@ const tracks = verses.map((v) => [v.ref, v.swami ? 1 : 0]);
     const root = document.querySelector<HTMLElement>('.ls:not([data-init])');
     if (!root) return;
     root.dataset.init = '';
-    const every: Track[] = JSON.parse(root.dataset.tracks!).map(([ref, sw]: [string, number]) => {
+    const every: Track[] = JSON.parse(root.dataset.tracks!).map(([ref, sw, rv]: [string, string | 0, string]) => {
       const p = ref.replace('.', '/');
-      return { ref, ch: +ref.split('.')[0], swami: !!sw, src: sw ? `/audio/swami/${p}.m4a` : `/audio/recite/${p}.mp3` };
+      return { ref, ch: +ref.split('.')[0], swami: !!sw, src: sw ? `/audio/swami/${p}.m4a?v=${sw}` : `/audio/recite/${p}.mp3?v=${rv}` };
     });
     const names: Record<string, string> = JSON.parse(root.dataset.names!);
     const audio = root.querySelector<HTMLAudioElement>('.ls-audio')!;

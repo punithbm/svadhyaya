@@ -2,6 +2,7 @@
 // the Vedanta Society of New York playlist metadata (titles, durations, chapters).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import Sanscript from '@indic-transliteration/sanscript';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -160,11 +161,14 @@ if (fs.existsSync(chantDir)) {
 }
 // Swami's recitation cut into a file (scripts/cut-chants.py), with the Vedanta Society's permission,
 // and the recitation from the gita/gita dataset that stands in until there is one.
+// Browsers keep audio for 30 days, so the address changes whenever the file does.
+const stamped = (f) => `${f}?v=${createHash('md5').update(fs.readFileSync(path.join(root, 'public', f))).digest('hex').slice(0, 6)}`;
 for (const v of outVerses) {
   const f = `/audio/swami/${v.ch}/${v.n}.m4a`;
-  v.swami = fs.existsSync(path.join(root, 'public', f)) ? f : null;
-  v.recite = `/audio/recite/${v.ch}/${v.n}.mp3`;
-  if (!fs.existsSync(path.join(root, 'public', v.recite))) throw new Error(`no recitation for ${v.ref}`);
+  v.swami = fs.existsSync(path.join(root, 'public', f)) ? stamped(f) : null;
+  const r = `/audio/recite/${v.ch}/${v.n}.mp3`;
+  if (!fs.existsSync(path.join(root, 'public', r))) throw new Error(`no recitation for ${v.ref}`);
+  v.recite = stamped(r);
 }
 
 const chapters = [];

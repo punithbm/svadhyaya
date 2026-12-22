@@ -10,7 +10,7 @@ Existing files are kept unless --redo.
 Usage: python3 scripts/cut-chants.py [--redo] [--cache DIR]
 --cache reuses downloaded class audio between runs.
 """
-import glob, importlib.util, json, os, shutil, subprocess, sys, tempfile
+import array, glob, importlib.util, json, math, os, re, shutil, subprocess, sys, tempfile, wave
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(root, 'public', 'audio', 'swami')
@@ -30,6 +30,81 @@ def check(clip, verse, work):
     r = fc.best_sub(want, fc.dskel(fc.whisper_text(wav)))
     # Sanskrit decoding sometimes collapses into repeated syllables on a clean chant; Hindi reads it.
     return r if r >= CHECK else max(r, fc.best_sub(want, fc.dskel(fc.whisper_text(wav, lang='hi'))))
+
+
+# Words that only turn up when he is speaking English, not in Whisper's spelling of a chant.
+ENGLISH = set("""the of is are was an and or in this that these those who whom what which when whenever where how
+all you your i he she it but as for from by with one will would so even therefore thus because verse number said
+says lord blessed twelfth tenth next here hear know knowing knows self always first even though unless enjoy
+surrendering giving having being person people means like now then others""".split())
+
+
+def hear(wav, a, b):
+    """English decode of wav between a and b seconds."""
+    part = wav[:-4] + '.edge.wav'
+    run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', wav, part])
+    # -ac 512: a short window needs a third of the encoder, so it runs in a fraction of the time
+    return run(['whisper-cli', '-m', fc.MODEL, '-f', part, '-l', 'en', '-ac', '512', '-np', '-nt']).stdout.strip()
+
+
+def pauses(wav):
+    """(pauses of 0.15s or more, length) in seconds."""
+    with wave.open(wav) as w:
+        x = array.array('h', w.readframes(w.getnframes()))
+    n = 800
+    quiet = [20 * math.log10(math.sqrt(sum(v * v for v in x[i:i + n]) / n) / 32768 + 1e-6) < -38 for i in range(0, len(x) // n * n, n)]
+    out, i = [], 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j]:
+            j += 1
+        if j - i >= 3:
+            out.append((i * 0.05, j * 0.05))
+        i = max(j, i + 1)
+    return out, len(x) / 16000
+
+
+def trim_talk(clip, work):
+    """(start, end) of the chant in a clip, leaving out English spoken just before or after it."""
+    wav = os.path.join(work, 'trim.wav')
+    run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', clip, '-ar', '16000', '-ac', '1', wav])
+    gaps, d = pauses(wav)
+    a, b = 0.0, d
+    is_en = lambda w: re.sub(r'[^a-z]', '', w.lower()) in ENGLISH
+    for _ in range(4):
+        if not any(map(is_en, hear(wav, max(a, b - 7), b).split()[-6:])):
+            break
+        g = [g for g in gaps if g[1] < b - 0.2 and g[0] > a + 3]
+        if not g:
+            break
+        b = (g[-1][0] + min(g[-1][1], g[-1][0] + 0.6)) / 2
+    for _ in range(4):
+        if not any(map(is_en, hear(wav, a, min(b, a + 5)).split()[:4])):
+            break
+        g = [g for g in gaps if g[0] > a + 0.2 and g[1] < b - 3]
+        if not g:
+            break
+        a = max(g[0][0], g[0][1] - 0.2)
+    return a, b
+
+
+def ends(clip, verse, work):
+    """How well the clip's first and last seconds match the verse's first and last sounds (0 to 1)."""
+    wav = os.path.join(work, 'ends.wav')
+    run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', clip, '-ar', '16000', '-ac', '1', wav])
+    _, d = pauses(wav)
+    dev = fc.dskel(''.join(verse['dev']))
+
+    def part(want, a, b):
+        cut = wav[:-4] + '.part.wav'
+        run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', wav, cut])
+        best = 0
+        for lang in ('hi', 'en'):
+            t = run(['whisper-cli', '-m', fc.MODEL, '-f', cut, '-l', lang, '-ac', '512', '-np', '-nt']).stdout
+            t = fc.dskel(t) or fc.rskel(t)
+            best = max([best] + [fc.sim(want, t[i:i + len(want) + k]) for i in range(max(1, len(t) - len(want) + 1)) for k in (0, 2)])
+        return best
+    return part(dev[:9], 0, min(6, d)), part(dev[-9:], max(0, d - 7), d)
 
 
 def run(cmd):
@@ -89,12 +164,28 @@ def cut_all(todo, verses, cache, rejected):
                 fade = f'afade=t=in:d=0.08,afade=t=out:st={dur - 0.3:.2f}:d=0.3,loudnorm=I=-18:TP=-1.5'
                 run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', f'{a0:.2f}', '-t', f'{dur:.2f}', '-i', src,
                      '-af', fade, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', dst + '.tmp.m4a'])
+                ta, tb = trim_talk(dst + '.tmp.m4a', work)
+                if ta or tb < dur - 0.2:
+                    a0, dur = a0 + ta, tb - ta
+                    print(ref, vid, f'English trimmed, now {a0:.1f}-{a0 + dur:.1f}', flush=True)
+                    fade = f'afade=t=in:d=0.08,afade=t=out:st={max(0, dur - 0.3):.2f}:d=0.3,loudnorm=I=-18:TP=-1.5'
+                    run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', f'{a0:.2f}', '-t', f'{dur:.2f}', '-i', src,
+                         '-af', fade, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', dst + '.tmp.m4a'])
+                if dur < 7:
+                    os.remove(dst + '.tmp.m4a')
+                    rejected.append(f'{ref} {vid} {a:.1f}-{b:.1f} mostly English')
+                    print(ref, vid, f'{a:.1f}-{b:.1f}', 'REJECTED (mostly English)', flush=True)
+                    continue
                 r = check(dst + '.tmp.m4a', verses[ref], work)
                 if r < CHECK:
                     os.remove(dst + '.tmp.m4a')
                     rejected.append(f'{ref} {vid} {a:.1f}-{b:.1f} check {r:.2f}')
                     print(ref, vid, f'{a:.1f}-{b:.1f}', f'REJECTED (check {r:.2f})', flush=True)
                     continue
+                head, tail = ends(dst + '.tmp.m4a', verses[ref], work)
+                if min(head, tail) < 0.6:
+                    # Likely starts late or stops early: listen before publishing.
+                    open(os.path.join(root, 'data', 'raw', 'chants-review.txt'), 'a').write(f'{ref} {vid} {a0:.1f}-{a0 + dur:.1f} start {head:.2f} end {tail:.2f}\n')
                 os.replace(dst + '.tmp.m4a', dst)
                 print(ref, vid, f'{a:.1f}-{b:.1f}', f'ok {r:.2f}', flush=True)
         except fc.Blocked:
