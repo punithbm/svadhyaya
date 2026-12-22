@@ -10,7 +10,7 @@ const list = verses.filter((v) => v.swami);
 const chapters = [...new Set(list.map((v) => v.ch))];
 const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
 ---
-<Base title="Listen" description="Swami Sarvapriyananda chanting the Bhagavad Gita, verse after verse. Press play and leave it on.">
+<Base title="Listen to the Bhagavad Gita chanted" description="Swami Sarvapriyananda chanting the Bhagavad Gita, verse after verse. Press play and leave it on.">
   <section class="wrap" style="padding-top:48px;padding-bottom:20px">
     <p class="kicker"><T en="press play, leave it on" kn="ಪ್ಲೇ ಒತ್ತಿ, ಹಾಗೇ ಬಿಡಿ" /></p>
     <h1><T en="Listen to Swami chant" kn="ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ ಕೇಳಿ" /></h1>

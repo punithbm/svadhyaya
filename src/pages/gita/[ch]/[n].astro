@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import { clip, crumbs, verseLd, verseName } from '../../../lib/seo';
 import T from '../../../components/T.astro';
 import Sloka from '../../../components/Sloka.astro';
 import SwamiSay from '../../../components/SwamiSay.astro';
@@ -22,9 +23,9 @@ const summary = lectures.filter((l) => l.ch === verse.ch && l.hasSummary);
 const shown = own.length ? own : summary;
 const taughtAny = lectures.some((l) => l.ch === verse.ch);
 const sp = verse.speaker ? speakers[verse.speaker] : null;
-const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
+const desc = clip(`${verseName(verse)}: ${verse.en.sivananda}`);
 ---
-<Base title={`Gita ${verse.ref}`} description={desc}>
+<Base title={`${verseName(verse)}: ${verse.words.length ? 'Meaning, Word by Word, Audio' : 'Meaning and Audio'}`} description={desc} ld={[verseLd(Astro.site, verse), crumbs(Astro.site, [['The Gita', '/gita'], [`Chapter ${verse.ch}`, `/gita/${verse.ch}`], [verse.ref, `/gita/${verse.ch}/${verse.n}`]])]}>
   <div class="wrap">
     <p class="crumbs">
       <a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a> ›
@@ -36,6 +37,7 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
       <header class="v-head">
         <p class="kicker">{sp ? <T en={sp.en} kn={sp.kn} /> : <T en={`chapter ${verse.ch}`} kn={`ಅಧ್ಯಾಯ ${verse.ch}`} />}</p>
         <h1>
+          <span class="sr">Bhagavad Gita </span>
           <T en={verse.n === 0 ? `${verse.ch}.0 · Arjuna’s question` : `${verse.ch}.${verse.n}`} kn={verse.n === 0 ? `${verse.ch}.0 · ಅರ್ಜುನನ ಪ್ರಶ್ನೆ` : `${verse.ch}.${verse.n}`} />
         </h1>
         {verse.n === 0 && (

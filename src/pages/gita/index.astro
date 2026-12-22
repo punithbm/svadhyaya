@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { bookLd } from '../../lib/seo';
 import T from '../../components/T.astro';
 import { chapters } from '../../lib/data';
 import { chapterInfo } from '../../content/chapters';
 ---
-<Base title="The Gita" description="All 18 chapters of the Bhagavad Gita, with notes and Swami Sarvapriyananda's classes.">
+<Base title="Bhagavad Gita: all 18 chapters" description="All 18 chapters and 700 verses of the Bhagavad Gita in Sanskrit, English and Kannada, with recitation and Swami Sarvapriyananda's classes." ld={[bookLd(Astro.site, Object.keys(chapterInfo).map(Number))]}>
   <section class="wrap section">
     <p class="kicker"><T en="18 chapters · 700 verses" kn="18 ಅಧ್ಯಾಯಗಳು · 700 ಶ್ಲೋಕಗಳು" /></p>
     <h1><T en="The Bhagavad Gita" kn="ಶ್ರೀಮದ್ ಭಗವದ್ಗೀತೆ" /></h1>

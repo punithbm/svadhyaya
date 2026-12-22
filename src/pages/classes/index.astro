@@ -6,7 +6,7 @@ import { chapterInfo } from '../../content/chapters';
 const byCh = [...new Set(lectures.map((l) => l.ch))].map((ch) => ({ ch, list: lectures.filter((l) => l.ch === ch) }));
 const hours = Math.round(lectures.reduce((a, l) => a + l.duration, 0) / 3600);
 ---
-<Base title="Classes" description="Every class in Swami Sarvapriyananda's Bhagavad Gita series at the Vedanta Society of New York, mapped to the verses it covers.">
+<Base title="Swami Sarvapriyananda's Bhagavad Gita classes" description="Every class in Swami Sarvapriyananda's Bhagavad Gita series at the Vedanta Society of New York, mapped to the verses it covers.">
   <section class="wrap section narrow">
     <p class="kicker"><T en={`${lectures.length} classes · about ${hours} hours`} kn={`${lectures.length} ತರಗತಿಗಳು · ಸುಮಾರು ${hours} ಗಂಟೆಗಳು`} /></p>
     <h1><T en="The classes, in order" kn="ತರಗತಿಗಳು, ಕ್ರಮವಾಗಿ" /></h1>

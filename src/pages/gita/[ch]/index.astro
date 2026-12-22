@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import { chapterLd, chapterTitle, clip, crumbs } from '../../../lib/seo';
 import T from '../../../components/T.astro';
 import VerseList from '../../../components/VerseList.astro';
 import { chapters, versesOf, lectureById, lectureRange, mins, verseByRef } from '../../../lib/data';
@@ -14,14 +15,14 @@ const list = versesOf(c.ch);
 const lecs = c.lectures.map((id: string) => lectureById[id]);
 import Say from '../../../components/Say.astro';
 ---
-<Base title={`Chapter ${c.ch}: ${info.name.en}`} description={info.summary.en}>
+<Base title={chapterTitle(c.ch)} description={clip(`${info.iast}, ${list.length} verses with meaning and audio. ${info.summary.en}`)} markdown={`/gita/${c.ch}.md`} ld={[chapterLd(Astro.site, c.ch), crumbs(Astro.site, [['The Gita', '/gita'], [`Chapter ${c.ch}`, `/gita/${c.ch}`]])]}>
   <div class="wrap">
     <p class="crumbs"><a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a></p>
   </div>
   <section class="wrap ch-head">
     <div>
       <p class="kicker"><T en={`chapter ${c.ch} · ${info.iast}`} kn={`ಅಧ್ಯಾಯ ${c.ch} · ${info.iast}`} /></p>
-      <h1><T en={info.name.en} kn={info.name.kn} /></h1>
+      <h1><span class="sr">{`Bhagavad Gita Chapter ${c.ch}: `}</span><T en={info.name.en} kn={info.name.kn} /></h1>
       <p class="sa-name">{info.sa} <Say k={`ch-${c.ch}`} text={info.sa} /></p>
       <p class="lede"><T en={info.summary.en} kn={info.summary.kn} /></p>
       <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">

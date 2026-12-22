@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { classTitle, clip, covers, crumbs, videoLd } from '../../lib/seo';
 import T from '../../components/T.astro';
 import Sloka from '../../components/Sloka.astro';
 import SwamiSay from '../../components/SwamiSay.astro';
@@ -15,7 +16,7 @@ const { l, prev, next } = Astro.props as { l: Lecture; prev: Lecture | null; nex
 const covered = l.from == null ? [] : verses.filter((v) => v.ch === l.ch && v.n >= l.from! && v.n <= l.to!);
 const info = chapterInfo[l.ch];
 ---
-<Base title={`Class ${l.num}: ${lectureRange(l)}`} description={`Swami Sarvapriyananda, Bhagavad Gita class ${l.num}: ${l.title}`}>
+<Base title={classTitle(l)} description={clip(`Class ${l.num}: Swami Sarvapriyananda teaches ${covers(l)} of the Bhagavad Gita (${info.name.en}). Watch the class with the verses and meanings beside it.`)} ld={[videoLd(l), crumbs(Astro.site, [['Classes', '/classes'], [`Class ${l.num}`, `/classes/${l.num}`]])]}>
   <div class="wrap"><p class="crumbs"><a href="/classes"><T en="Classes" kn="ತರಗತಿಗಳು" /></a> › <a href={`/gita/${l.ch}`}><T en={`Chapter ${l.ch}`} kn={`ಅಧ್ಯಾಯ ${l.ch}`} /></a></p></div>
   <section class="wrap cls">
     <div>

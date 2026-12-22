@@ -5,11 +5,12 @@ import Sloka from '../components/Sloka.astro';
 import Teacher from '../components/Teacher.astro';
 import { verseByRef, chapters, lectures } from '../lib/data';
 import { chapterInfo } from '../content/chapters';
+const ld = [{ '@type': 'WebSite', name: 'Svādhyāya', alternateName: ['Svadhyaya', 'Swadhyaya'], url: new URL('/', Astro.site).href, inLanguage: ['en', 'kn', 'sa'], description: 'The Bhagavad Gita verse by verse, with Swami Sarvapriyananda’s classes.' }];
 const ex = verseByRef['2.47'];
 const exLec = lectures.find((l) => l.ch === 2 && l.from! <= 47 && l.to! >= 47)!;
 const taught = chapters.reduce((a, c) => a + c.taught, 0);
 ---
-<Base>
+<Base ld={ld}>
   <section class="wrap hero">
     <div>
       <p class="kicker"><T en="for anyone starting out" kn="ಹೊಸದಾಗಿ ಆರಂಭಿಸುವವರಿಗೆ" /></p>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { clip } from '../../lib/seo';
 import T from '../../components/T.astro';
 import TalkList from '../../components/TalkList.astro';
 import Say from '../../components/Say.astro';
@@ -13,7 +14,7 @@ const talks = (series as Record<string, any[]>)[t.playlist] ?? [];
 const hours = Math.round(talks.reduce((a, x) => a + x.duration, 0) / 3600);
 const stage = stages.find((s) => s.texts.includes(t.slug));
 ---
-<Base title={t.name} description={t.about.en}>
+<Base title={t.name} description={clip(t.about.en)}>
   <div class="wrap narrow"><p class="crumbs"><a href="/path"><T en="The Path" kn="ದಾರಿ" /></a>{stage && <> › <T en={stage.title.en} kn={stage.title.kn} /></>}</p></div>
   <section class="wrap narrow txt">
     <p class="sa">{t.sa} <Say k={t.slug} text={t.sa} /></p>
