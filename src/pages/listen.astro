@@ -45,7 +45,7 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
           <label class="small"><T en="Each verse" kn="ಪ್ರತಿ ಶ್ಲೋಕ" />
             <select class="ls-reps"><option value="1">once</option><option value="2">twice</option><option value="3">3 times</option></select>
           </label>
-          <label class="small"><input type="checkbox" class="ls-loop" checked /> <T en="Start again at the end" kn="ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ಆರಂಭಿಸಿ" /></label>
+          <label class="small"><input type="checkbox" class="ls-loop" autocomplete="off" /> <T en="Start again at the end" kn="ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ಆರಂಭಿಸಿ" /></label>
         </div>
         <div class="ls-now">
           <p class="ls-ref"></p>
@@ -107,14 +107,16 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
     const loopBox = q<HTMLInputElement>('.ls-loop');
     const saved = JSON.parse(localStorage.getItem('listen') || '{}');
     if (saved.reps) repsSel.value = saved.reps;
-    if (saved.loop === false) loopBox.checked = false;
-    const remember = () => localStorage.setItem('listen', JSON.stringify({ mode, ch: chosen, reps: repsSel.value, loop: loopBox.checked, ref: list[i]?.ref }));
+    // Saved as `again`: the older `loop` was on by default, so it says nothing about what anyone chose.
+    loopBox.checked = saved.again === true;
+    const remember = () => localStorage.setItem('listen', JSON.stringify({ mode, ch: chosen, reps: repsSel.value, again: loopBox.checked, ref: list[i]?.ref }));
 
     let mode: 'swami' | 'full' = saved.mode === 'full' ? 'full' : 'swami';
     let chosen: string = saved.ch ?? 'all';
     let list = every, i = 0, rep = 0;
+    const pool = () => (mode === 'full' ? every : every.filter((t) => t.swami));
     const pick = (ch: string, keepRef?: string) => {
-      const all = mode === 'full' ? every : every.filter((t) => t.swami);
+      const all = pool();
       const has = new Set(all.map((t) => String(t.ch)));
       chosen = has.has(ch) ? ch : 'all';
       list = chosen === 'all' ? all : all.filter((t) => String(t.ch) === chosen);
@@ -132,6 +134,18 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
     };
     pick(chosen, saved.ref);
 
+    // The verse d steps away. A chosen chapter runs on into the next one, unless it is set to start again.
+    const neighbour = (d: number): Track | undefined => {
+      if (list[i + d]) return list[i + d];
+      if (loopBox.checked) return list.at(d > 0 ? 0 : -1);
+      const all = pool();
+      return all[all.indexOf(list[i]) + d];
+    };
+    const moveTo = (t: Track) => {
+      if (list.includes(t)) i = list.indexOf(t);
+      else pick(String(t.ch), t.ref);
+    };
+
     const show = () => {
       const t = list[i];
       const box = q<HTMLElement>('.ls-verse');
@@ -145,8 +159,8 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
         box.querySelector('.ls-en.i-kn')!.textContent = v.knm ?? v.en;
         box.style.visibility = '';
       }).catch(() => { if (list[i] === t) box.style.visibility = 'hidden'; });
-      const after = list[(i + 1) % list.length];
-      if (after.ch !== t.ch) textOf(after.ch).catch(() => {});
+      const after = neighbour(1);
+      if (after && after.ch !== t.ch) textOf(after.ch).catch(() => {});
       q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}${mode === 'full' && t.swami ? ' · Swami' : ''}`;
       const ms = (navigator as any).mediaSession;
       if (ms && 'MediaMetadata' in window) {
@@ -166,7 +180,7 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
       if (play) audio.play().catch(() => {});
     };
     const go = (d: number, play = !audio.paused) => {
-      i = (i + d + list.length) % list.length;
+      moveTo(neighbour(d) ?? pool().at(d > 0 ? 0 : -1)!);
       load(play);
     };
     const setBtn = () => {
@@ -181,10 +195,9 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
     audio.addEventListener('ended', () => {
       rep++;
       if (rep < +repsSel.value) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-      if (i === list.length - 1 && !loopBox.checked) { setBtn(); return; }
       // Same audio element and an immediate play() so the lock screen and CarPlay carry on.
-      i = (i + 1) % list.length;
-      load(true);
+      // After the last verse of all it goes back to the first and waits.
+      go(1, !!neighbour(1));
     });
 
     q<HTMLButtonElement>('.ls-play').addEventListener('click', () => {
