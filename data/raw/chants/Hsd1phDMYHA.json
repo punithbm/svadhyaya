@@ -1,0 +1,23 @@
+{
+ "id": "Hsd1phDMYHA",
+ "ch": 4,
+ "from": 33,
+ "to": 34,
+ "chants": [
+  {
+   "ref": "4.33",
+   "a": 60.1,
+   "b": 77.2,
+   "score": 0.9,
+   "how": "roman"
+  },
+  {
+   "ref": "4.34",
+   "a": 899.6,
+   "b": 914.4,
+   "score": 0.78,
+   "how": "roman"
+  }
+ ],
+ "missing": []
+}
