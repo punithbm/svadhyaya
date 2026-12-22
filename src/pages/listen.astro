@@ -22,12 +22,12 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
       <p class="note"><T en="No recitations yet." kn="ಇನ್ನೂ ಪಠಣಗಳಿಲ್ಲ." /></p>
     ) : (
       <div class="ls" data-tracks={JSON.stringify(tracks)} data-names={JSON.stringify(Object.fromEntries(chapters.map((c) => [c, chapterInfo[c].name.en])))}>
-        <p class="small muted ls-pick"><T en="The number is how many verses of the chapter have Swami's voice so far." kn="ಸಂಖ್ಯೆ: ಆ ಅಧ್ಯಾಯದಲ್ಲಿ ಈವರೆಗೆ ಸ್ವಾಮೀಜಿಯವರ ಧ್ವನಿಯಲ್ಲಿರುವ ಶ್ಲೋಕಗಳು." /></p>
+        <p class="small muted ls-pick"><T en="Choose what to play. These are the chapters Swami's chants are ready for." kn="ಏನು ಕೇಳಬೇಕೆಂದು ಆರಿಸಿ. ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ ಸಿದ್ಧವಿರುವ ಅಧ್ಯಾಯಗಳು ಇವು." /></p>
         <div class="ls-chips" role="group" aria-label="Chapter">
-          <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en={`All chapters · ${list.length}`} kn={`ಎಲ್ಲಾ ಅಧ್ಯಾಯಗಳು · ${list.length}`} /></button>
+          <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en="All" kn="ಎಲ್ಲವೂ" /></button>
           {chapters.map((c) => (
             <button type="button" class="ls-chip" data-ch={c} aria-pressed="false">
-              <T en={`Chapter ${c} · ${list.filter((v) => v.ch === c).length}`} kn={`ಅಧ್ಯಾಯ ${c} · ${list.filter((v) => v.ch === c).length}`} />
+              <T en={`Chapter ${c}`} kn={`ಅಧ್ಯಾಯ ${c}`} />
             </button>
           ))}
         </div>
