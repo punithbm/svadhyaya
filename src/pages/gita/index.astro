@@ -27,7 +27,7 @@ import { chapterInfo } from '../../content/chapters';
             <h3><T en={i.name.en} kn={i.name.kn} /></h3>
             <div class="sa">{i.sa}</div>
             <div class="muted small" style="margin-top:6px">
-              <T en={`${c.verses} verses · ${c.lectures.length} classes`} kn={`${c.verses} ಶ್ಲೋಕಗಳು · ${c.lectures.length} ತರಗತಿಗಳು`} />
+              <T en={`${c.verses} verses${c.lectures.length ? ` · ${c.lectures.length} ${c.lectures.length === 1 ? 'class' : 'classes'}` : ''}`} kn={`${c.verses} ಶ್ಲೋಕಗಳು${c.lectures.length ? ` · ${c.lectures.length} ತರಗತಿಗಳು` : ''}`} />
             </div>
             <div class="bar"><i style={`width:${Math.round((c.taught / c.verses) * 100)}%`} /></div>
           </a>

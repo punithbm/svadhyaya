@@ -72,8 +72,8 @@ export const path: Step[] = [
   {
     title: { en: 'Then follow the classes in order', kn: 'ನಂತರ ತರಗತಿಗಳನ್ನು ಕ್ರಮವಾಗಿ ಅನುಸರಿಸಿ' },
     body: {
-      en: 'One or two classes a week is a good pace. Before each class, read its verses here; after, play back the part where Swami chants and repeat after him. The series is ongoing and has reached chapter 15.',
-      kn: 'ವಾರಕ್ಕೆ ಒಂದೆರಡು ತರಗತಿ ಒಳ್ಳೆಯ ವೇಗ. ಪ್ರತಿ ತರಗತಿಯ ಮೊದಲು ಅದರ ಶ್ಲೋಕಗಳನ್ನು ಇಲ್ಲಿ ಓದಿ; ನಂತರ ಸ್ವಾಮೀಜಿ ಪಠಿಸುವ ಭಾಗವನ್ನು ಮತ್ತೆ ಕೇಳಿ, ಅವರ ಜೊತೆ ಹೇಳಿ. ಸರಣಿ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ, 15ನೇ ಅಧ್ಯಾಯ ತಲುಪಿದೆ.',
+      en: 'One or two classes a week is a good pace. Before each class, read its verses here; afterwards, press the speaker beside each verse and chant along. The series is ongoing and has reached chapter 15.',
+      kn: 'ವಾರಕ್ಕೆ ಒಂದೆರಡು ತರಗತಿ ಒಳ್ಳೆಯ ವೇಗ. ಪ್ರತಿ ತರಗತಿಯ ಮೊದಲು ಅದರ ಶ್ಲೋಕಗಳನ್ನು ಇಲ್ಲಿ ಓದಿ; ನಂತರ ಪ್ರತಿ ಶ್ಲೋಕದ ಪಕ್ಕದ ಸ್ಪೀಕರ್ ಒತ್ತಿ, ಜೊತೆಗೆ ಪಠಿಸಿ. ಸರಣಿ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ, 15ನೇ ಅಧ್ಯಾಯ ತಲುಪಿದೆ.',
     },
     links: [{ href: '/classes', label: { en: 'All classes', kn: 'ಎಲ್ಲ ತರಗತಿಗಳು' } }],
   },
