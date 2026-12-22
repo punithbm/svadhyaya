@@ -22,14 +22,19 @@ fc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fc)
 
 
+def skel(text):
+    """Whisper sometimes writes the Sanskrit in English letters, so read either script."""
+    return max(fc.dskel(text), fc.rskel(text), key=len)
+
+
 def check(clip, verse, work):
     """Transcribe the finished clip and score it against the verse's Devanagari."""
     wav = os.path.join(work, 'check.wav')
     run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', clip, '-ar', '16000', '-ac', '1', wav])
     want = fc.dskel(''.join(verse['dev']))
-    r = fc.best_sub(want, fc.dskel(fc.whisper_text(wav)))
+    r = fc.best_sub(want, skel(fc.whisper_text(wav)))
     # Sanskrit decoding sometimes collapses into repeated syllables on a clean chant; Hindi reads it.
-    return r if r >= CHECK else max(r, fc.best_sub(want, fc.dskel(fc.whisper_text(wav, lang='hi'))))
+    return r if r >= CHECK else max(r, fc.best_sub(want, skel(fc.whisper_text(wav, lang='hi'))))
 
 
 # Words that only turn up when he is speaking English, not in Whisper's spelling of a chant.
@@ -101,7 +106,7 @@ def ends(clip, verse, work):
         best = 0
         for lang in ('hi', 'en'):
             t = run(['whisper-cli', '-m', fc.MODEL, '-f', cut, '-l', lang, '-ac', '512', '-np', '-nt']).stdout
-            t = fc.dskel(t) or fc.rskel(t)
+            t = skel(t)
             best = max([best] + [fc.sim(want, t[i:i + len(want) + k]) for i in range(max(1, len(t) - len(want) + 1)) for k in (0, 2)])
         return best
     return part(dev[:9], 0, min(6, d)), part(dev[-9:], max(0, d - 7), d)
