@@ -69,7 +69,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       <a class="door" href="/practice">
         <span class="kicker"><T en="want to chant" kn="ಪಠಿಸಬೇಕು" /></span>
         <h3><T en="Learn verses by heart" kn="ಶ್ಲೋಕ ಬಾಯಿಪಾಠ" /></h3>
-        <p><T en="Sixteen essential verses. Listen to a line, say it back in the pause, go again." kn="ಹದಿನಾರು ಮುಖ್ಯ ಶ್ಲೋಕಗಳು. ಸಾಲು ಕೇಳಿ, ವಿರಾಮದಲ್ಲಿ ಹೇಳಿ, ಮತ್ತೆ." /></p>
+        <p><T en="Sixteen essential verses. Hear Swami chant each one, chant along, go again." kn="ಹದಿನಾರು ಮುಖ್ಯ ಶ್ಲೋಕಗಳು. ಸ್ವಾಮೀಜಿ ಪಠಿಸುವುದನ್ನು ಕೇಳಿ, ಜೊತೆಗೆ ಪಠಿಸಿ, ಮತ್ತೆ." /></p>
       </a>
     </div>
   </section>
@@ -79,7 +79,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       <h2><T en="The eighteen chapters" kn="ಹದಿನೆಂಟು ಅಧ್ಯಾಯಗಳು" /></h2>
       <ol class="chap-line">
         {chapters.map((c) => (
-          <li><a href={`/gita/${c.ch}`}><span class="cn">{c.ch}</span> <T en={chapterInfo[c.ch].name.en} kn={chapterInfo[c.ch].name.kn} /></a></li>
+          <li><a href={`/gita/${c.ch}`}><span class="cn">{c.ch}</span><span class="cl"><T en={chapterInfo[c.ch].name.en} kn={chapterInfo[c.ch].name.kn} /><span class="csa" lang="sa">{chapterInfo[c.ch].sa}</span></span></a></li>
         ))}
       </ol>
     </div>
@@ -153,7 +153,10 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
   .chap-line { list-style: none; padding: 0; margin: 24px 0 0; columns: 3; column-gap: 40px; }
   @media (max-width: 820px) { .chap-line { columns: 1; } }
   .chap-line li { break-inside: avoid; border-bottom: 1px solid var(--line); }
-  .chap-line a { display: block; padding: 10px 0; color: var(--ink); text-decoration: none; }
+  .chap-line a { display: flex; align-items: baseline; padding: 10px 0; color: var(--ink); text-decoration: none; }
+  .cl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .csa { font-family: var(--deva); font-size: 0.92rem; color: var(--muted); }
+  .chap-line a:hover .csa { color: var(--ochre); opacity: 0.75; }
   .chap-line a:hover { color: var(--ochre); }
-  .cn { display: inline-block; width: 28px; font: 400 1rem var(--hand); color: var(--ochre); }
+  .cn { flex: none; display: inline-block; width: 28px; font: 400 1rem var(--hand); color: var(--ochre); }
 </style>
