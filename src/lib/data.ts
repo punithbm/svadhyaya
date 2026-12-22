@@ -40,6 +40,8 @@ export const verses = versesJson as Verse[];
 export const lectures = lecturesJson as Lecture[];
 export const chapters = chaptersJson as { ch: number; verses: number; lectures: string[]; taught: number }[];
 export const lectureById = Object.fromEntries(lectures.map((l) => [l.id, l]));
+/** Number of the class that teaches a verse, if there is one. */
+export const classOf = (v: Verse): number | null => lectureById[v.lectures[0] ?? v.chants[0]?.id]?.num ?? null;
 export const verseByRef = Object.fromEntries(verses.map((v) => [v.ref, v]));
 export const versesOf = (ch: number) => verses.filter((v) => v.ch === ch);
 

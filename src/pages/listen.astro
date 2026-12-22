@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import Sloka from '../components/Sloka.astro';
-import { verses } from '../lib/data';
+import { classOf, verses } from '../lib/data';
 import { chapterInfo } from '../content/chapters';
 const swami = verses.filter((v) => v.swami);
 const withSwami = new Set(swami.map((v) => v.ch));
@@ -50,6 +50,10 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
         <div class="ls-now">
           <p class="ls-ref"></p>
           <div class="ls-verse"><Sloka verse={first} /><p class="ls-en i-en">{first.en.sivananda}</p><p class="ls-en i-kn">{first.knMeaning ?? first.en.sivananda}</p></div>
+          <p class="ls-links">
+            <a class="btn ghost sm ls-open" href={`/gita/${first.ch}/${first.n}`}><T en="Word by word" kn="ಪದಶಃ ಅರ್ಥ" /></a>
+            <a class="btn ghost sm ls-class" href={`/classes/${classOf(first) ?? ''}`} hidden={!classOf(first)}><T en="Swami's class on this verse" kn="ಈ ಶ್ಲೋಕದ ತರಗತಿ" /></a>
+          </p>
         </div>
 
         <audio class="ls-audio" preload="auto"></audio>
@@ -61,6 +65,9 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
   /* Roman letters under the verse whatever the chosen script, then the meaning. */
   .ls-verse :global(.s-iast) { display: block; margin-top: 8px; font-size: 1.1rem; color: var(--ink-2); }
   .ls-en { margin: 12px 0 0; color: var(--ink-2); max-width: 62ch; }
+
+  .ls-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  .ls-links [hidden] { display: none; }
 
   .ls { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 48px; }
   .ls-mode { margin-bottom: 14px; }
@@ -86,7 +93,7 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
 
 <script>
   type Track = { ref: string; ch: number; swami: boolean; src: string };
-  type Text = { dev: string[]; kn: string[]; iast: string[]; en: string; knm: string | null };
+  type Text = { dev: string[]; kn: string[]; iast: string[]; en: string; knm: string | null; cls: number | null };
   const texts: Record<string, Promise<Record<string, Text>>> = {};
   const textOf = (ch: number) => (texts[ch] ??= fetch(`/listen/${ch}.json`).then((r) => { if (!r.ok) throw r; return r.json(); }).catch((e) => { delete texts[ch]; throw e; }));
   let stopPage: (() => void) | null = null;
@@ -149,6 +156,8 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
     const show = () => {
       const t = list[i];
       const box = q<HTMLElement>('.ls-verse');
+      const cls = q<HTMLAnchorElement>('.ls-class');
+      q<HTMLAnchorElement>('.ls-open').href = `/gita/${t.ref.replace('.', '/')}`;
       textOf(t.ch).then((c) => {
         if (list[i] !== t) return;
         const v = c[t.ref];
@@ -157,8 +166,10 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
         }
         box.querySelector('.ls-en.i-en')!.textContent = v.en;
         box.querySelector('.ls-en.i-kn')!.textContent = v.knm ?? v.en;
+        cls.hidden = !v.cls;
+        if (v.cls) cls.href = `/classes/${v.cls}`;
         box.style.visibility = '';
-      }).catch(() => { if (list[i] === t) box.style.visibility = 'hidden'; });
+      }).catch(() => { if (list[i] === t) { box.style.visibility = 'hidden'; cls.hidden = true; } });
       const after = neighbour(1);
       if (after && after.ch !== t.ch) textOf(after.ch).catch(() => {});
       q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}${mode === 'full' && t.swami ? ' · Swami' : ''}`;
