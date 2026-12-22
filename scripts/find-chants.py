@@ -251,6 +251,7 @@ def fetch(vid, work):
     have = [f for f in glob.glob(os.path.join(glob.escape(work), 'best.*')) if not f.endswith('.part')]
     if have:
         return have[0]
+    time.sleep(60)  # go easy on YouTube: one class at a time, with a gap
     try:
         run(['yt-dlp', '-q', '--no-update', '-f', 'bestaudio', '-o', os.path.join(work, 'best.%(ext)s'), '--', vid], check=True)
     except subprocess.CalledProcessError as e:
