@@ -45,9 +45,6 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
           {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /><p class="ls-en">{v.en.sivananda}</p></div>)}
         </div>
 
-        <p class="small muted ls-fine">
-          <T en="Recordings of Swami Sarvapriyananda's classes at the Vedanta Society of New York, used with their permission." kn="ನ್ಯೂಯಾರ್ಕ್ ವೇದಾಂತ ಸೊಸೈಟಿಯಲ್ಲಿ ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳ ಧ್ವನಿಮುದ್ರಣ, ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ." />
-        </p>
         <audio class="ls-audio" preload="auto"></audio>
       </div>
     )}
