@@ -1,0 +1,23 @@
+{
+ "id": "ONQCL3a7REs",
+ "ch": 7,
+ "from": 1,
+ "to": 2,
+ "chants": [
+  {
+   "ref": "7.1",
+   "a": 2060.6,
+   "b": 2073.4,
+   "score": 0.88,
+   "how": "roman"
+  },
+  {
+   "ref": "7.2",
+   "a": 3199.3,
+   "b": 3207.9,
+   "score": 0.77,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}

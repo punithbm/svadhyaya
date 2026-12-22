@@ -1,0 +1,25 @@
+{
+ "id": "2tIyURemafc",
+ "ch": 7,
+ "from": 3,
+ "to": 5,
+ "chants": [
+  {
+   "ref": "7.4",
+   "a": 2017.6,
+   "b": 2031.0,
+   "score": 0.92,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "7.5",
+   "a": 2030.0,
+   "b": 2046.0,
+   "score": 0.93,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": [
+  "7.3"
+ ]
+}

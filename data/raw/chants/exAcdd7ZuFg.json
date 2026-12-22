@@ -1,0 +1,23 @@
+{
+ "id": "exAcdd7ZuFg",
+ "ch": 6,
+ "from": 15,
+ "to": 15,
+ "chants": [
+  {
+   "ref": "6.14",
+   "a": 39.0,
+   "b": 46.8,
+   "score": 0.64,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "6.15",
+   "a": 136.3,
+   "b": 149.0,
+   "score": 0.81,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}
