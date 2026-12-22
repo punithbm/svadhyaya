@@ -9,7 +9,7 @@ const gist = (s: string, n = 150) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
   {list.map((v) => (
     <li>
       <a href={`/gita/${v.ch}/${v.n}`}>
-        <span class="ref" data-learn-ref={v.ref}>{v.ref}<SwamiSay verse={v} /></span>
+        <span class="ref">{v.ref}<SwamiSay verse={v} /></span>
         <span>
           <Sloka verse={v} small />
           <span class="gist i-en">{gist(v.en.sivananda)}</span>
@@ -20,12 +20,7 @@ const gist = (s: string, n = 150) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
     </li>
   ))}
 </ul>
-<script>
-  import { paintLearned } from '../lib/progress';
-  document.addEventListener('astro:page-load', () => paintLearned());
-</script>
 <style>
-  .ref[data-learned]::after { content: ' ✓'; color: var(--sage); }
   .gist { display: block; }
   .dot { color: var(--sage); font-size: 0.6rem; vertical-align: middle; }
 </style>

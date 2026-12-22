@@ -21,7 +21,7 @@ const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: a
         <p class="tline"><T en={t.line.en} kn={t.line.kn} /></p>
         <ul class="tv">
           {t.verses.map((r) => { const v = verseByRef[r]; return (
-            <li data-learn-ref={r}><a href={`/gita/${r.replace('.', '/')}`}><b>{r}</b> <span class="i-en">{v.en.sivananda}</span><span class="i-kn">{v.knMeaning ?? v.en.sivananda}</span></a></li>
+            <li><a href={`/gita/${r.replace('.', '/')}`}><b>{r}</b> <span class="i-en">{v.en.sivananda}</span><span class="i-kn">{v.knMeaning ?? v.en.sivananda}</span></a></li>
           ); })}
         </ul>
         <div class="note try"><b><T en="Try: " kn="ಪ್ರಯತ್ನಿಸಿ: " /></b><T en={t.practice.en} kn={t.practice.kn} /></div>
@@ -30,10 +30,6 @@ const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: a
     ))}
   </section>
 </Base>
-<script>
-  import { paintLearned } from '../lib/progress';
-  document.addEventListener('astro:page-load', () => paintLearned());
-</script>
 <style>
   .tjump { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
   .tjump a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink-2); font-size: 0.92rem; }
@@ -44,7 +40,6 @@ const talkOf = (id: string, title: string) => ({ id, title, n: null, duration: a
   .tv { list-style: none; padding: 0; margin: 0 0 18px; }
   .tv a { display: block; padding: 8px 0; text-decoration: none; color: var(--ink-2); border-bottom: 1px dashed var(--line); }
   .tv b { color: var(--ochre); margin-right: 6px; }
-  .tv li[data-learned] b::after { content: ' ✓'; color: var(--sage); }
   .tv a:hover span { color: var(--ink); }
   .try { transform: none; font-family: var(--sans); margin: 0 0 14px; }
 </style>

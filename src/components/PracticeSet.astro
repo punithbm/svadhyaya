@@ -22,7 +22,7 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
     {list.map((v) => (
       <li>
         <div class="ref-row">
-          <a class="ref" href={`/gita/${v.ch}/${v.n}`} data-learn-ref={v.ref}>{v.ref}</a>
+          <a class="ref" href={`/gita/${v.ch}/${v.n}`}>{v.ref}</a>
           <button type="button" class="one" data-drill-one={v.ref}>▶ <T en="Practise this verse" kn="ಈ ಶ್ಲೋಕ ಅಭ್ಯಾಸ" /></button>
         </div>
         <Sloka verse={v} />
@@ -32,12 +32,7 @@ const gist = (s: string, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' 
     ))}
   </ol>
 </section>
-<script>
-  import { paintLearned } from '../lib/progress';
-  document.addEventListener('astro:page-load', () => paintLearned());
-</script>
 <style>
-  .ref[data-learned]::after { content: ' ✓ learned'; color: var(--sage); font: 400 0.9rem var(--hand); }
   .ps { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; padding-bottom: 72px; align-items: start; }
   .ps-side { position: sticky; top: 88px; }
   .ps-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

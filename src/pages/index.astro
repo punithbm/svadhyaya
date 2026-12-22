@@ -28,7 +28,6 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
         <a class="r-verse" href="/" hidden><T en="Continue at verse" kn="ಶ್ಲೋಕ ಮುಂದುವರಿಸಿ:" /> <b class="resume-ref"></b> →</a>
         <a class="r-page" href="/" hidden><T en="Back to" kn="ಮರಳಿ:" /> <b></b> →</a>
         <button type="button" class="r-listen" hidden>▶ <span></span></button>
-        <span class="muted small resume-learned"></span>
       </div>
       <p class="small muted">
         <T en={`${lectures.length} classes linked to ${taught} verses so far. Free, no sign-in.`} kn={`ಈವರೆಗೆ ${lectures.length} ತರಗತಿಗಳು ${taught} ಶ್ಲೋಕಗಳಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ. ಉಚಿತ, ಲಾಗಿನ್ ಬೇಕಿಲ್ಲ.`} />
@@ -88,7 +87,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
 </Base>
 
 <script>
-  import { getLast, learned } from '../lib/progress';
+  import { getLast } from '../lib/progress';
   import { manager, nowPlaying } from '../lib/player';
   import { fmtTime } from '../lib/time';
   document.addEventListener('astro:page-load', () => {
@@ -115,8 +114,6 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       b.hidden = false; any = true;
       b.onclick = () => { manager()?.play(np.id, np.t, { title: np.title, href: np.href.startsWith('/') && !np.href.startsWith('//') ? np.href : '/' }, null); b.hidden = true; };
     }
-    const n = learned().size;
-    if (n) { p.querySelector('.resume-learned')!.textContent = kn ? `${n} ಶ್ಲೋಕಗಳು ಬಾಯಿಪಾಠವಾಗಿವೆ` : `${n} verse${n > 1 ? 's' : ''} learned by heart`; any = true; }
     p.hidden = !any;
   });
 </script>
