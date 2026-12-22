@@ -246,11 +246,30 @@ class Blocked(Exception):
     """YouTube is refusing downloads from here. Every further try makes it worse: stop and wait."""
 
 
+def podcast(episode, shift, work):
+    """The same class from the Vedanta Society's podcast (scripts/match-podcast.py), on the video's clock."""
+    part = os.path.join(work, 'pod.mp3.part')
+    run(['curl', '-sfL', '--retry', '3', '--max-time', '900', '-o', part, f'https://audio2.redcircle.com/episodes/{episode}/stream.mp3'], check=True)
+    if not shift:
+        os.replace(part, os.path.join(work, 'best.mp3'))
+        return os.path.join(work, 'best.mp3')
+    move = f'adelay={round(-shift * 1000)}:all=1' if shift < 0 else f'atrim=start={shift},asetpts=PTS-STARTPTS'
+    tmp = os.path.join(work, 'pod.flac')
+    run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', part, '-af', move, tmp], check=True)
+    os.replace(tmp, os.path.join(work, 'best.flac'))
+    os.remove(part)
+    return os.path.join(work, 'best.flac')
+
+
 def fetch(vid, work):
     """The class audio, downloaded once and shared with cut-chants.py through --cache."""
     have = [f for f in glob.glob(os.path.join(glob.escape(work), 'best.*')) if not f.endswith('.part')]
     if have:
         return have[0]
+    eps = os.path.join(root, 'src/data/podcast.json')
+    ep = json.load(open(eps)).get(vid) if os.path.exists(eps) else None
+    if ep:
+        return podcast(*ep, work)
     time.sleep(60)  # go easy on YouTube: one class at a time, with a gap
     try:
         run(['yt-dlp', '-q', '--no-update', '-f', 'bestaudio', '-o', os.path.join(work, 'best.%(ext)s'), '--', vid], check=True)
