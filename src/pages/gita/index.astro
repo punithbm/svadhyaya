@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { bookLd } from '../../lib/seo';
 import T from '../../components/T.astro';
 import { chapters } from '../../lib/data';
+import { yogaName, yogaNameKn } from '../../lib/names';
 import { chapterInfo } from '../../content/chapters';
 ---
 <Base title="Bhagavad Gita: all 18 chapters" description="All 18 chapters and 700 verses of the Bhagavad Gita in Sanskrit, English and Kannada, with recitation and Swami Sarvapriyananda's classes." ld={[bookLd(Astro.site, Object.keys(chapterInfo).map(Number))]}>
@@ -25,7 +26,7 @@ import { chapterInfo } from '../../content/chapters';
           <a class="chap" href={`/gita/${c.ch}`}>
             <span class="num"><T en={`chapter ${c.ch}`} kn={`ಅಧ್ಯಾಯ ${c.ch}`} /></span>
             <h3><T en={i.name.en} kn={i.name.kn} /></h3>
-            <div class="sa">{i.sa}</div>
+            <div class="yoga"><T en={yogaName(c.ch)} kn={yogaNameKn(c.ch)} /></div>
             <div class="muted small" style="margin-top:6px">
               <T en={`${c.verses} verses${c.lectures.length ? ` · ${c.lectures.length} ${c.lectures.length === 1 ? 'class' : 'classes'}` : ''}`} kn={`${c.verses} ಶ್ಲೋಕಗಳು${c.lectures.length ? ` · ${c.lectures.length} ತರಗತಿಗಳು` : ''}`} />
             </div>
@@ -37,6 +38,7 @@ import { chapterInfo } from '../../content/chapters';
   </section>
 </Base>
 <style>
+  .yoga { color: var(--ochre); }
   .goto { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
   .goto label { font-weight: 600; }
   .goto input { font: inherit; width: 110px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }

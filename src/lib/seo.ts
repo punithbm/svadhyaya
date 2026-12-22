@@ -1,5 +1,6 @@
 // Titles, descriptions and structured data for search engines and AI tools.
 import { lectureRange, type Lecture, type Verse } from './data';
+import { yogaName } from './names';
 import { chapterInfo } from '../content/chapters';
 
 export const SITE_NAME = 'Svādhyāya';
@@ -31,13 +32,13 @@ const gita = (site: URL | undefined) => ({ '@type': 'Book', '@id': abs(site, '/g
 export const bookLd = (site: URL | undefined, chapters: number[]) => ({
   ...gita(site),
   alternateName: ['Bhagavad Gītā', 'भगवद्गीता', 'ಭಗವದ್ಗೀತೆ'],
-  hasPart: chapters.map((ch) => ({ '@type': 'Chapter', position: ch, name: chapterInfo[ch].name.en, alternateName: [chapterInfo[ch].sa, chapterInfo[ch].iast], url: abs(site, `/gita/${ch}`) })),
+  hasPart: chapters.map((ch) => ({ '@type': 'Chapter', position: ch, name: chapterInfo[ch].name.en, alternateName: [chapterInfo[ch].sa, chapterInfo[ch].iast, yogaName(ch)], url: abs(site, `/gita/${ch}`) })),
 });
 
 export const chapterLd = (site: URL | undefined, ch: number) => ({
   '@type': 'Chapter',
   name: chapterTitle(ch),
-  alternateName: [chapterInfo[ch].sa, chapterInfo[ch].iast],
+  alternateName: [chapterInfo[ch].sa, chapterInfo[ch].iast, yogaName(ch)],
   position: ch,
   abstract: chapterInfo[ch].summary.en,
   url: abs(site, `/gita/${ch}`),

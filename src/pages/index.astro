@@ -4,6 +4,7 @@ import T from '../components/T.astro';
 import Sloka from '../components/Sloka.astro';
 import Teacher from '../components/Teacher.astro';
 import { verseByRef, chapters, lectures } from '../lib/data';
+import { yogaName, yogaNameKn } from '../lib/names';
 import { chapterInfo } from '../content/chapters';
 const ld = [{ '@type': 'WebSite', name: 'Svādhyāya', alternateName: ['Svadhyaya', 'Swadhyaya'], url: new URL('/', Astro.site).href, inLanguage: ['en', 'kn', 'sa'], description: 'The Bhagavad Gita verse by verse, with Swami Sarvapriyananda’s classes.' }];
 const ex = verseByRef['2.47'];
@@ -80,7 +81,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       <h2><T en="The eighteen chapters" kn="ಹದಿನೆಂಟು ಅಧ್ಯಾಯಗಳು" /></h2>
       <ol class="chap-line">
         {chapters.map((c) => (
-          <li><a href={`/gita/${c.ch}`}><span class="cn">{c.ch}</span><span class="cl"><T en={chapterInfo[c.ch].name.en} kn={chapterInfo[c.ch].name.kn} /><span class="csa" lang="sa">{chapterInfo[c.ch].sa}</span></span></a></li>
+          <li><a href={`/gita/${c.ch}`}><span class="cn">{c.ch}</span><span class="cl"><T en={chapterInfo[c.ch].name.en} kn={chapterInfo[c.ch].name.kn} /><span class="csa"><T en={yogaName(c.ch)} kn={yogaNameKn(c.ch)} /></span></span></a></li>
         ))}
       </ol>
     </div>
@@ -156,7 +157,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
   .chap-line li { break-inside: avoid; border-bottom: 1px solid var(--line); }
   .chap-line a { display: flex; align-items: baseline; padding: 10px 0; color: var(--ink); text-decoration: none; }
   .cl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .csa { font-family: var(--deva); font-size: 0.92rem; color: var(--muted); }
+  .csa { font-size: 0.92rem; color: var(--muted); }
   .chap-line a:hover .csa { color: var(--ochre); opacity: 0.75; }
   .chap-line a:hover { color: var(--ochre); }
   .cn { flex: none; display: inline-block; width: 28px; font: 400 1rem var(--hand); color: var(--ochre); }

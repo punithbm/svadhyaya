@@ -1,6 +1,7 @@
 // A short guide to the site for AI tools: https://llmstxt.org
 import type { APIContext } from 'astro';
 import { chapters, lectures, verses } from '../lib/data';
+import { yogaName } from '../lib/names';
 import { chapterInfo } from '../content/chapters';
 import { texts } from '../content/journey';
 
@@ -20,7 +21,7 @@ An unofficial study companion, not affiliated with the Vedanta Society of New Yo
 
 ## Chapters
 
-${chapters.map((c) => `- [Chapter ${c.ch}: ${chapterInfo[c.ch].name.en} (${chapterInfo[c.ch].iast})](${u(`/gita/${c.ch}.md`)}): ${verses.filter((v) => v.ch === c.ch).length} verses. ${chapterInfo[c.ch].summary.en}`).join('\n')}
+${chapters.map((c) => `- [Chapter ${c.ch}: ${chapterInfo[c.ch].name.en} (${yogaName(c.ch)})](${u(`/gita/${c.ch}.md`)}): ${verses.filter((v) => v.ch === c.ch).length} verses. ${chapterInfo[c.ch].summary.en}`).join('\n')}
 
 ## Study
 
