@@ -14,7 +14,11 @@ export function autoNext() {
   m.onChange(async () => {
     let st = -1;
     try { st = m.yt?.getPlayerState?.() ?? -1; } catch {}
-    if (st === 1 && m.id !== done) done = '';
+    if (st === 1) {
+      if (m.id !== done) done = '';
+      // Fetched ahead: on a locked phone the next class has to start the moment this one ends.
+      order ??= fetch('/class-order.json').then((r) => r.json());
+    }
     if (st !== 0 || !m.id || done === m.id) return;
     done = m.id;
     order ??= fetch('/class-order.json').then((r) => r.json());
@@ -23,6 +27,10 @@ export function autoNext() {
     const onPage = location.pathname === `/classes/${cur.num}`;
     const href = `/classes/${cur.next.num}`;
     await m.play(cur.next.id, 0, { title: cur.next.title, href }, onPage ? null : undefined);
-    if (onPage) navigate(href);
+    if (!onPage) return;
+    if (!document.hidden) { navigate(href); return; }
+    // Locked phone: move the page along once it is looked at again.
+    const from = location.pathname;
+    document.addEventListener('visibilitychange', () => { if (location.pathname === from && m.id === cur.next!.id) navigate(href); }, { once: true });
   });
 }

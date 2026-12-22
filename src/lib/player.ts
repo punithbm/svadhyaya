@@ -3,6 +3,9 @@
 // you move between verses. It sits over the class slot on the page ("docked"), floats
 // bottom-right when that slot is out of view or gone ("mini"), and can pop out into an
 // always-on-top Document Picture-in-Picture window that stays visible across tabs.
+// It can also play the class as sound alone (sound.ts), which keeps going on a locked phone.
+import { Sound, hasSound, loadEpisodes } from './sound';
+import { fmtTime } from './time';
 
 declare global {
   interface Window {
@@ -50,7 +53,9 @@ const RATES = [1, 1.25, 1.5, 1.75, 2];
 const PV = { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 } as const;
 
 export class PlayerManager {
-  yt: any = null;
+  video: any = null;
+  snd: Sound;
+  sound = false; // sound alone, instead of the video
   id: string | null = null;
   meta: Meta = { title: '', href: '/' };
   slot: HTMLElement | null = null;
@@ -61,8 +66,12 @@ export class PlayerManager {
   private io: IntersectionObserver;
   private ro: ResizeObserver;
   private raf = 0;
+  private vid: string | null = null; // what the video player has loaded
   private listeners = new Set<() => void>();
   private saver = 0;
+  private ticker = 0;
+  private dragging = false;
+  private locked = false; // the lock screen buttons are ours
   rate = (() => { const r = Number(localStorage.getItem('rate')); return RATES.includes(r) ? r : 1; })();
   setRate(r: number) {
     this.rate = r;
@@ -81,6 +90,16 @@ export class PlayerManager {
     addEventListener('resize', () => this.schedule(), { passive: true });
     addEventListener('scroll', () => this.schedule(), { passive: true });
     host.addEventListener('click', (e) => this.onClick(e));
+    this.snd = new Sound(() => this.sound && this.onState(), () => this.soundFailed());
+    const seek = host.querySelector<HTMLInputElement>('.mp-seek')!;
+    seek.addEventListener('input', () => { this.dragging = true; this.clock(+seek.value); });
+    seek.addEventListener('change', () => { this.dragging = false; this.yt?.seekTo?.(+seek.value, true); });
+    // The Listen page and a class never talk over each other.
+    document.addEventListener('play', (e) => {
+      if (!(e.target as HTMLElement).classList?.contains('ls-audio')) return;
+      try { this.yt?.pauseVideo?.(); } catch {}
+      this.lockScreen(false);
+    }, true);
     addEventListener('pagehide', () => this.save());
     document.addEventListener('visibilitychange', () => document.hidden && this.save());
     try {
@@ -91,6 +110,8 @@ export class PlayerManager {
   onChange(fn: () => void) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   private emit() { this.listeners.forEach((f) => f()); }
 
+  // Whichever is on: the video or the sound. Both answer to the same calls.
+  get yt(): any { return this.sound ? this.snd : this.video; }
   get playing() { return !!this.yt && !this.closed; }
   time(): number { try { return this.yt?.getCurrentTime?.() ?? 0; } catch { return 0; } }
   save() {
@@ -101,7 +122,11 @@ export class PlayerManager {
   private onState() {
     let st = -1; try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
     clearInterval(this.saver);
+    clearInterval(this.ticker);
     if (st === 1) {
+      document.querySelectorAll<HTMLAudioElement>('.ls-audio').forEach((a) => a.pause());
+      if (this.sound) this.lockScreen(true);
+      this.ticker = window.setInterval(() => this.clock(), 1000);
       this.saver = window.setInterval(() => this.save(), 5000);
       try { if (this.yt.getPlaybackRate?.() !== this.rate) this.yt.setPlaybackRate(this.rate); } catch {}
     }
@@ -109,36 +134,100 @@ export class PlayerManager {
     this.layout(); this.emit();
   }
 
-  async play(id: string, start: number | undefined, meta: Meta, slot?: HTMLElement | null) {
+  // `sound` picks sound alone or the video; left out, it stays with whichever is on.
+  async play(id: string, start: number | undefined, meta: Meta, slot?: HTMLElement | null, sound = this.sound) {
     if (this.id && this.id !== id) this.save();
+    loadEpisodes().then(() => this.layout());
+    sound = sound && hasSound(id);
+    // Changing between video and sound carries on from the same moment.
+    if (sound !== this.sound) {
+      if (start == null && this.id === id && !this.closed) start = this.time();
+      try { this.yt?.pauseVideo?.(); } catch {}
+      this.sound = sound;
+      if (!sound) this.lockScreen(false);
+    }
     this.closed = false;
     this.meta = meta;
     // No explicit start: pick up where this video was left.
-    if (start == null) { const p = posOf(id); if (p > 10) start = p; }
+    if (start == null && this.id !== id) { const p = posOf(id); if (p > 10) start = p; }
     if (slot !== undefined) this.attach(slot);
+    if (sound) {
+      this.id = id;
+      if (!this.snd.loaded(id)) this.snd.load(id, start ?? (posOf(id) > 10 ? posOf(id) : 0));
+      else if (start != null) this.snd.seekTo(start);
+      this.snd.setPlaybackRate(this.rate);
+      this.snd.playVideo();
+      this.layout();
+      this.emit();
+      return this.snd;
+    }
+    this.id = id;
     const YT = await ytApi();
-    if (!this.yt) {
+    if (this.sound || this.id !== id) return this.yt;
+    if (!this.video) {
       const el = document.createElement('div');
       this.host.querySelector('.mp-video')!.appendChild(el);
+      this.vid = id;
       await new Promise<void>((res) => {
-        this.yt = new YT.Player(el, {
+        this.video = new YT.Player(el, {
           videoId: id,
           host: 'https://www.youtube-nocookie.com',
           playerVars: { ...PV, start: Math.floor(start ?? 0) },
-          events: { onReady: () => { this.yt.playVideo(); res(); }, onStateChange: () => this.onState() },
+          events: { onReady: () => { if (!this.sound && !this.closed) this.video.playVideo(); res(); }, onStateChange: () => !this.sound && this.onState() },
         });
       });
-      this.id = id;
-    } else if (this.id !== id) {
-      this.id = id;
-      this.yt.loadVideoById({ videoId: id, startSeconds: Math.floor(start ?? 0) });
+    } else if (this.vid !== id) {
+      this.vid = id;
+      this.video.loadVideoById({ videoId: id, startSeconds: Math.floor(start ?? 0) });
     } else {
-      if (start != null) this.yt.seekTo(start, true);
-      this.yt.playVideo();
+      if (start != null) this.video.seekTo(start, true);
+      this.video.playVideo();
     }
     this.layout();
     this.emit();
     return this.yt;
+  }
+
+  // The podcast did not load: carry on with the video from the same moment.
+  private soundFailed() {
+    if (!this.sound || this.closed || !this.id) return;
+    const t = this.time();
+    this.snd.stopVideo();
+    this.play(this.id, t, this.meta, undefined, false);
+  }
+
+  // Title and buttons on the lock screen and in the car.
+  private lockScreen(on: boolean) {
+    const ms = navigator.mediaSession;
+    if (!ms || (!on && !this.locked)) return;
+    this.locked = on;
+    const h: Record<string, MediaSessionActionHandler> = {
+      play: () => this.snd.playVideo(),
+      pause: () => this.snd.pauseVideo(),
+      seekbackward: (d) => this.skip(-(d.seekOffset || 10)),
+      seekforward: (d) => this.skip(d.seekOffset || 30),
+      seekto: (d) => d.seekTime != null && (this.snd.el.currentTime = d.seekTime),
+    };
+    for (const a of ['previoustrack', 'nexttrack'] as const) { try { ms.setActionHandler(a, null); } catch {} }
+    for (const a in h) { try { ms.setActionHandler(a as MediaSessionAction, on ? h[a] : null); } catch {} }
+    if (on) ms.metadata = new MediaMetadata({
+      title: this.meta.title, artist: 'Swami Sarvapriyananda', album: 'Vedanta Society of New York',
+      artwork: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
+    });
+  }
+
+  private skip(d: number) { this.yt?.seekTo?.(Math.max(0, this.time() + d), true); this.clock(this.time()); }
+
+  // Time and progress in the floating window.
+  private clock(t = this.time()) {
+    if (this.host.dataset.mode !== 'mini') return;
+    let d = 0; try { d = this.yt?.getDuration?.() ?? 0; } catch {}
+    const seek = this.host.querySelector<HTMLInputElement>('.mp-seek')!;
+    seek.max = String(Math.max(1, Math.floor(d)));
+    if (!this.dragging) seek.value = String(Math.floor(t));
+    seek.style.setProperty('--p', `${d ? Math.min(100, (t / d) * 100) : 0}%`);
+    seek.setAttribute('aria-valuetext', fmtTime(t));
+    this.host.querySelector('.mp-time')!.textContent = d ? `${fmtTime(t)} / ${fmtTime(d)}` : '';
   }
 
   attach(slot: HTMLElement | null) {
@@ -152,7 +241,10 @@ export class PlayerManager {
   close() {
     this.save();
     this.closed = true;
-    try { this.yt?.stopVideo?.(); } catch {}
+    clearInterval(this.ticker);
+    this.vid = null;
+    if (this.sound) { this.snd.stopVideo(); this.sound = false; this.lockScreen(false); }
+    try { this.video?.stopVideo?.(); } catch {}
     this.layout();
     this.emit();
   }
@@ -164,14 +256,22 @@ export class PlayerManager {
 
   layout() {
     const h = this.host;
-    const docked = !!this.slot && this.slot.isConnected && this.slotVisible && !this.pinned;
+    const docked = !!this.slot && this.slot.isConnected && this.slotVisible && !this.pinned && !this.sound;
     const mode = this.closed || this.inPip ? 'hidden' : docked ? 'docked' : 'mini';
     if (h.dataset.mode !== mode) h.dataset.mode = mode;
     h.dataset.pinned = String(this.pinned);
+    h.toggleAttribute('data-sound', this.sound);
     let st = -1;
     try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
     const pp = h.querySelector<HTMLElement>('.mp-pp');
-    if (pp) pp.textContent = st === 1 || st === 3 ? '❚❚' : '▶';
+    if (pp) { const on = st === 1 || st === 3; pp.toggleAttribute('data-on', on); pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+    const sb = h.querySelector<HTMLElement>('.mp-snd');
+    if (sb) {
+      sb.hidden = !hasSound(this.id);
+      sb.setAttribute('aria-pressed', String(this.sound));
+      sb.title = this.sound ? 'Back to the video' : 'Sound only: keeps playing when the phone locks';
+      sb.setAttribute('aria-label', sb.title);
+    }
     const rb = h.querySelector<HTMLElement>('.mp-rate');
     if (rb) rb.textContent = `${this.rate}×`;
     const a = h.querySelector<HTMLAnchorElement>('.mp-title');
@@ -186,9 +286,10 @@ export class PlayerManager {
     } else if (h.style.top) {
       h.style.top = h.style.left = h.style.width = h.style.height = '';
     }
+    this.clock();
     // tell slots whether they are covered, so they hide their poster
     document.querySelectorAll<HTMLElement>('[data-mp-slot]').forEach((s) => {
-      const covered = this.playing && !this.inPip && s.dataset.mpSlot === this.id;
+      const covered = this.playing && !this.inPip && !this.sound && s.dataset.mpSlot === this.id;
       s.toggleAttribute('data-covered', covered);
     });
   }
@@ -199,7 +300,9 @@ export class PlayerManager {
     const act = b.dataset.mp;
     if (act === 'close') this.close();
     else if (act === 'toggle') { this.yt?.getPlayerState?.() === 1 ? this.yt.pauseVideo() : this.yt?.playVideo(); }
-    else if (act === 'rew') this.yt?.seekTo(Math.max(0, this.time() - 10), true);
+    else if (act === 'rew') this.skip(-10);
+    else if (act === 'fwd') this.skip(30);
+    else if (act === 'sound') { if (this.id) this.play(this.id, undefined, this.meta, undefined, !this.sound); }
     else if (act === 'pin') { this.pinned = !this.pinned; this.layout(); }
     else if (act === 'pip') this.popOut();
     else if (act === 'size') {
@@ -221,7 +324,7 @@ export class PlayerManager {
   get canPip() { return 'documentPictureInPicture' in window; }
 
   async popOut() {
-    if (!this.canPip || !this.yt || this.closed || this.inPip) return;
+    if (!this.canPip || !this.yt || this.sound || this.closed || this.inPip) return;
     const t = this.time();
     const id = this.id!;
     const pip = await window.documentPictureInPicture!.requestWindow({ width: 480, height: 270 });
@@ -261,19 +364,32 @@ export class PlayerManager {
   }
 }
 
+const svg = (d: string, c = '') => `<svg class="${c}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const btn = (act: string, label: string, inner: string, cls = '', attrs = '') =>
+  `<button type="button" class="mp-b ${cls}" data-mp="${act}" title="${label}" aria-label="${label}" ${attrs}>${inner}</button>`;
 const BAR = `
+  <div class="mp-video"></div>
   <div class="mp-bar">
-    <a class="mp-title" href="/"></a>
-    <button type="button" class="mp-b mp-only-m" data-mp="rew" title="Back 10 seconds">↺</button>
-    <button type="button" class="mp-b mp-only-m mp-pp" data-mp="toggle" title="Play or pause">❚❚</button>
-    <button type="button" class="mp-b mp-only-d" data-mp="back" title="Back to the class">⤢</button>
-    <button type="button" class="mp-b mp-only-d mp-size" data-mp="size" title="Player size">⇲</button>
-    <button type="button" class="mp-b mp-only-d mp-pin" data-mp="pin" title="Keep floating">📌</button>
-    <button type="button" class="mp-b mp-only-d mp-pip" data-mp="pip" title="Pop out over other tabs" hidden>⧉</button>
-    <button type="button" class="mp-b mp-rate" data-mp="rate" title="Playback speed">1×</button>
-    <button type="button" class="mp-b" data-mp="close" title="Close">✕</button>
-  </div>
-  <div class="mp-video"></div>`;
+    <div class="mp-top">
+      <a class="mp-title" href="/"></a>
+      ${btn('back', 'Back to the class', svg('<path d="M9 15 4 20M4 15v5h5M15 9l5-5M15 4h5v5"/>'), 'mp-only-d')}
+      ${btn('size', 'Window size', svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 12h6v4h-6z"/>'), 'mp-only-d mp-size')}
+      ${btn('pin', 'Keep floating', svg('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'), 'mp-only-d mp-pin')}
+      ${btn('pip', 'Pop out over other tabs', svg('<path d="M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/>'), 'mp-only-d mp-pip', 'hidden')}
+      ${btn('close', 'Close', svg('<path d="M6 6l12 12M18 6 6 18"/>'))}
+    </div>
+    <div class="mp-line">
+      <input class="mp-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the class" />
+    </div>
+    <div class="mp-ctl">
+      ${btn('rew', 'Back 10 seconds', svg('<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 14"/>') + '<small>10</small>', 'mp-skip')}
+      ${btn('toggle', 'Play', svg('<path d="M8 5v14l11-7z" fill="currentColor"/>', 'i-play') + svg('<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/>', 'i-pause'), 'mp-pp')}
+      ${btn('fwd', 'Forward 30 seconds', svg('<path d="M20 5v5h-5"/><path d="M19.4 10A8 8 0 1 0 20 14"/>') + '<small>30</small>', 'mp-skip')}
+      <span class="mp-time"></span>
+      ${btn('rate', 'Playback speed', '1×', 'mp-rate')}
+      ${btn('sound', 'Sound only', svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6" rx="1.6"/>'), 'mp-snd', 'hidden')}
+    </div>
+  </div>`;
 
 // The host is a child of <html>, outside <body>. Page navigation replaces <body> only,
 // so the YouTube iframe is never moved or reloaded (Safari reloads moved iframes).

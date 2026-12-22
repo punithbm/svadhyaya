@@ -174,7 +174,7 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
       if (after && after.ch !== t.ch) textOf(after.ch).catch(() => {});
       q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}${mode === 'full' && t.swami ? ' · Swami' : ''}`;
       const ms = (navigator as any).mediaSession;
-      if (ms && 'MediaMetadata' in window) {
+      if (ms && !audio.paused && 'MediaMetadata' in window) {
         ms.metadata = new (window as any).MediaMetadata({
           title: `Bhagavad Gita ${t.ref}`,
           artist: t.swami ? 'Swami Sarvapriyananda' : 'Recitation',
@@ -235,15 +235,18 @@ const tracks = verses.map((v) => [v.ref, v.swami ? ver(v.swami) : 0, ver(v.recit
     }));
 
     const ms = (navigator as any).mediaSession;
-    if (ms) {
+    // Taken again on every play: a class playing as sound uses the same lock screen buttons.
+    const lockScreen = () => {
+      if (!ms) return;
       const h: [string, () => void][] = [
         ['play', () => audio.play()], ['pause', () => audio.pause()],
         ['previoustrack', () => go(-1, true)], ['nexttrack', () => go(1, true)],
       ];
       for (const [a, f] of h) { try { ms.setActionHandler(a, f); } catch {} }
-    }
+    };
+    audio.addEventListener('play', () => { lockScreen(); show(); });
     show();
     audio.src = list[i].src;
-    stopPage = () => { audio.pause(); for (const a of ['play', 'pause', 'previoustrack', 'nexttrack']) { try { ms?.setActionHandler(a, null); } catch {} } };
+    stopPage = () => { if (audio.paused) return; audio.pause(); for (const a of ['play', 'pause', 'previoustrack', 'nexttrack']) { try { ms?.setActionHandler(a, null); } catch {} } };
   });
 </script>

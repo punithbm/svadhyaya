@@ -83,7 +83,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, swami: v.swami, 
         const c = v.chant!;
         document.querySelector<HTMLElement>(`.cp-tab[data-id="${c.id}"]`)?.click();
         const slot = document.querySelector<HTMLElement>(`.cp-panel[data-id="${c.id}"] .cp-video`);
-        const p = await m.play(c.id, c.a, { title: `Swami chanting ${v.ref}`, href: location.pathname }, slot ?? undefined);
+        const p = await m.play(c.id, c.a, { title: `Swami chanting ${v.ref}`, href: location.pathname }, slot ?? undefined, false);
         for (let r = 0; r < reps && !stopped; r++) {
           if (r) { p.seekTo(c.a, true); p.playVideo(); }
           hooks.onVerse(v, source, r);

@@ -2,6 +2,7 @@
 // Swami Sarvapriyananda's class, embedded from the Vedanta Society of New York channel.
 import T from './T.astro';
 import { fmtTime, mins, type Lecture } from '../lib/data';
+import podcast from '../data/podcast.json';
 const { lectures, loopKey, n, chants = [] } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number; chants?: { id: string; a: number; b: number }[] };
 const found = chants.filter((c) => lectures.some((l) => l.id === c.id));
 const fmtDate = (d: string | null) => (d ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
@@ -23,6 +24,12 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
           <span class="cp-play">▶</span>
         </button>
       </div>
+      {l.id in podcast && (
+        <button type="button" class="cp-sound" data-id={l.id}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4.5" height="6" rx="1.6" /><rect x="16.5" y="14" width="4.5" height="6" rx="1.6" /></svg>
+          <span><T en="Sound only" kn="ಧ್ವನಿ ಮಾತ್ರ" /> <small><T en="keeps playing when the phone locks" kn="ಫೋನ್ ಲಾಕ್ ಆದರೂ ಮುಂದುವರಿಯುತ್ತದೆ" /></small></span>
+        </button>
+      )}
       <p class="cp-meta muted small">
         <T en={`Class ${l.num} · ${mins(l.duration)} min`} kn={`ತರಗತಿ ${l.num} · ${mins(l.duration)} ನಿಮಿಷ`} />
         {l.date && <> · {fmtDate(l.date)}</>} ·{' '}
@@ -58,6 +65,10 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
   .cp-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
   .cp-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(250, 246, 238, 0.92); color: var(--ink); display: grid; place-items: center; font-size: 1.4rem; padding-left: 4px; }
   .cp-video[data-covered] .cp-poster { visibility: hidden; }
+  .cp-sound { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--sage); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  .cp-sound:hover, .cp-sound[aria-pressed='true'] { background: var(--sage-soft); }
+  .cp-sound svg { flex: none; }
+  .cp-sound small { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
   .cp-meta { margin: 10px 2px 4px; }
   .cp-outline summary { cursor: pointer; color: var(--ink-2); font-size: 0.92rem; padding: 4px 2px; }
   .cp-outline ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.92rem; columns: 2; column-gap: 24px; }
@@ -69,6 +80,9 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
 
 <script>
   import { manager } from '../lib/player';
+  import { loadEpisodes } from '../lib/sound';
+  let off: (() => void) | null = null;
+  document.addEventListener('astro:before-swap', () => { off?.(); off = null; });
 
   function init() {
     const m = manager();
@@ -80,7 +94,11 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
     const slotOf = (id: string) => root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"] .cp-video`);
     const meta = (id: string) => ({ title: titles[id], href: location.pathname });
     let current = ids[0];
-    const play = (id: string, t?: number) => m.play(id, t, meta(id), slotOf(id));
+    const play = (id: string, t?: number, sound?: boolean) => m.play(id, t, meta(id), slotOf(id), sound);
+    if (root.querySelector('.cp-sound')) loadEpisodes(); // ready before the tap
+    const paint = () => root.querySelectorAll<HTMLElement>('.cp-sound').forEach((b) => b.setAttribute('aria-pressed', String(m.playing && m.sound && m.id === b.dataset.id)));
+    off = m.onChange(paint) as () => void;
+    paint();
     const show = (id: string) => {
       current = id;
       root.querySelectorAll<HTMLElement>('.cp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
@@ -97,7 +115,8 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
       const b = (e.target as HTMLElement).closest('button');
       if (!b) return;
       if (b.classList.contains('cp-tab')) show(b.dataset.id!);
-      else if (b.classList.contains('cp-poster')) play(b.dataset.id!);
+      else if (b.classList.contains('cp-poster')) play(b.dataset.id!, undefined, false);
+      else if (b.classList.contains('cp-sound')) play(b.dataset.id!, undefined, true);
       else if (b.classList.contains('cp-seek')) { show(b.dataset.id!); play(b.dataset.id!, +b.dataset.t!); }
     });
   }
