@@ -25,8 +25,8 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
       </div>
       <p class="cp-meta muted small">
         <T en={`Class ${l.num} · ${mins(l.duration)} min`} kn={`ತರಗತಿ ${l.num} · ${mins(l.duration)} ನಿಮಿಷ`} />
-        {l.date && <> · {fmtDate(l.date)}</>} ·
-        <a href={`https://www.youtube.com/watch?v=${l.id}`} rel="noopener"><T en="Open on YouTube" kn="YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ" /></a> ·
+        {l.date && <> · {fmtDate(l.date)}</>} ·{' '}
+        <a href={`https://www.youtube.com/watch?v=${l.id}`} rel="noopener"><T en="Open on YouTube" kn="YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ" /></a> ·{' '}
         <a href={`/classes/${l.num}`}><T en="Class page" kn="ತರಗತಿ ಪುಟ" /></a>
       </p>
       {l.outline.length > 0 && (

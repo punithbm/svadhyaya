@@ -15,13 +15,14 @@ export function getStaticPaths() {
 const { l, prev, next } = Astro.props as { l: Lecture; prev: Lecture | null; next: Lecture | null };
 const covered = l.from == null ? [] : verses.filter((v) => v.ch === l.ch && v.n >= l.from! && v.n <= l.to!);
 const info = chapterInfo[l.ch];
+const one = (c: Lecture) => c.from === c.to;
 ---
 <Base title={classTitle(l)} description={clip(`Class ${l.num}: Swami Sarvapriyananda teaches ${covers(l)} of the Bhagavad Gita (${info.name.en}). Watch the class with the verses and meanings beside it.`)} ld={[videoLd(l), crumbs(Astro.site, [['Classes', '/classes'], [`Class ${l.num}`, `/classes/${l.num}`]])]}>
   <div class="wrap"><p class="crumbs"><a href="/classes"><T en="Classes" kn="ತರಗತಿಗಳು" /></a> › <a href={`/gita/${l.ch}`}><T en={`Chapter ${l.ch}`} kn={`ಅಧ್ಯಾಯ ${l.ch}`} /></a></p></div>
   <section class="wrap cls">
     <div>
       <p class="kicker"><T en={`class ${l.num}`} kn={`ತರಗತಿ ${l.num}`} /></p>
-      <h1>{l.from == null ? <T en={`Chapter ${l.ch} summary`} kn={`ಅಧ್ಯಾಯ ${l.ch} ಸಾರಾಂಶ`} /> : <T en={`Verses ${lectureRange(l)}`} kn={`ಶ್ಲೋಕಗಳು ${lectureRange(l)}`} />}</h1>
+      <h1>{l.from == null ? <T en={`Chapter ${l.ch} summary`} kn={`ಅಧ್ಯಾಯ ${l.ch} ಸಾರಾಂಶ`} /> : <T en={`${one(l) ? 'Verse' : 'Verses'} ${lectureRange(l)}`} kn={`${one(l) ? 'ಶ್ಲೋಕ' : 'ಶ್ಲೋಕಗಳು'} ${lectureRange(l)}`} />}</h1>
       <ClassPlayer lectures={[l]} loopKey={`class:${l.num}`} />
       <nav class="pn">
         {prev ? <a class="btn ghost sm" href={`/classes/${prev.num}`}>← <T en={`Class ${prev.num}`} kn={`ತರಗತಿ ${prev.num}`} /></a> : <span />}
@@ -31,7 +32,7 @@ const info = chapterInfo[l.ch];
           </a>
         )}
       </nav>
-      {next && <p class="muted small"><T en={`When this class ends, class ${next.num} (${next.from == null ? `Chapter ${next.ch} summary` : `verses ${lectureRange(next)}`}) starts on its own.`} kn={`ಈ ತರಗತಿ ಮುಗಿದಾಗ ತರಗತಿ ${next.num} ತಾನಾಗಿ ಆರಂಭವಾಗುತ್ತದೆ.`} /></p>}
+      {next && <p class="muted small"><T en={`When this class ends, class ${next.num} (${next.from == null ? `Chapter ${next.ch} summary` : `${one(next) ? 'verse' : 'verses'} ${lectureRange(next)}`}) starts on its own.`} kn={`ಈ ತರಗತಿ ಮುಗಿದಾಗ ತರಗತಿ ${next.num} ತಾನಾಗಿ ಆರಂಭವಾಗುತ್ತದೆ.`} /></p>}
     </div>
     <div class="read">
       <h2 class="h-sm"><T en="Read along" kn="ಜೊತೆಗೆ ಓದಿ" /></h2>
