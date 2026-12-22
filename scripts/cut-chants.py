@@ -76,10 +76,7 @@ def cut_all(todo, verses, cache, rejected):
         work = os.path.join(cache, vid) if cache else tempfile.mkdtemp(prefix='cut-')
         os.makedirs(work, exist_ok=True)
         try:
-            src = next(iter(glob.glob(os.path.join(work, 'best.*'))), None)
-            if not src:
-                run(['yt-dlp', '-q', '--no-update', '-f', 'bestaudio', '-o', os.path.join(work, 'best.%(ext)s'), '--', vid])
-                src = glob.glob(os.path.join(work, 'best.*'))[0]
+            src = fc.fetch(vid, work)
             for ref, a, b, dst in items:
                 # A whole verse takes him 10 to 16 seconds: much shorter is a part, much longer
                 # has talk in it.
@@ -100,6 +97,9 @@ def cut_all(todo, verses, cache, rejected):
                     continue
                 os.replace(dst + '.tmp.m4a', dst)
                 print(ref, vid, f'{a:.1f}-{b:.1f}', f'ok {r:.2f}', flush=True)
+        except fc.Blocked:
+            print(vid, 'blocked: YouTube is refusing downloads, stopping', flush=True)
+            sys.exit(75)
         except subprocess.CalledProcessError as e:
             print(vid, 'failed:', (e.stderr or '').strip()[-200:], flush=True)
         finally:

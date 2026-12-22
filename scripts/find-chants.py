@@ -22,7 +22,7 @@ ggml-large-v3-turbo.bin in ~/.cache/whisper (or WHISPER_MODEL).
 Usage: python3 scripts/find-chants.py [video ids...] [--limit N] [--redo] [--cache DIR] [-v]
 --cache keeps the audio and English transcript between runs (for tuning). Run `pnpm data` after.
 """
-import difflib, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
+import difflib, glob, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 outdir = os.path.join(root, 'data', 'raw', 'chants')
@@ -242,12 +242,30 @@ def windows(a, b, size=16, hop=8):
     return out
 
 
+class Blocked(Exception):
+    """YouTube is refusing downloads from here. Every further try makes it worse: stop and wait."""
+
+
+def fetch(vid, work):
+    """The class audio, downloaded once and shared with cut-chants.py through --cache."""
+    have = [f for f in glob.glob(os.path.join(glob.escape(work), 'best.*')) if not f.endswith('.part')]
+    if have:
+        return have[0]
+    try:
+        run(['yt-dlp', '-q', '--no-update', '-f', 'bestaudio', '-o', os.path.join(work, 'best.%(ext)s'), '--', vid], check=True)
+    except subprocess.CalledProcessError as e:
+        if 'not a bot' in (e.stderr or '') or 'HTTP Error 429' in (e.stderr or ''):
+            raise Blocked(vid) from e
+        raise
+    return fetch(vid, work)
+
+
 def process(lec, verses, work):
     vid = lec['id']
     wav = os.path.join(work, f'{vid}.wav')
     if not os.path.exists(wav):
-        run(['yt-dlp', '-q', '--no-update', '-x', '--audio-format', 'wav', '--postprocessor-args',
-             'ffmpeg:-ar 16000 -ac 1', '-o', os.path.join(work, '%(id)s.%(ext)s'), '--', vid], check=True)
+        run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', fetch(vid, work), '-ar', '16000', '-ac', '1', wav + '.tmp.wav'], check=True)
+        os.replace(wav + '.tmp.wav', wav)
     total = lec['duration']
     words = whisper_words(wav, os.path.join(work, f'{vid}.words'))
     lo, hi = lec['from'] - 1, lec['to'] + 2
@@ -330,23 +348,33 @@ def main():
     if limit:
         todo = todo[:limit]
     print(f'{len(todo)} classes to do', flush=True)
+    failed = 0
     for n, lec in enumerate(todo, 1):
         t = time.time()
         work = os.path.join(cache, lec['id']) if cache else tempfile.mkdtemp(prefix='chants-')
         os.makedirs(work, exist_ok=True)
         try:
             res = process(lec, verses, work)
+        except Blocked:
+            print(f"[{n}/{len(todo)}] {lec['id']} blocked: YouTube is refusing downloads, stopping", flush=True)
+            sys.exit(75)
         except Exception as e:  # one bad class should not stop a 15-hour run
             why = (getattr(e, 'stderr', None) or repr(e)).strip()[-200:]
             print(f"[{n}/{len(todo)}] {lec['id']} failed: {why}", flush=True)
+            failed += 1
             continue
         finally:
             if not cache:
                 shutil.rmtree(work, ignore_errors=True)
+            else:  # keep the small download, drop the large wav
+                for f in glob.glob(os.path.join(glob.escape(work), '*.wav')):
+                    os.remove(f)
         json.dump(res, open(os.path.join(outdir, f"{lec['id']}.json"), 'w'), ensure_ascii=False, indent=1)
         got = ' '.join(f"{c['ref']}({c['how'][0]} {c['score']})" for c in res['chants'])
         print(f"[{n}/{len(todo)}] #{lec['num']} {lec['id']} {round(time.time() - t)}s found: {got or '-'}"
               f"{' missing: ' + ' '.join(res['missing']) if res['missing'] else ''}", flush=True)
+    if failed:
+        sys.exit(f'{failed} classes failed')
 
 
 if __name__ == '__main__':
