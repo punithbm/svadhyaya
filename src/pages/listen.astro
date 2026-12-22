@@ -1,32 +1,36 @@
 ---
-// Swami's recitations, verse after verse, as one playlist. Plain audio, so it keeps playing with
+// Verses one after another, as one playlist: only Swami's, or whole chapters with the gita/gita
+// recitation where his is missing. Plain audio, so it keeps playing with
 // the screen locked and shows on the lock screen and in CarPlay.
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import Sloka from '../components/Sloka.astro';
 import { verses } from '../lib/data';
 import { chapterInfo } from '../content/chapters';
-const list = verses.filter((v) => v.swami);
-const chapters = [...new Set(list.map((v) => v.ch))];
-const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
+const swami = verses.filter((v) => v.swami);
+const withSwami = new Set(swami.map((v) => v.ch));
+const chapters = Object.keys(chapterInfo).map(Number);
+const first = swami[0] ?? verses[0];
+// [ref, 1 when Swami's clip exists]; the file paths follow from that.
+const tracks = verses.map((v) => [v.ref, v.swami ? 1 : 0]);
 ---
-<Base title="Listen to the Bhagavad Gita chanted" description="Swami Sarvapriyananda chanting the Bhagavad Gita, verse after verse. Press play and leave it on.">
+<Base title="Listen to the Bhagavad Gita chanted" description="Hear the Bhagavad Gita chanted, verse after verse: Swami Sarvapriyananda's own recitations, or all 18 chapters in full. Press play and leave it on.">
   <section class="wrap" style="padding-top:48px;padding-bottom:20px">
     <p class="kicker"><T en="press play, leave it on" kn="ಪ್ಲೇ ಒತ್ತಿ, ಹಾಗೇ ಬಿಡಿ" /></p>
-    <h1><T en="Listen to Swami chant" kn="ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ ಕೇಳಿ" /></h1>
-    <p class="lede"><T en="Swami Sarvapriyananda's recitations from his classes, one verse after another." kn="ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳಿಂದ ಶ್ಲೋಕಗಳ ಪಠಣ, ಒಂದರ ನಂತರ ಒಂದು." /></p>
+    <h1><T en="Listen to the Gita" kn="ಗೀತೆಯನ್ನು ಆಲಿಸಿ" /></h1>
+    <p class="lede"><T en="Swami Sarvapriyananda's chants from his classes, or every verse in order with another reciter where his is missing." kn="ಸ್ವಾಮಿ ಸರ್ವಪ್ರಿಯಾನಂದರ ತರಗತಿಗಳಿಂದ ಪಠಣ, ಅಥವಾ ಎಲ್ಲ ಶ್ಲೋಕಗಳು ಕ್ರಮವಾಗಿ; ಅವರ ಪಠಣ ಇಲ್ಲದಲ್ಲಿ ಬೇರೆ ಪಠಣಕಾರರ ಧ್ವನಿ." /></p>
   </section>
 
   <section class="wrap">
-    {list.length === 0 ? (
-      <p class="note"><T en="No recitations yet." kn="ಇನ್ನೂ ಪಠಣಗಳಿಲ್ಲ." /></p>
-    ) : (
       <div class="ls" data-tracks={JSON.stringify(tracks)} data-names={JSON.stringify(Object.fromEntries(chapters.map((c) => [c, chapterInfo[c].name.en])))}>
-        <p class="small muted ls-pick"><T en="Chapters with Swami's chants so far" kn="ಈವರೆಗೆ ಸ್ವಾಮೀಜಿಯವರ ಪಠಣ ಇರುವ ಅಧ್ಯಾಯಗಳು" /></p>
+        <div class="seg ls-mode" role="group" aria-label="What to play">
+          <button type="button" data-mode="swami" aria-pressed="true"><T en="Only Swami" kn="ಸ್ವಾಮೀಜಿ ಮಾತ್ರ" /></button>
+          <button type="button" data-mode="full" aria-pressed="false"><T en="Full chapters" kn="ಪೂರ್ಣ ಅಧ್ಯಾಯಗಳು" /></button>
+        </div>
         <div class="ls-chips" role="group" aria-label="Chapter">
           <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en="All" kn="ಎಲ್ಲವೂ" /></button>
           {chapters.map((c) => (
-            <button type="button" class="ls-chip" data-ch={c} aria-pressed="false">
+            <button type="button" class="ls-chip" data-ch={c} aria-pressed="false" hidden={!withSwami.has(c)}>
               <T en={`Chapter ${c}`} kn={`ಅಧ್ಯಾಯ ${c}`} />
             </button>
           ))}
@@ -43,12 +47,11 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
         </div>
         <div class="ls-now">
           <p class="ls-ref"></p>
-          {list.map((v) => <div class="ls-verse" data-ref={v.ref} hidden><Sloka verse={v} /><p class="ls-en">{v.en.sivananda}</p></div>)}
+          <div class="ls-verse"><Sloka verse={first} /><p class="ls-en i-en">{first.en.sivananda}</p><p class="ls-en i-kn">{first.knMeaning ?? first.en.sivananda}</p></div>
         </div>
 
         <audio class="ls-audio" preload="auto"></audio>
       </div>
-    )}
   </section>
 </Base>
 
@@ -58,7 +61,14 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
   .ls-en { margin: 12px 0 0; color: var(--ink-2); max-width: 62ch; }
 
   .ls { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 48px; }
-  .ls-pick { margin: 0 0 10px; }
+  .ls-mode { margin-bottom: 14px; }
+  .ls-chip[hidden] { display: none; }
+  /* On a phone the chapters are one row to swipe, so Play stays in view. */
+  @media (max-width: 640px) {
+    .ls .ls-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
+    .ls-chips::-webkit-scrollbar { display: none; }
+    .ls-chip { flex: none; }
+  }
   .ls-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
   .ls-chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; cursor: pointer; color: var(--ink-2); }
   .ls-chip[aria-pressed='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }
@@ -73,7 +83,10 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
 </style>
 
 <script>
-  type Track = { ref: string; ch: number; src: string };
+  type Track = { ref: string; ch: number; swami: boolean; src: string };
+  type Text = { dev: string[]; kn: string[]; iast: string[]; en: string; knm: string | null };
+  const texts: Record<string, Promise<Record<string, Text>>> = {};
+  const textOf = (ch: number) => (texts[ch] ??= fetch(`/listen/${ch}.json`).then((r) => { if (!r.ok) throw r; return r.json(); }).catch((e) => { delete texts[ch]; throw e; }));
   let stopPage: (() => void) | null = null;
   document.addEventListener('astro:before-swap', () => { stopPage?.(); stopPage = null; });
 
@@ -81,7 +94,10 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
     const root = document.querySelector<HTMLElement>('.ls:not([data-init])');
     if (!root) return;
     root.dataset.init = '';
-    const all: Track[] = JSON.parse(root.dataset.tracks!);
+    const every: Track[] = JSON.parse(root.dataset.tracks!).map(([ref, sw]: [string, number]) => {
+      const p = ref.replace('.', '/');
+      return { ref, ch: +ref.split('.')[0], swami: !!sw, src: sw ? `/audio/swami/${p}.m4a` : `/audio/recite/${p}.mp3` };
+    });
     const names: Record<string, string> = JSON.parse(root.dataset.names!);
     const audio = root.querySelector<HTMLAudioElement>('.ls-audio')!;
     const q = <T extends Element>(s: string) => root.querySelector(s) as T;
@@ -90,27 +106,51 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
     const saved = JSON.parse(localStorage.getItem('listen') || '{}');
     if (saved.reps) repsSel.value = saved.reps;
     if (saved.loop === false) loopBox.checked = false;
-    const remember = () => localStorage.setItem('listen', JSON.stringify({ ch: chosen, reps: repsSel.value, loop: loopBox.checked, ref: list[i]?.ref }));
+    const remember = () => localStorage.setItem('listen', JSON.stringify({ mode, ch: chosen, reps: repsSel.value, loop: loopBox.checked, ref: list[i]?.ref }));
 
-    let chosen: string = saved.ch && (saved.ch === 'all' || all.some((t) => String(t.ch) === saved.ch)) ? saved.ch : 'all';
-    let list = all, i = 0, rep = 0;
+    let mode: 'swami' | 'full' = saved.mode === 'full' ? 'full' : 'swami';
+    let chosen: string = saved.ch ?? 'all';
+    let list = every, i = 0, rep = 0;
     const pick = (ch: string, keepRef?: string) => {
-      chosen = ch;
-      list = ch === 'all' ? all : all.filter((t) => String(t.ch) === ch);
-      i = Math.max(0, list.findIndex((t) => t.ref === keepRef));
-      root.querySelectorAll<HTMLElement>('.ls-chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === ch)));
+      const all = mode === 'full' ? every : every.filter((t) => t.swami);
+      const has = new Set(all.map((t) => String(t.ch)));
+      chosen = has.has(ch) ? ch : 'all';
+      list = chosen === 'all' ? all : all.filter((t) => String(t.ch) === chosen);
+      // Stay at the same verse, or the next one the list has.
+      const from = every.findIndex((t) => t.ref === keepRef);
+      i = Math.max(0, list.findIndex((t) => every.indexOf(t) >= from));
+      root.querySelectorAll<HTMLElement>('.ls-chip').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.ch === chosen));
+        b.hidden = b.dataset.ch !== 'all' && !has.has(b.dataset.ch!);
+      });
+      const row = q<HTMLElement>('.ls-chips');
+      const on = q<HTMLElement>('.ls-chip[aria-pressed="true"]');
+      row.scrollTo({ left: on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
+      root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     };
     pick(chosen, saved.ref);
 
     const show = () => {
       const t = list[i];
-      root.querySelectorAll<HTMLElement>('.ls-verse').forEach((e) => (e.hidden = e.dataset.ref !== t.ref));
-      q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}`;
+      const box = q<HTMLElement>('.ls-verse');
+      textOf(t.ch).then((c) => {
+        if (list[i] !== t) return;
+        const v = c[t.ref];
+        for (const k of ['dev', 'kn', 'iast'] as const) {
+          box.querySelector(`.s-${k}`)!.replaceChildren(...v[k].map((l) => Object.assign(document.createElement('span'), { className: 'line', textContent: l })));
+        }
+        box.querySelector('.ls-en.i-en')!.textContent = v.en;
+        box.querySelector('.ls-en.i-kn')!.textContent = v.knm ?? v.en;
+        box.style.visibility = '';
+      }).catch(() => { if (list[i] === t) box.style.visibility = 'hidden'; });
+      const after = list[(i + 1) % list.length];
+      if (after.ch !== t.ch) textOf(after.ch).catch(() => {});
+      q<HTMLElement>('.ls-ref').textContent = `Gita ${t.ref} · ${names[t.ch] ?? ''} · ${i + 1} / ${list.length}${mode === 'full' && t.swami ? ' · Swami' : ''}`;
       const ms = (navigator as any).mediaSession;
       if (ms && 'MediaMetadata' in window) {
         ms.metadata = new (window as any).MediaMetadata({
           title: `Bhagavad Gita ${t.ref}`,
-          artist: 'Swami Sarvapriyananda',
+          artist: t.swami ? 'Swami Sarvapriyananda' : 'Recitation',
           album: `Chapter ${t.ch}: ${names[t.ch] ?? ''}`,
           artwork: [{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
         });
@@ -158,6 +198,14 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
       const playing = !audio.paused;
       pick(b.dataset.ch!);
       load(playing);
+    }));
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.mode === mode) return;
+      const { ref, src } = list[i];
+      mode = b.dataset.mode as typeof mode;
+      pick(chosen, ref);
+      // The same verse carries on playing; only a different one is loaded.
+      if (list[i].src === src) { show(); remember(); } else load(!audio.paused);
     }));
 
     const ms = (navigator as any).mediaSession;

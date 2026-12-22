@@ -27,7 +27,7 @@ ${chapters.map((c) => `- [Chapter ${c.ch}: ${chapterInfo[c.ch].name.en} (${yogaN
 
 - [Start here](${u('/start')}): a short path into Vedanta and the Gita for beginners
 - [Classes](${u('/classes')}): every class, with the verses it covers
-- [Listen](${u('/listen')}): Swami Sarvapriyananda chanting the verses
+- [Listen](${u('/listen')}): the verses chanted, by Swami Sarvapriyananda only or all 18 chapters in full
 - [Practice](${u('/practice')}): learn verses by heart
 - [Living it](${u('/living')}): verses for worry, anger, work, grief and a restless mind
 - [The Path](${u('/path')}): Vedanta texts in a suggested order
