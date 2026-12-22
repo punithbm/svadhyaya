@@ -1,0 +1,23 @@
+{
+ "id": "Xr3XVlgZXmw",
+ "ch": 6,
+ "from": 8,
+ "to": 9,
+ "chants": [
+  {
+   "ref": "6.8",
+   "a": 108.9,
+   "b": 123.5,
+   "score": 0.91,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "6.9",
+   "a": 2873.6,
+   "b": 2885.7,
+   "score": 0.93,
+   "how": "prompted"
+  }
+ ],
+ "missing": []
+}

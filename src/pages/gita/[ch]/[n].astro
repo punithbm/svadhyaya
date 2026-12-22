@@ -50,12 +50,21 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
         <Sloka verse={verse} />
         <p class="v-ref muted">॥ {verse.ch}.{verse.n} ॥</p>
       </div>
-      {verse.swami && <div class="v-actions"><SwamiSay verse={verse} label /></div>}
+      <div class="v-actions"><SwamiSay verse={verse} label /></div>
 
       <section class="v-sec">
         <h2 class="h-sm"><T en="Meaning" kn="ಅರ್ಥ" /></h2>
         <Meaning verse={verse} />
       </section>
+
+      {verse.words.length > 0 && (
+        <section class="v-sec">
+          <h2 class="h-sm"><T en="Word by word" kn="ಪದಶಃ ಅರ್ಥ" /></h2>
+          <dl class="words">
+            {verse.words.map(([w, m]) => <div><dt lang="sa-Latn">{w}</dt><dd lang="en">{m}</dd></div>)}
+          </dl>
+        </section>
+      )}
 
     </div>
 
@@ -120,6 +129,11 @@ const desc = `Bhagavad Gita ${verse.ref}: ${verse.en.sivananda.slice(0, 150)}`;
     .v-sec { margin-top: 32px; }
     .pn { padding-bottom: 32px; }
   }
+  .words { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .words div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .words dt { font: italic 400 1rem/1.45 Georgia, serif; color: var(--ochre); overflow-wrap: break-word; }
+  .words dd { margin: 0; font-size: 0.96rem; line-height: 1.45; color: var(--ink-2); hyphens: auto; overflow-wrap: break-word; }
+  @media (max-width: 640px) { .words { grid-template-columns: minmax(0, 1fr); } }
   .v-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
   .pn { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; padding-bottom: 56px; }
 </style>

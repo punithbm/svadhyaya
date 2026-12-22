@@ -1,0 +1,23 @@
+{
+ "id": "GHkaG-_5pVQ",
+ "ch": 6,
+ "from": 5,
+ "to": 6,
+ "chants": [
+  {
+   "ref": "6.5",
+   "a": 86.4,
+   "b": 101.3,
+   "score": 0.98,
+   "how": "roman"
+  },
+  {
+   "ref": "6.6",
+   "a": 3089.7,
+   "b": 3102.6,
+   "score": 0.91,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}

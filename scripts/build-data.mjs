@@ -45,7 +45,7 @@ const SPEAKERS = [
 ];
 
 function splitVerse(text) {
-  let t = text.replace(/।।\s*\d+\.\d+\s*।।/g, '॥').replace(/\s+/g, ' ').trim();
+  let t = text.replace(/[।॥]*\s*\d+\.\d+\s*[।॥]+/g, '॥').replace(/\s+/g, ' ').trim();
   let speaker = null;
   for (const [s, id] of SPEAKERS) {
     if (t.startsWith(s)) {
@@ -70,6 +70,17 @@ const toIast = (s) =>
     .replace(/\|/g, '|')
     .replace(/\s+([|‖])/g, ' $1');
 
+// Word-by-word meanings, "word—meaning; word—meaning". Three words come without a meaning in the
+// dataset, and 11.19 has none at all (left out).
+const WORD_GAPS = { tathā: 'and also', 'saḥ': 'that person', 'mām': 'Me' };
+const wordsOf = (text) => {
+  const list = text.replace(/\s+/g, ' ').split(';').map((p) => p.trim()).filter(Boolean).map((p) => {
+    const m = p.match(/^(.*?)\s*—\s*(.+)$/) ?? p.match(/^(\S+)-(\S+)$/);
+    return m ? [m[1].trim(), noDash(m[2]).trim().replace(/\.$/, '')] : WORD_GAPS[p] ? [p, WORD_GAPS[p]] : null;
+  });
+  return list.length && list.every(Boolean) ? list : [];
+};
+
 const outVerses = [];
 for (const v of verses) {
   const ch = v.chapter_number;
@@ -88,6 +99,7 @@ for (const v of verses) {
     iast: lines.map(toIast),
     en: { sivananda: noDash(sivananda[v.id] ?? ''), purohit: noDash(purohit[v.id] ?? '') },
     knMeaning: knMeaning[`${ch}.${n}`] ?? null,
+    words: wordsOf(v.word_meanings ?? ''),
   });
 }
 
@@ -146,10 +158,13 @@ if (fs.existsSync(chantDir)) {
   }
   for (const v of outVerses) v.chants.sort((p, q) => lecNum[p.id] - lecNum[q.id]);
 }
-// Swami's recitation cut into a file (scripts/cut-chants.py), with the Vedanta Society's permission.
+// Swami's recitation cut into a file (scripts/cut-chants.py), with the Vedanta Society's permission,
+// and the recitation from the gita/gita dataset that stands in until there is one.
 for (const v of outVerses) {
   const f = `/audio/swami/${v.ch}/${v.n}.m4a`;
   v.swami = fs.existsSync(path.join(root, 'public', f)) ? f : null;
+  v.recite = `/audio/recite/${v.ch}/${v.n}.mp3`;
+  if (!fs.existsSync(path.join(root, 'public', v.recite))) throw new Error(`no recitation for ${v.ref}`);
 }
 
 const chapters = [];

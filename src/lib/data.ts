@@ -17,6 +17,10 @@ export type Verse = {
   chants: { id: string; a: number; b: number }[];
   /** Swami's recitation as an audio file, where cut. */
   swami: string | null;
+  /** Recitation from the gita/gita dataset, played where Swami's is missing. */
+  recite: string;
+  /** Word by word: [word, meaning]. */
+  words: [string, string][];
 };
 export type Lecture = {
   id: string;

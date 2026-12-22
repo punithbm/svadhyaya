@@ -1,0 +1,16 @@
+{
+ "id": "cNh3F9PgXko",
+ "ch": 6,
+ "from": 1,
+ "to": 1,
+ "chants": [
+  {
+   "ref": "6.1",
+   "a": 2659.2,
+   "b": 2670.9,
+   "score": 0.94,
+   "how": "roman"
+  }
+ ],
+ "missing": []
+}

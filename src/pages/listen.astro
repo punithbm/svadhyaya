@@ -22,11 +22,12 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
       <p class="note"><T en="No recitations yet." kn="ಇನ್ನೂ ಪಠಣಗಳಿಲ್ಲ." /></p>
     ) : (
       <div class="ls" data-tracks={JSON.stringify(tracks)} data-names={JSON.stringify(Object.fromEntries(chapters.map((c) => [c, chapterInfo[c].name.en])))}>
+        <p class="small muted ls-pick"><T en="Pick a chapter. The number is how many of its verses have Swami's voice so far; more are being added." kn="ಅಧ್ಯಾಯ ಆರಿಸಿ. ಸಂಖ್ಯೆ: ಈವರೆಗೆ ಸ್ವಾಮೀಜಿಯವರ ಧ್ವನಿಯಲ್ಲಿರುವ ಶ್ಲೋಕಗಳು; ಇನ್ನಷ್ಟು ಸೇರುತ್ತಿವೆ." /></p>
         <div class="ls-chips" role="group" aria-label="Chapter">
-          <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en={`All · ${list.length}`} kn={`ಎಲ್ಲಾ · ${list.length}`} /></button>
+          <button type="button" class="ls-chip" data-ch="all" aria-pressed="true"><T en={`All chapters · ${list.length}`} kn={`ಎಲ್ಲಾ ಅಧ್ಯಾಯಗಳು · ${list.length}`} /></button>
           {chapters.map((c) => (
             <button type="button" class="ls-chip" data-ch={c} aria-pressed="false">
-              <T en={`Ch ${c} · ${list.filter((v) => v.ch === c).length}`} kn={`ಅ ${c} · ${list.filter((v) => v.ch === c).length}`} />
+              <T en={`Chapter ${c} · ${list.filter((v) => v.ch === c).length}`} kn={`ಅಧ್ಯಾಯ ${c} · ${list.filter((v) => v.ch === c).length}`} />
             </button>
           ))}
         </div>
@@ -57,6 +58,7 @@ const tracks = list.map((v) => ({ ref: v.ref, ch: v.ch, src: v.swami }));
   .ls-en { margin: 12px 0 0; color: var(--ink-2); max-width: 62ch; }
 
   .ls { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 48px; }
+  .ls-pick { margin: 0 0 10px; }
   .ls-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
   .ls-chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; cursor: pointer; color: var(--ink-2); }
   .ls-chip[aria-pressed='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }

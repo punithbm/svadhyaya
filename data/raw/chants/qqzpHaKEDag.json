@@ -1,0 +1,23 @@
+{
+ "id": "qqzpHaKEDag",
+ "ch": 6,
+ "from": 2,
+ "to": 2,
+ "chants": [
+  {
+   "ref": "6.1",
+   "a": 1905.1,
+   "b": 1911.7,
+   "score": 0.93,
+   "how": "roman"
+  },
+  {
+   "ref": "6.2",
+   "a": 2010.9,
+   "b": 2017.8,
+   "score": 0.68,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}
