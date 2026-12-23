@@ -97,7 +97,7 @@ const toggles = `
         </nav>
         <div class="toggles" set:html={toggles} />
         <a class="find" href="/search" aria-label="Search" title="Search" aria-current={path === '/search' ? 'page' : undefined}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
-        <button class="menu-btn" aria-controls="nav" aria-expanded="false">☰ <span class="sr">Menu</span></button>
+        <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m-1" d="M4 6h16" /><path class="m-2" d="M4 12h16" /><path class="m-3" d="M4 18h16" /></svg></button>
       </div>
     </header>
     <main>
@@ -133,8 +133,22 @@ const toggles = `
         document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === d.dataset.lang)));
         document.querySelectorAll<HTMLButtonElement>('[data-set-script]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setScript === d.dataset.script)));
       };
+      const menu = (open: boolean) => {
+        const b = document.querySelector<HTMLElement>('.menu-btn');
+        document.getElementById('nav')?.classList.toggle('open', open);
+        b?.setAttribute('aria-expanded', String(open));
+        b?.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !document.querySelector('#nav.open')) return;
+        menu(false);
+        document.querySelector<HTMLElement>('.menu-btn')?.focus();
+      });
       document.addEventListener('click', (e) => {
-        const t = (e.target as HTMLElement).closest('button');
+        const at = e.target as HTMLElement;
+        // A tap outside the open menu, or on one of its links, closes it.
+        if (document.querySelector('#nav.open') && !at.closest('.menu-btn') && (!at.closest('#nav') || at.closest('a'))) menu(false);
+        const t = at.closest('button');
         if (!t) return;
         if (t.dataset.setLang) {
           const l = t.dataset.setLang;
@@ -146,7 +160,7 @@ const toggles = `
           sync(); document.dispatchEvent(new CustomEvent('langchange'));
         }
         if (t.dataset.setScript) { d.dataset.script = t.dataset.setScript; localStorage.setItem('script', t.dataset.setScript); sync(); document.dispatchEvent(new CustomEvent('scriptchange')); }
-        if (t.classList.contains('menu-btn')) { const n = document.getElementById('nav')!; const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }
+        if (t.classList.contains('menu-btn')) menu(t.getAttribute('aria-expanded') !== 'true');
       });
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {});
       document.addEventListener('astro:page-load', () => {

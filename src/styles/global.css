@@ -103,12 +103,20 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .find { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 999px; color: var(--ink-2); }
 .find:hover, .find[aria-current] { color: var(--ochre); background: var(--paper-2); }
-.menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; }
+.menu-btn svg { display: block; margin: auto; }
+.menu-btn path { transform-origin: 12px 12px; transition: transform 0.18s, opacity 0.18s; }
+.menu-btn[aria-expanded='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.menu-btn[aria-expanded='true'] .m-1 { transform: translateY(6px) rotate(45deg); }
+.menu-btn[aria-expanded='true'] .m-2 { opacity: 0; }
+.menu-btn[aria-expanded='true'] .m-3 { transform: translateY(-6px) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .menu-btn path { transition: none; } }
 @media (max-width: 900px) {
   .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 24px 16px; }
   .nav.open { display: flex; }
   .nav a { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-  .menu-btn { display: block; margin-left: 0; padding: 8px 12px; }
+  .menu-btn { display: block; flex: none; width: 42px; height: 42px; margin-left: 0; }
+  .find { width: 42px; height: 42px; }
   .top .wrap { gap: 10px; }
   .top .wrap > .toggles { display: flex; margin-left: auto; }
   .top .wrap > .toggles .seg + .seg { display: none; }
@@ -121,9 +129,10 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
   .brand { gap: 8px; }
   .brand .mark { width: 30px; height: 30px; }
   .brand b { font-size: 1.15rem; }
-  .top .wrap { padding: 0 16px; gap: 6px; }
+  .top .wrap { gap: 6px; }
   .top .wrap > .toggles .seg button { padding: 8px 9px; }
 }
+@media (max-width: 374px) { .top .wrap { padding: 0 16px; } }
 /* The menu has the language buttons too. */
 @media (max-width: 345px) { .top .wrap > .toggles { display: none; } .top .find { margin-left: auto; } }
 @media (min-width: 901px) { .nav .toggles { display: none; } }
