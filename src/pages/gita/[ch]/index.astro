@@ -59,7 +59,8 @@ import Say from '../../../components/Say.astro';
   .sa-name { font: 500 1.4rem/1.4 var(--deva); color: var(--ink-2); margin-top: -4px; }
   .keys ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 1.15rem; }
   .ch-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; padding-bottom: 72px; }
-  .ch-body aside { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
+  .ch-body aside { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-right: 14px; }
+  .ch-body aside:hover, .ch-body aside:focus-within { scrollbar-color: var(--ochre-soft) transparent; }
   .ch-body .lec { grid-template-columns: 44px 1fr auto; }
-  @media (max-width: 900px) { .ch-head, .ch-body { grid-template-columns: minmax(0, 1fr); } .ch-body aside { position: static; max-height: none; } }
+  @media (max-width: 900px) { .ch-head, .ch-body { grid-template-columns: minmax(0, 1fr); } .ch-body aside { position: static; max-height: none; padding-right: 0; } }
 </style>

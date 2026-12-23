@@ -52,7 +52,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+/* Scrollbars in the page's own colours. scrollbar-color passes down to every scrolling box. */
+html { -webkit-text-size-adjust: 100%; scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent; }
 body {
   margin: 0;
   background: var(--paper);

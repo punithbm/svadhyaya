@@ -55,7 +55,7 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
 
 <style>
   .cp { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
-  .cp-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+  .cp-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; margin-bottom: 12px; }
   .cp-tabs:has(.cp-tab:only-child) { display: none; }
   .cp-tab { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: 0.86rem; white-space: nowrap; cursor: pointer; color: var(--ink-2); }
   .cp-tab[aria-selected='true'] { background: var(--sage); border-color: var(--sage); color: var(--card); }
