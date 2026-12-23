@@ -1,0 +1,23 @@
+{
+ "id": "Y8gSO3oKaoM",
+ "ch": 13,
+ "from": 2,
+ "to": 2,
+ "chants": [
+  {
+   "ref": "13.1",
+   "a": 72.3,
+   "b": 97.7,
+   "score": 0.81,
+   "how": "roman"
+  },
+  {
+   "ref": "13.2",
+   "a": 104.8,
+   "b": 126.7,
+   "score": 0.9,
+   "how": "roman"
+  }
+ ],
+ "missing": []
+}

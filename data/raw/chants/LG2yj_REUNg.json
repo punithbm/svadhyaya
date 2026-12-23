@@ -1,0 +1,30 @@
+{
+ "id": "LG2yj_REUNg",
+ "ch": 13,
+ "from": 7,
+ "to": 7,
+ "chants": [
+  {
+   "ref": "13.7",
+   "a": 2735.3,
+   "b": 2751.3,
+   "score": 0.63,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "13.8",
+   "a": 2759.3,
+   "b": 2775.3,
+   "score": 0.72,
+   "how": "sanskrit"
+  },
+  {
+   "ref": "13.9",
+   "a": 2783.3,
+   "b": 2797.3,
+   "score": 0.67,
+   "how": "sanskrit"
+  }
+ ],
+ "missing": []
+}

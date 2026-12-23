@@ -1,0 +1,23 @@
+{
+ "id": "MQ8frzVIuvo",
+ "ch": 14,
+ "from": 6,
+ "to": 6,
+ "chants": [
+  {
+   "ref": "14.5",
+   "a": 501.4,
+   "b": 507.7,
+   "score": 0.92,
+   "how": "roman"
+  },
+  {
+   "ref": "14.6",
+   "a": 625.4,
+   "b": 647.2,
+   "score": 0.79,
+   "how": "roman"
+  }
+ ],
+ "missing": []
+}
