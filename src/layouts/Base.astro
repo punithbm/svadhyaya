@@ -148,6 +148,20 @@ const toggles = `
         const at = e.target as HTMLElement;
         // A tap outside the open menu, or on one of its links, closes it.
         if (document.querySelector('#nav.open') && !at.closest('.menu-btn') && (!at.closest('#nav') || at.closest('a'))) menu(false);
+        if (at.closest('.find')) {
+          const q = document.querySelector<HTMLInputElement>('.srch #q');
+          if (q) { e.preventDefault(); q.focus(); q.select(); return; }
+          // iPhones open the keyboard only during the tap itself, so a stand-in box holds it
+          // until the search page is in place. It sits outside body, which the page change replaces.
+          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !document.getElementById('kb')) {
+            const k = document.createElement('input');
+            k.id = 'kb'; k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1;
+            k.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px';
+            d.append(k);
+            k.focus({ preventScroll: true });
+            setTimeout(() => k.remove(), 5000);
+          }
+        }
         const t = at.closest('button');
         if (!t) return;
         if (t.dataset.setLang) {

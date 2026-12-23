@@ -156,6 +156,12 @@ const tries = ['2.47', 'karmanye vadhikaraste', 'fear', 'peace of mind', 'medita
     document.addEventListener('langchange', lang);
     document.addEventListener('astro:before-swap', () => clearTimeout(timer), { once: true });
     input.value = new URLSearchParams(location.search).get('q') ?? '';
-    if (input.value) go(); else { input.focus({ preventScroll: true }); load().catch(() => {}); }
+    if (input.value) go(); else load().catch(() => {});
+    // The cursor waits in the box. A shared or reopened search keeps a phone's keyboard down, so the results stay visible.
+    if (!input.value || matchMedia('(hover: hover)').matches) {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+    document.getElementById('kb')?.remove();
   });
 </script>
