@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+// Brings in the shared verse player that the results' speaker buttons use.
+import SwamiSay from '../components/SwamiSay.astro';
+import { verseByRef } from '../lib/data';
+const tries = ['2.47', 'karmanye vadhikaraste', 'fear', 'peace of mind', 'meditation', 'योगः कर्मसु', 'ಕರ್ಮ'];
+---
+<Base title="Search" description="Search the Bhagavad Gita by verse number, Sanskrit or meaning, and Swami Sarvapriyananda's classes by topic." noindex>
+  <section class="wrap narrow srch">
+    <h1><T en="Search" kn="ಹುಡುಕಿ" /></h1>
+    <form class="s-form" role="search" action="/search">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" name="q" id="q" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" maxlength="200" placeholder="2.47, karmanye, fear, ಕರ್ಮ" aria-label="Search verses, classes and talks" />
+    </form>
+    <p class="s-count muted small" role="status"></p>
+    <div class="s-try">
+      <p class="muted small"><T en="Type a verse number, words from the verse in any script, or what it is about." kn="ಶ್ಲೋಕ ಸಂಖ್ಯೆ, ಶ್ಲೋಕದ ಪದಗಳು (ಯಾವುದೇ ಲಿಪಿ), ಅಥವಾ ವಿಷಯ ಟೈಪ್ ಮಾಡಿ." /></p>
+      <div class="s-chips">{tries.map((t) => <button type="button" class="s-chip" data-q={t}>{t}</button>)}</div>
+    </div>
+    <div class="s-out"></div>
+    <div hidden><SwamiSay verse={verseByRef['2.47']} /></div>
+  </section>
+</Base>
+<style is:global>
+  .srch { padding-block: 48px 96px; }
+  .srch h1 { margin-bottom: 18px; }
+  .s-form { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 18px; color: var(--muted); box-shadow: var(--shadow); }
+  .s-form:focus-within { border-color: var(--ochre); }
+  .s-form svg { flex: none; }
+  .s-form input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 1.1rem; color: var(--ink); padding: 13px 0; }
+  .s-count { margin: 12px 0 0 18px; min-height: 1.6em; }
+  .s-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .s-chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-size: 0.92rem; cursor: pointer; color: var(--ink-2); }
+  .s-chip:hover { border-color: var(--ochre); }
+  .s-out h2 { font-size: 1.3rem; margin: 32px 0 4px; }
+  .s-item { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .s-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .s-item a { text-decoration: none; }
+  .s-item a:hover { text-decoration: underline; }
+  .s-ref { font: 400 1.05rem/1.3 var(--serif); }
+  .s-sa { margin: 6px 0; white-space: pre-line; color: var(--ink); font-size: 1.08rem; line-height: 1.7; }
+  .s-sa.s-dev { font-family: var(--deva); }
+  .s-sa.s-kn { font-family: var(--knserif); }
+  .s-mean { margin: 0; color: var(--ink-2); font-size: 0.98rem; }
+  .s-out mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .s-mo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 0; }
+  .s-play { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ochre); cursor: pointer; padding: 0; }
+  .s-play:hover { border-color: var(--ochre); }
+  .s-mo b { display: block; font-weight: 600; line-height: 1.4; }
+  .s-more { margin-top: 14px; }
+</style>
+<script>
+  import { makeSearch, plain, type Data, type Moment, type Results, type VerseRow, type ChapterRow } from '../lib/search';
+  import { manager } from '../lib/player';
+  import { fmtTime } from '../lib/time';
+  let ready: Promise<ReturnType<typeof makeSearch>> | null = null;
+  const load = () => (ready ??= fetch('/search.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d: Data) => makeSearch(d)).catch((e) => { ready = null; throw e; }));
+  const kn = () => document.documentElement.dataset.lang === 'kn';
+  const say = (en: string, k: string) => (kn() ? k : en);
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const link = (href: string, text: string, cls = '') => { const a = el('a', cls, text); a.href = href; return a; };
+
+  // Marks words that start with a searched word. Text nodes only, so nothing typed can become markup.
+  const marked = (box: HTMLElement, text: string, toks: string[]) => {
+    for (const part of text.split(/([\p{L}\p{M}\p{N}']+)/u)) {
+      const p = plain(part);
+      box.append(part && toks.some((t) => (t.length > 2 ? p.startsWith(t) : p === t)) ? el('mark', '', part) : part);
+    }
+    return box;
+  };
+  const verseItem = (v: VerseRow, toks: string[]) => {
+    const d = el('div', 's-item'), top = el('div', 's-top');
+    top.append(link(`/gita/${v.r.replace('.', '/')}`, v.r, 's-ref'));
+    const b = document.querySelector('.srch .ssay')!.cloneNode(true) as HTMLElement;
+    b.dataset.ssay = v.a; b.dataset.ref = v.r; b.removeAttribute('data-playing');
+    b.title = v.s ? `Hear Swami chant ${v.r}` : `Hear ${v.r} recited`; b.setAttribute('aria-label', b.title);
+    top.append(b);
+    d.append(top);
+    for (const [c, t, l] of [['s-dev', v.d, 'sa'], ['s-kn', v.k, 'sa-Knda'], ['s-iast', v.i, 'sa-Latn']]) { const p = el('p', `s-sa ${c}`, t); p.lang = l; d.append(p); }
+    // The second translation is shown when only that one has the word.
+    const has = (s: string) => toks.filter((t) => ` ${plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ')}`.includes(` ${t}`)).length;
+    d.append(kn() && v.km ? el('p', 's-mean', v.km) : marked(el('p', 's-mean'), has(v.p) > has(v.e) ? v.p : v.e, toks));
+    return d;
+  };
+  const chapterItem = (c: ChapterRow) => {
+    const d = el('div', 's-item');
+    d.append(link(`/gita/${c.ch}`, say(`Chapter ${c.ch}: ${c.en}`, `ಅಧ್ಯಾಯ ${c.ch}: ${c.kn}`), 's-ref'));
+    return d;
+  };
+  const momentItem = (m: Moment, toks: string[]) => {
+    const d = el('div', 's-item s-mo'), b = el('button', 's-play'), box = el('div');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Play ${m.title}`);
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+    b.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('ssay:stop'));
+      manager()?.play(m.talk.id, m.t ?? undefined, { title: m.talk.g === 'Gita class' ? m.talk.t : `${m.talk.g} · ${m.talk.t}`, href: m.talk.h }, null);
+    });
+    const where = m.talk.g === 'Gita class' ? m.talk.t : `${m.talk.g} · ${m.talk.t}`;
+    const sub = el('span', 'muted small');
+    sub.append(link(m.talk.h, m.t === null ? m.talk.g : where), m.t === null ? '' : ` · ${fmtTime(m.t)}`);
+    box.append(marked(el('b'), m.title, toks), sub);
+    d.append(b, box);
+    return d;
+  };
+  const section = <X,>(title: string, list: X[], first: number, make: (x: X) => HTMLElement) => {
+    const s = el('section');
+    if (!list.length) return s;
+    s.append(el('h2', '', `${title} (${list.length})`));
+    const box = el('div');
+    let n = 0;
+    const more = el('button', 'btn ghost sm s-more', say('Show more', 'ಇನ್ನಷ್ಟು ತೋರಿಸಿ'));
+    const add = () => { box.append(...list.slice(n, (n += first)).map(make)); more.hidden = n >= list.length; };
+    more.type = 'button';
+    more.addEventListener('click', add);
+    add();
+    s.append(box, more);
+    return s;
+  };
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('.srch');
+    if (!root || root.dataset.init) return;
+    root.dataset.init = '';
+    const input = root.querySelector<HTMLInputElement>('#q')!, out = root.querySelector<HTMLElement>('.s-out')!;
+    const count = root.querySelector<HTMLElement>('.s-count')!, tips = root.querySelector<HTMLElement>('.s-try')!;
+    let timer = 0, turn = 0;
+    const show = (r: Results, q: string) => {
+      const toks = plain(q).split(/[^\p{L}\p{M}\p{N}]+/u).filter((t) => t.length > 1 && !/^(the|of|is|in|to|and|an|on|it|what|how|who|for)$/.test(t));
+      const verses = section(say('Verses', 'ಶ್ಲೋಕಗಳು'), r.verses, 10, (v) => verseItem(v, toks));
+      out.replaceChildren(
+        section(say('Chapters', 'ಅಧ್ಯಾಯಗಳು'), r.chapters, 6, chapterItem), verses,
+        section(say('Classes and talks', 'ತರಗತಿ ಮತ್ತು ಉಪನ್ಯಾಸಗಳು'), r.moments, 10, (m) => momentItem(m, toks)),
+      );
+      const any = r.verses.length + r.chapters.length + r.moments.length;
+      count.textContent = !any ? say('Nothing found. Try a single word, or a verse number like 2.47.', 'ಏನೂ ಸಿಗಲಿಲ್ಲ. ಒಂದೇ ಪದ ಅಥವಾ 2.47 ರಂತಹ ಶ್ಲೋಕ ಸಂಖ್ಯೆ ಪ್ರಯತ್ನಿಸಿ.')
+        : r.loose ? say('Nothing has all of those words. These have some of them.', 'ಎಲ್ಲ ಪದಗಳೂ ಇರುವ ಫಲಿತಾಂಶ ಇಲ್ಲ. ಕೆಲವು ಪದಗಳಿರುವವು ಇಲ್ಲಿವೆ.')
+        : '';
+      tips.hidden = any > 0;
+    };
+    const go = async () => {
+      const q = input.value.trim(), mine = ++turn;
+      history.replaceState(history.state, '', q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+      if (!q) { out.replaceChildren(); count.textContent = ''; tips.hidden = false; return; }
+      try {
+        if (!out.childElementCount) count.textContent = say('Searching…', 'ಹುಡುಕುತ್ತಿದೆ…');
+        const find = await load();
+        if (mine === turn && root.isConnected) show(find(q), q);
+      } catch { if (mine === turn) count.textContent = say('Search did not load. Check the connection and try again.', 'ಹುಡುಕಾಟ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'); }
+    };
+    input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(go, 150); });
+    root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); go(); input.blur(); });
+    root.querySelectorAll<HTMLElement>('.s-chip').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.q!; go(); }));
+    const lang = () => { if (root.isConnected) go(); else document.removeEventListener('langchange', lang); };
+    document.addEventListener('langchange', lang);
+    document.addEventListener('astro:before-swap', () => clearTimeout(timer), { once: true });
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    if (input.value) go(); else { input.focus({ preventScroll: true }); load().catch(() => {}); }
+  });
+</script>

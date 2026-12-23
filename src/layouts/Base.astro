@@ -96,6 +96,7 @@ const toggles = `
           <div class="toggles" set:html={toggles} />
         </nav>
         <div class="toggles" set:html={toggles} />
+        <a class="find" href="/search" aria-label="Search" title="Search" aria-current={path === '/search' ? 'page' : undefined}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
         <button class="menu-btn" aria-controls="nav" aria-expanded="false">☰ <span class="sr">Menu</span></button>
       </div>
     </header>

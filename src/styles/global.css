@@ -100,6 +100,8 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
 .seg button { border: 0; background: none; padding: 5px 11px; font-size: 0.85rem; cursor: pointer; color: var(--ink-2); }
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.find { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 999px; color: var(--ink-2); }
+.find:hover, .find[aria-current] { color: var(--ochre); background: var(--paper-2); }
 .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 @media (max-width: 900px) {
   .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 24px 16px; }
@@ -113,7 +115,16 @@ html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='
   .seg button { padding: 8px 12px; font-size: 0.9rem; min-height: 36px; }
   .nav a { padding: 13px 0; font-size: 1.05rem; }
 }
-@media (max-width: 380px) { .brand small { display: none; } }
+@media (max-width: 480px) {
+  .brand small { display: none; }
+  .brand { gap: 8px; }
+  .brand .mark { width: 30px; height: 30px; }
+  .brand b { font-size: 1.15rem; }
+  .top .wrap { padding: 0 16px; gap: 6px; }
+  .top .wrap > .toggles .seg button { padding: 8px 9px; }
+}
+/* The menu has the language buttons too. */
+@media (max-width: 345px) { .top .wrap > .toggles { display: none; } .top .find { margin-left: auto; } }
 @media (min-width: 901px) { .nav .toggles { display: none; } }
 
 /* bits */
