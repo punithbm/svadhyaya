@@ -5,9 +5,9 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "svadhyaya-plum.vercel.app" }],
-      "destination": "https://svadhyaya.app/:path*",
+      "destination": "https://svadhyaya.app/$1",
       "permanent": true
     }
   ],
