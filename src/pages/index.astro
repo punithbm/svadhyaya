@@ -28,7 +28,6 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
         <a class="btn" href="/start"><T en="Start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /> →</a>
         <a class="btn ghost" href="/path"><T en="See the whole path" kn="ಇಡೀ ದಾರಿ ನೋಡಿ" /></a>
       </p>
-      <Invocation />
       <div class="resume" hidden>
         <a class="r-verse" href="/" hidden><T en="Continue at verse" kn="ಶ್ಲೋಕ ಮುಂದುವರಿಸಿ:" /> <b class="resume-ref"></b> →</a>
         <a class="r-page" href="/" hidden><T en="Back to" kn="ಮರಳಿ:" /> <b></b> →</a>
@@ -40,6 +39,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
     </div>
 
     <div class="sample">
+      <Invocation />
       <p class="sample-cap"><T en="How a verse page reads (2.47)" kn="ಶ್ಲೋಕದ ಪುಟ ಹೀಗಿರುತ್ತದೆ (2.47)" /></p>
       <div class="sample-box">
       <a class="ruled sample-card" href="/gita/2/47">
