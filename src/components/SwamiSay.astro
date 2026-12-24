@@ -30,7 +30,7 @@ const say = verse.swami ? `Hear Swami chant ${verse.ref}` : `Hear ${verse.ref} r
       document.querySelectorAll('.sloka .line.ssay-on').forEach((e) => e.classList.remove('ssay-on', 'on'));
     };
     a.onended = a.onerror = off;
-    document.addEventListener('ssay:stop', () => { a.pause(); off(); });
+    document.addEventListener('ssay:stop', () => { if (!a.paused) a.pause(); off(); });
     document.addEventListener('astro:before-swap', () => { a.pause(); off(); });
     document.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('.ssay');

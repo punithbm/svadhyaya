@@ -127,13 +127,15 @@ export class PlayerManager {
     clearInterval(this.ticker);
     if (st === 1) {
       document.dispatchEvent(new Event('ssay:stop'));
-      document.querySelectorAll<HTMLAudioElement>('.ls-audio').forEach((a) => a.pause());
+      document.querySelectorAll<HTMLAudioElement>('.ls-audio').forEach((a) => a.paused || a.pause());
       if (this.sound) this.lockScreen(true);
       this.ticker = window.setInterval(() => this.clock(), 1000);
       this.saver = window.setInterval(() => this.save(), 5000);
       try { if (this.yt.getPlaybackRate?.() !== this.rate) this.yt.setPlaybackRate(this.rate); } catch {}
     }
     else if (st === 2 || st === 0) this.save();
+    // Last, because Safari marks the whole page paused when any other sound on it is paused.
+    if (this.sound && navigator.mediaSession) navigator.mediaSession.playbackState = st === 1 || st === 3 ? 'playing' : 'paused';
     this.layout(); this.emit();
   }
 
@@ -204,6 +206,7 @@ export class PlayerManager {
     const ms = navigator.mediaSession;
     if (!ms || (!on && !this.locked)) return;
     this.locked = on;
+    if (!on) ms.playbackState = 'none';
     const h: Record<string, MediaSessionActionHandler> = {
       play: () => this.snd.playVideo(),
       pause: () => this.snd.pauseVideo(),

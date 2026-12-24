@@ -35,7 +35,7 @@ export class Sound {
   }
   loaded(id: string) { return this.id === id; }
   playVideo() { this.el.play().catch(() => {}); }
-  pauseVideo() { this.el.pause(); }
+  pauseVideo() { if (!this.el.paused) this.el.pause(); }
   stopVideo() { this.id = null; this.want = null; this.el.pause(); this.el.removeAttribute('src'); this.el.load(); }
   seekTo(t: number) {
     const x = Math.max(0, t + this.shift);

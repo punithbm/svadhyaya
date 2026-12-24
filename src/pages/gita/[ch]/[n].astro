@@ -28,8 +28,7 @@ const desc = clip(`${verseName(verse)}: ${verse.en.sivananda}`);
 <Base title={`${verseName(verse)}: ${verse.words.length ? 'Meaning, Word by Word, Audio' : 'Meaning and Audio'}`} description={desc} ld={[verseLd(Astro.site, verse), crumbs(Astro.site, [['The Gita', '/gita'], [`Chapter ${verse.ch}`, `/gita/${verse.ch}`], [verse.ref, `/gita/${verse.ch}/${verse.n}`]])]}>
   <div class="wrap">
     <p class="crumbs">
-      <a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a> ›
-      <a href={`/gita/${verse.ch}`}><T en={`Chapter ${verse.ch}: ${info.name.en}`} kn={`ಅಧ್ಯಾಯ ${verse.ch}: ${info.name.kn}`} /></a>
+      <a href="/gita"><T en="The Gita" kn="ಗೀತೆ" /></a> ›{' '}<a href={`/gita/${verse.ch}`}><T en={`Chapter ${verse.ch}: ${info.name.en}`} kn={`ಅಧ್ಯಾಯ ${verse.ch}: ${info.name.kn}`} /></a>
     </p>
   </div>
   <article class="wrap verse-page">

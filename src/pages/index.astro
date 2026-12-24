@@ -151,7 +151,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
     .sample-card > .tag { left: 34px; }
     .sample-card :global(.s-dev) { font-size: 1.15rem !important; }
     .sample-card :global(.s-kn) { font-size: 1.1rem !important; }
-    .cta .btn { flex: 1; justify-content: center; }
+    .cta .btn { flex: 1; justify-content: center; white-space: nowrap; }
   }
   @media (max-width: 560px) { .voice { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
   .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
