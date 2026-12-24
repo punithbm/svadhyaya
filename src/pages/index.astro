@@ -39,7 +39,6 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
     </div>
 
     <div class="sample">
-      <Invocation />
       <p class="sample-cap"><T en="How a verse page reads (2.47)" kn="ಶ್ಲೋಕದ ಪುಟ ಹೀಗಿರುತ್ತದೆ (2.47)" /></p>
       <div class="sample-box">
       <a class="ruled sample-card" href="/gita/2/47">
@@ -50,11 +49,12 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
         <p class="sample-by"><span class="tag translator"><T en="Translation" kn="ಅನುವಾದ" /></span></p>
       </a>
       <div class="sample-say"><SwamiSay verse={ex} label /></div>
-      </div>
       <div class="note sample-note">
         <T en={`Swami’s class #${exLec.num}, ${Math.round(exLec.duration / 60)} min.`} kn={`ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿ #${exLec.num}, ${Math.round(exLec.duration / 60)} ನಿಮಿಷ.`} /><br />
         <T en="Hear him chant it, then explain it." kn="ಅವರ ಪಠಣ ಕೇಳಿ, ನಂತರ ವಿವರಣೆ ಕೇಳಿ." />
       </div>
+      </div>
+      <Invocation />
     </div>
   </section>
 

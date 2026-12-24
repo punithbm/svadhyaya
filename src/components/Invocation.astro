@@ -9,22 +9,23 @@ import T from './T.astro';
     <svg class="i-pause" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" /></svg>
   </button>
   <div>
+    <p class="inv-cap"><T en="How Swami opens every class" kn="ಸ್ವಾಮೀಜಿ ಪ್ರತಿ ತರಗತಿ ಆರಂಭಿಸುವುದು ಹೀಗೆ" /></p>
     <div class="sloka inv-s" data-ref="invocation">
       <div class="s-dev" lang="sa"><span class="line">वसुदेवसुतं देवं कंसचाणूरमर्दनम्।</span><span class="line">देवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम्॥</span></div>
       <div class="s-kn" lang="sa-Knda"><span class="line">ವಸುದೇವಸುತಂ ದೇವಂ ಕಂಸಚಾಣೂರಮರ್ದನಮ್।</span><span class="line">ದೇವಕೀಪರಮಾನನ್ದಂ ಕೃಷ್ಣಂ ವನ್ದೇ ಜಗದ್ಗುರುಮ್॥</span></div>
       <div class="s-iast" lang="sa-Latn"><span class="line">vasudeva-sutaṁ devaṁ kaṁsa-cāṇūra-mardanam</span><span class="line">devakī-paramānandaṁ kṛṣṇaṁ vande jagad-gurum</span></div>
     </div>
     <p class="inv-m"><T en="I bow to Krishna, teacher of the world: Vasudeva's son, slayer of Kamsa and Chanura, his mother Devaki's highest joy." kn="ವಸುದೇವನ ಮಗ, ಕಂಸ ಚಾಣೂರರನ್ನು ಸಂಹರಿಸಿದವನು, ದೇವಕಿಯ ಪರಮಾನಂದ, ಜಗದ್ಗುರು ಕೃಷ್ಣನಿಗೆ ವಂದನೆ." /></p>
-    <p class="inv-cap"><T en="How Swami opens every class" kn="ಸ್ವಾಮೀಜಿ ಪ್ರತಿ ತರಗತಿ ಆರಂಭಿಸುವುದು ಹೀಗೆ" /></p>
   </div>
 </div>
 <style>
-  .inv { display: flex; align-items: flex-start; gap: 16px; margin: 0 0 32px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .inv { display: flex; align-items: flex-start; gap: 16px; margin: 76px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
   .inv-b { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-top: 4px; padding: 0; border: 0; border-radius: 50%; background: var(--ochre); color: var(--card); cursor: pointer; }
   .inv-b[data-playing] .i-play, .inv-b:not([data-playing]) .i-pause { display: none; }
-  .inv-cap { margin: 8px 0 0; font: 400 1.05rem/1.3 var(--hand); color: var(--ochre); }
+  .inv-cap { margin: 0 0 4px; font: 400 1.05rem/1.3 var(--hand); color: var(--ochre); }
   .inv .inv-s { margin: 0; }
   .inv .inv-s > div { font-size: 1.12rem; line-height: 1.6; }
   .inv-m { margin: 4px 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-2); }
+  @media (max-width: 900px) { .inv { margin-top: 28px; } }
   @media (max-width: 480px) { .inv { gap: 12px; padding: 14px; } .inv .inv-s > div { font-size: 1rem; } }
 </style>

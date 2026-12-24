@@ -17,6 +17,7 @@ const say = verse.swami ? `Hear Swami chant ${verse.ref}` : `Hear ${verse.ref} r
   .ssay-l[data-playing] svg { color: inherit; }
   :global(.vlist) .ssay { display: flex; width: 26px; height: 26px; margin-top: 8px; }
   :global(.ra) .ssay { width: 26px; height: 26px; }
+  .ssay:not(.ssay-l)::after { content: ''; position: absolute; inset: -8px; } /* easier to tap */
   .ssay:hover { border-color: var(--ochre); }
   .ssay[data-playing] { background: var(--ochre); border-color: var(--ochre); color: var(--paper); }
 </style>
