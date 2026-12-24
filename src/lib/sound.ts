@@ -7,7 +7,8 @@ type Episodes = Record<string, [string, number]>;
 let eps: Episodes = {};
 let loading: Promise<void> | null = null;
 export const loadEpisodes = () =>
-  (loading ??= fetch('/class-audio.json').then((r) => r.json()).then((d) => { eps = d; }).catch(() => { loading = null; }));
+  (loading ??= fetch('/class-audio.json').then((r) => r.json()).then((d) => { eps = { ...eps, ...d }; }).catch(() => { loading = null; }));
+export const addEpisode = (id: string, ep: [string, number]) => { eps[id] = ep; };
 export const hasSound = (id: string | null) => !!id && Object.hasOwn(eps, id);
 
 export class Sound {

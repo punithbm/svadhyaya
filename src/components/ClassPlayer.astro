@@ -1,8 +1,10 @@
 ---
-// Swami Sarvapriyananda's class, embedded from the Vedanta Society of New York channel.
+// Swami Sarvapriyananda's class: the sound from the Vedanta Society's podcast, which opens first,
+// or the video from their YouTube channel.
 import T from './T.astro';
 import { fmtTime, mins, type Lecture } from '../lib/data';
 import podcast from '../data/podcast.json';
+const eps = podcast as Record<string, (string | number)[]>;
 const { lectures, loopKey, n, chants = [] } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number; chants?: { id: string; a: number; b: number }[] };
 const found = chants.filter((c) => lectures.some((l) => l.id === c.id));
 const fmtDate = (d: string | null) => (d ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
@@ -18,18 +20,38 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
   </div>
   {lectures.map((l, i) => (
     <div class="cp-panel" data-id={l.id} hidden={i !== 0}>
-      <div class="cp-video" data-mp-slot={l.id}>
+      {l.id in eps && (
+        <div class="seg cp-mode" role="group" aria-label="Listen or watch">
+          <button type="button" data-mode="listen" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4.5" height="6" rx="1.6" /><rect x="16.5" y="14" width="4.5" height="6" rx="1.6" /></svg><T en="Listen" kn="ಆಲಿಸಿ" /></button>
+          <button type="button" data-mode="video" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M10 9v6l5-3z" fill="currentColor" /></svg><T en="Video" kn="ವಿಡಿಯೊ" /></button>
+        </div>
+      )}
+      {l.id in eps && (
+        <div class="cp-listen" data-id={l.id} data-ep={JSON.stringify(eps[l.id])} data-dur={l.duration}>
+          <div class="cp-head">
+            <img src="/swami-sketch.webp" alt="" width="56" height="56" loading="lazy" />
+            <p class="cp-name">{l.title.replace(/^Bhagavad Gita \| /, '')}</p>
+          </div>
+          <input class="cp-bar" type="range" min="0" max={l.duration} value="0" step="1" autocomplete="off" aria-label="Position in the class" />
+          <div class="cp-times"><span class="cp-t">0:00</span><span class="cp-d">{fmtTime(l.duration)}</span></div>
+          <div class="cp-ctl">
+            <span></span>
+            <button type="button" class="cp-skip" data-skip="-10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M4.6 10A8 8 0 1 1 4 14" /></svg><small>10</small></button>
+            <button type="button" class="cp-pp" aria-label="Play">
+              <svg class="i-play" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8.5 5v14l11-7z" fill="currentColor" /></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" /></svg>
+            </button>
+            <button type="button" class="cp-skip" data-skip="30" aria-label="Forward 30 seconds"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5" /><path d="M19.4 10A8 8 0 1 0 20 14" /></svg><small>30</small></button>
+            <button type="button" class="cp-rate" aria-label="Playback speed">1×</button>
+          </div>
+        </div>
+      )}
+      <div class="cp-video" data-mp-slot={l.id} hidden={l.id in eps}>
         <button type="button" class="cp-poster" data-id={l.id} aria-label={`Play class ${l.num}`}>
           <img src={`https://i.ytimg.com/vi/${l.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
           <span class="cp-play">▶</span>
         </button>
       </div>
-      {l.id in podcast && (
-        <button type="button" class="cp-sound" data-id={l.id}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4.5" height="6" rx="1.6" /><rect x="16.5" y="14" width="4.5" height="6" rx="1.6" /></svg>
-          <span><T en="Sound only" kn="ಧ್ವನಿ ಮಾತ್ರ" /> <small><T en="keeps playing when the phone locks" kn="ಫೋನ್ ಲಾಕ್ ಆದರೂ ಮುಂದುವರಿಯುತ್ತದೆ" /></small></span>
-        </button>
-      )}
       <p class="cp-meta muted small">
         <T en={`Class ${l.num} · ${mins(l.duration)} min`} kn={`ತರಗತಿ ${l.num} · ${mins(l.duration)} ನಿಮಿಷ`} />
         {l.date && <> · {fmtDate(l.date)}</>} ·{' '}
@@ -65,10 +87,34 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
   .cp-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
   .cp-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(250, 246, 238, 0.92); color: var(--ink); display: grid; place-items: center; font-size: 1.4rem; padding-left: 4px; }
   .cp-video[data-covered] .cp-poster { visibility: hidden; }
-  .cp-sound { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--sage); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-  .cp-sound:hover, .cp-sound[aria-pressed='true'] { background: var(--sage-soft); }
-  .cp-sound svg { flex: none; }
-  .cp-sound small { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
+  .cp-mode { display: flex; margin-bottom: 12px; }
+  .cp-mode button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; font-size: 0.94rem; font-weight: 600; }
+  .cp-listen { padding: 18px 18px 14px; border-radius: 8px; background: var(--sage-soft); }
+  .cp-listen[hidden], .cp-video[hidden] { display: none; }
+  .cp-head { display: flex; align-items: center; gap: 14px; }
+  .cp-head img { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: var(--paper); border: 1px solid var(--line); }
+  .cp-name { margin: 0; font-weight: 600; line-height: 1.35; }
+  .cp-bar { --p: 0%; display: block; width: 100%; height: 24px; margin: 12px 0 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+  .cp-bar::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--sage) var(--p), color-mix(in srgb, var(--sage) 24%, transparent) var(--p)); }
+  .cp-bar::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--sage) var(--p), color-mix(in srgb, var(--sage) 24%, transparent) var(--p)); }
+  .cp-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; background: var(--sage); }
+  .cp-bar::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--sage); }
+  .cp-times { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .cp-ctl { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 14px; margin-top: 2px; }
+  .cp-ctl button { border: 0; background: none; padding: 0; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .cp-ctl .cp-pp { width: 60px; height: 60px; border-radius: 50%; background: var(--sage); color: var(--card); }
+  .cp-pp[data-on] .i-play, .cp-pp:not([data-on]) .i-pause { display: none; }
+  .cp-ctl .cp-skip { position: relative; width: 46px; height: 46px; }
+  .cp-skip small { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 3px; font-size: 0.64rem; font-weight: 700; }
+  .cp-ctl .cp-rate { justify-self: end; min-width: 44px; height: 44px; font: 600 0.92rem/1 var(--sans); color: var(--ink-2); }
+  @media (max-width: 400px) {
+    .cp-listen { padding-inline: 12px; }
+    .cp-ctl { gap: 2px; grid-template-columns: minmax(36px, 1fr) auto auto auto minmax(36px, 1fr); }
+    .cp-ctl .cp-pp { width: 56px; height: 56px; }
+    .cp-ctl .cp-skip { width: 42px; }
+    .cp-ctl .cp-rate { min-width: 36px; }
+  }
+  .cp-listen :focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
   .cp-meta { margin: 10px 2px 4px; }
   .cp-outline summary { cursor: pointer; color: var(--ink-2); font-size: 0.92rem; padding: 4px 2px; }
   .cp-outline ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.92rem; columns: 2; column-gap: 24px; }
@@ -79,8 +125,10 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
 </style>
 
 <script>
-  import { manager } from '../lib/player';
-  import { loadEpisodes } from '../lib/sound';
+  import { manager, posOf } from '../lib/player';
+  import { addEpisode, loadEpisodes } from '../lib/sound';
+  import { fmtTime } from '../lib/time';
+  type Mode = 'listen' | 'video';
   let off: (() => void) | null = null;
   document.addEventListener('astro:before-swap', () => { off?.(); off = null; });
 
@@ -91,32 +139,111 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
     root.dataset.init = '';
     const titles: Record<string, string> = JSON.parse(root.querySelector<HTMLElement>('.cp-tabs')!.dataset.titles!);
     const ids = Object.keys(titles);
-    const slotOf = (id: string) => root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"] .cp-video`);
+    const cards = [...root.querySelectorAll<HTMLElement>('.cp-listen')];
+    const cardOf = (id: string) => cards.find((c) => c.dataset.id === id) ?? null;
+    // The page carries its own episodes, so the first tap plays without waiting for the full list.
+    cards.forEach((c) => addEpisode(c.dataset.id!, JSON.parse(c.dataset.ep!)));
+    loadEpisodes();
     const meta = (id: string) => ({ title: titles[id], href: location.pathname });
     let current = ids[0];
-    const play = (id: string, t?: number, sound?: boolean) => m.play(id, t, meta(id), slotOf(id), sound);
-    if (root.querySelector('.cp-sound')) loadEpisodes(); // ready before the tap
-    const paint = () => root.querySelectorAll<HTMLElement>('.cp-sound').forEach((b) => b.setAttribute('aria-pressed', String(m.playing && m.sound && m.id === b.dataset.id)));
-    off = m.onChange(paint) as () => void;
-    paint();
+    let mode: Mode = localStorage.getItem('cpmode') === 'video' ? 'video' : 'listen';
+    const ours = (id: string | null) => m.playing && !!id && m.id === id;
+    const slotOf = (id: string) =>
+      (mode === 'listen' && cardOf(id)) || root.querySelector<HTMLElement>(`.cp-panel[data-id="${id}"] .cp-video`);
+    const play = (id: string, t?: number) => m.play(id, t, meta(id), slotOf(id), mode === 'listen' && !!cardOf(id));
+    const state = () => { try { return m.yt?.getPlayerState?.() ?? -1; } catch { return -1; } };
+
+    const view = (to: Mode) => {
+      mode = to;
+      root.querySelectorAll<HTMLElement>('.cp-panel').forEach((p) => {
+        const card = cardOf(p.dataset.id!);
+        const listen = to === 'listen' && !!card;
+        if (card) card.hidden = !listen;
+        p.querySelector<HTMLElement>('.cp-video')!.hidden = listen;
+        p.querySelectorAll<HTMLElement>('.cp-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === to)));
+      });
+    };
+
+    let held: HTMLInputElement | null = null; // the bar being dragged
+    const clock = (c: HTMLElement, t: number) => {
+      const d = +c.dataset.dur!;
+      const bar = c.querySelector<HTMLInputElement>('.cp-bar')!;
+      if (held !== bar) bar.value = String(Math.floor(t));
+      bar.style.setProperty('--p', `${Math.min(100, (t / d) * 100)}%`);
+      bar.setAttribute('aria-valuetext', fmtTime(t));
+      c.querySelector('.cp-t')!.textContent = fmtTime(t);
+    };
+    const paint = () => cards.forEach((c) => {
+      const id = c.dataset.id!, on = ours(id) && m.sound, st = on ? state() : -1;
+      const pp = c.querySelector<HTMLElement>('.cp-pp')!;
+      const going = st === 1 || st === 3;
+      pp.toggleAttribute('data-on', going);
+      pp.setAttribute('aria-label', going ? 'Pause' : 'Play');
+      c.querySelector('.cp-rate')!.textContent = `${m.rate}×`;
+      if (held !== c.querySelector('.cp-bar')) clock(c, on ? m.time() : posOf(id));
+    });
+    const change = () => {
+      // Sound or video can also be picked in the floating player, or fall back to video.
+      if (m.playing && m.id && ids.includes(m.id) && cardOf(m.id) && m.sound !== (mode === 'listen')) {
+        view(m.sound ? 'listen' : 'video');
+        m.attach(slotOf(m.id));
+      }
+      paint();
+    };
+
     const show = (id: string) => {
       current = id;
       root.querySelectorAll<HTMLElement>('.cp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
       root.querySelectorAll<HTMLElement>('.cp-panel').forEach((p) => (p.hidden = p.dataset.id !== id));
-      if (m.playing && m.id === id) m.attach(slotOf(id));
+      if (ours(id)) m.attach(slotOf(id));
       else m.layout();
     };
 
     // A class already playing from an earlier page docks back into this page if it belongs here.
-    if (m.playing && m.id && ids.includes(m.id)) { show(m.id); m.attach(slotOf(m.id)); m.meta = meta(m.id); }
-    else m.attach(null);
+    if (m.playing && m.id && ids.includes(m.id)) {
+      if (cardOf(m.id)) mode = m.sound ? 'listen' : 'video';
+      view(mode); show(m.id); m.attach(slotOf(m.id)); m.meta = meta(m.id);
+    } else { view(mode); m.attach(null); }
+    paint();
+    const unsub = m.onChange(change);
+    const tick = setInterval(() => m.sound && m.playing && paint(), 500);
+    off = () => { unsub(); clearInterval(tick); };
+
+    cards.forEach((c) => {
+      const bar = c.querySelector<HTMLInputElement>('.cp-bar')!;
+      bar.addEventListener('input', () => { held = bar; clock(c, +bar.value); });
+      bar.addEventListener('change', () => {
+        held = null;
+        const id = c.dataset.id!;
+        if (ours(id) && m.sound) { m.yt.seekTo(+bar.value, true); paint(); } else play(id, +bar.value);
+      });
+    });
 
     root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
       if (!b) return;
-      if (b.classList.contains('cp-tab')) show(b.dataset.id!);
-      else if (b.classList.contains('cp-poster')) play(b.dataset.id!, undefined, false);
-      else if (b.classList.contains('cp-sound')) play(b.dataset.id!, undefined, true);
+      if (b.dataset.mode) {
+        const to = b.dataset.mode as Mode;
+        if (to === mode) return;
+        localStorage.setItem('cpmode', to);
+        const on = ours(current), going = on && [1, 3].includes(state());
+        if (on && !going) m.close(); // paused: keep the place, start nothing
+        view(to);
+        if (going) play(current); // carry on from the same moment
+        else paint();
+      }
+      else if (b.classList.contains('cp-tab')) show(b.dataset.id!);
+      else if (b.classList.contains('cp-poster')) play(b.dataset.id!);
+      else if (b.classList.contains('cp-pp')) {
+        if (ours(current) && m.sound && [1, 3].includes(state())) m.yt.pauseVideo();
+        else play(current);
+      }
+      else if (b.dataset.skip) {
+        const d = +b.dataset.skip;
+        if (ours(current) && m.sound) { m.skip(d); paint(); }
+        else play(current, Math.max(0, posOf(current) + d));
+      }
+      else if (b.classList.contains('cp-rate')) { m.nextRate(); paint(); }
       else if (b.classList.contains('cp-seek')) { show(b.dataset.id!); play(b.dataset.id!, +b.dataset.t!); }
     });
   }

@@ -80,6 +80,8 @@ export class PlayerManager {
     this.layout();
   }
 
+  nextRate() { this.setRate(RATES[(RATES.indexOf(this.rate) + 1) % RATES.length]); }
+
   constructor(public host: HTMLElement) {
     this.io = new IntersectionObserver((es) => {
       for (const e of es) if (e.target === this.slot) this.slotVisible = e.intersectionRatio > 0.35;
@@ -124,6 +126,7 @@ export class PlayerManager {
     clearInterval(this.saver);
     clearInterval(this.ticker);
     if (st === 1) {
+      document.dispatchEvent(new Event('ssay:stop'));
       document.querySelectorAll<HTMLAudioElement>('.ls-audio').forEach((a) => a.pause());
       if (this.sound) this.lockScreen(true);
       this.ticker = window.setInterval(() => this.clock(), 1000);
@@ -216,7 +219,7 @@ export class PlayerManager {
     });
   }
 
-  private skip(d: number) { this.yt?.seekTo?.(Math.max(0, this.time() + d), true); this.clock(this.time()); }
+  skip(d: number) { this.yt?.seekTo?.(Math.max(0, this.time() + d), true); this.clock(this.time()); }
 
   // Time and progress in the floating window.
   private clock(t = this.time()) {
@@ -256,8 +259,11 @@ export class PlayerManager {
 
   layout() {
     const h = this.host;
-    const docked = !!this.slot && this.slot.isConnected && this.slotVisible && !this.pinned && !this.sound;
-    const mode = this.closed || this.inPip ? 'hidden' : docked ? 'docked' : 'mini';
+    const here = !!this.slot && this.slot.isConnected && this.slotVisible;
+    const docked = here && !this.pinned && !this.sound;
+    // The listen card has its own buttons, so the floating player waits until it is out of view.
+    const card = here && this.sound && this.slot!.classList.contains('cp-listen');
+    const mode = this.closed || this.inPip || card ? 'hidden' : docked ? 'docked' : 'mini';
     if (h.dataset.mode !== mode) h.dataset.mode = mode;
     h.dataset.pinned = String(this.pinned);
     h.toggleAttribute('data-sound', this.sound);
@@ -311,10 +317,7 @@ export class PlayerManager {
       this.host.dataset.size = n;
       localStorage.setItem('mpsize', n);
     }
-    else if (act === 'rate') {
-      const i = (RATES.indexOf(this.rate) + 1) % RATES.length;
-      this.setRate(RATES[i]);
-    }
+    else if (act === 'rate') this.nextRate();
     else if (act === 'back') {
       if (this.slot?.isConnected) { this.pinned = false; this.slot.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       else location.assign(this.meta.href);

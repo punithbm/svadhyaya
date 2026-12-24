@@ -42,8 +42,12 @@ const say = verse.swami ? `Hear Swami chant ${verse.ref}` : `Hear ${verse.ref} r
       if (same) return;
       // A running drill gives way to the button.
       document.querySelector<HTMLElement>('.practice[data-running] .p-go')?.click();
-      a.src = b.dataset.ssay!;
-      a.currentTime = 0;
+      // A class that is playing pauses for the chant.
+      const m = (window as any).__svp;
+      if (m?.playing && [1, 3].includes(m.yt?.getPlayerState?.())) m.yt.pauseVideo();
+      const src = new URL(b.dataset.ssay!, location.href).href;
+      // The invocation goes on from where it was paused; a verse starts over.
+      if (a.src !== src || !b.hasAttribute('data-keep') || a.ended) { a.src = src; a.currentTime = 0; }
       a.play().then(() => {
         document.querySelectorAll(`.ssay[data-ref="${b.dataset.ref}"]`).forEach((x) => x.setAttribute('data-playing', ''));
         document.querySelectorAll(`.sloka[data-ref="${b.dataset.ref}"] .line`).forEach((x) => x.classList.add('ssay-on', 'on'));

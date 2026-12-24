@@ -137,6 +137,7 @@ const payload = JSON.stringify(verses.map((v) => ({ ref: v.ref, swami: v.swami, 
       const reps = +q<HTMLSelectElement>('.p-reps').value, rate = +q<HTMLSelectElement>('.p-rate').value;
       localStorage.setItem('drill3', JSON.stringify({ reps, rate }));
       document.dispatchEvent(new CustomEvent('ssay:stop'));
+      { const m = manager(); if (m?.playing && [1, 3].includes(m.yt?.getPlayerState?.())) m.yt.pauseVideo(); } // the class gives way too
       setRunning(true);
       active = runDrill(list, reps, rate, {
         onVerse: (v, source, rep) => {

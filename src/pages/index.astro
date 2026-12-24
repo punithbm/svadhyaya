@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import Sloka from '../components/Sloka.astro';
+import SwamiSay from '../components/SwamiSay.astro';
+import Invocation from '../components/Invocation.astro';
 import Teacher from '../components/Teacher.astro';
 import { verseByRef, chapters, lectures } from '../lib/data';
 import { yogaName, yogaNameKn } from '../lib/names';
@@ -26,6 +28,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
         <a class="btn" href="/start"><T en="Start here" kn="ಇಲ್ಲಿಂದ ಆರಂಭಿಸಿ" /> →</a>
         <a class="btn ghost" href="/path"><T en="See the whole path" kn="ಇಡೀ ದಾರಿ ನೋಡಿ" /></a>
       </p>
+      <Invocation />
       <div class="resume" hidden>
         <a class="r-verse" href="/" hidden><T en="Continue at verse" kn="ಶ್ಲೋಕ ಮುಂದುವರಿಸಿ:" /> <b class="resume-ref"></b> →</a>
         <a class="r-page" href="/" hidden><T en="Back to" kn="ಮರಳಿ:" /> <b></b> →</a>
@@ -38,6 +41,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
 
     <div class="sample">
       <p class="sample-cap"><T en="How a verse page reads (2.47)" kn="ಶ್ಲೋಕದ ಪುಟ ಹೀಗಿರುತ್ತದೆ (2.47)" /></p>
+      <div class="sample-box">
       <a class="ruled sample-card" href="/gita/2/47">
         <span class="tag verse"><T en="The verse" kn="ಶ್ಲೋಕ" /></span>
         <Sloka verse={ex} />
@@ -45,9 +49,11 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
         <p class="sample-m i-kn">“{ex.knMeaning ?? ex.en.sivananda}”</p>
         <p class="sample-by"><span class="tag translator"><T en="Translation" kn="ಅನುವಾದ" /></span></p>
       </a>
+      <div class="sample-say"><SwamiSay verse={ex} label /></div>
+      </div>
       <div class="note sample-note">
         <T en={`Swami’s class #${exLec.num}, ${Math.round(exLec.duration / 60)} min.`} kn={`ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿ #${exLec.num}, ${Math.round(exLec.duration / 60)} ನಿಮಿಷ.`} /><br />
-        <T en="Hear him chant it, then watch him explain it." kn="ಅವರ ಪಠಣ ಕೇಳಿ, ನಂತರ ವಿವರಣೆ ನೋಡಿ." />
+        <T en="Hear him chant it, then explain it." kn="ಅವರ ಪಠಣ ಕೇಳಿ, ನಂತರ ವಿವರಣೆ ಕೇಳಿ." />
       </div>
     </div>
   </section>
@@ -91,6 +97,7 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
 <script>
   import { getLast } from '../lib/progress';
   import { manager, nowPlaying } from '../lib/player';
+  import { loadEpisodes } from '../lib/sound';
   import { fmtTime } from '../lib/time';
   document.addEventListener('astro:page-load', () => {
     const p = document.querySelector<HTMLElement>('.resume');
@@ -114,7 +121,8 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       const b = p.querySelector<HTMLButtonElement>('.r-listen')!;
       b.querySelector('span')!.textContent = `${kn ? 'ಕೇಳುವುದು ಮುಂದುವರಿಸಿ' : 'Keep listening'}: ${np.title} · ${fmtTime(np.t)}`;
       b.hidden = false; any = true;
-      b.onclick = () => { manager()?.play(np.id, np.t, { title: np.title, href: np.href.startsWith('/') && !np.href.startsWith('//') ? np.href : '/' }, null); b.hidden = true; };
+      loadEpisodes(); // ready before the tap
+      b.onclick = () => { manager()?.play(np.id, np.t, { title: np.title, href: np.href.startsWith('/') && !np.href.startsWith('//') ? np.href : '/' }, null, localStorage.getItem('cpmode') !== 'video'); b.hidden = true; };
     }
     p.hidden = !any;
   });
@@ -126,8 +134,9 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
   .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; padding-top: 72px; padding-bottom: 88px; align-items: center; }
   @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 40px; } }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
-  .sample { position: relative; }
-  .sample-cap { font: 400 1rem var(--hand); color: var(--muted); margin: 0 0 10px; }
+  .sample, .sample-box { position: relative; }
+  .sample-say { position: absolute; top: -18px; right: 16px; }
+  .sample-cap { font: 400 1rem var(--hand); color: var(--muted); margin: 0 0 20px; }
   .sample-card { --step: 36px; --off: 22px; display: block; padding: 22px 24px 14px 62px; color: inherit; text-decoration: none; }
   .sample-card > .tag { position: absolute; top: -11px; left: 54px; background: var(--card); }
   .sample-card :global(.s-dev) { font-size: 1.35rem !important; }
