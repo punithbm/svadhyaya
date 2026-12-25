@@ -2,19 +2,24 @@
 // Swami Sarvapriyananda's class: the sound from the Vedanta Society's podcast, which opens first,
 // or the video from their YouTube channel.
 import T from './T.astro';
-import { fmtTime, mins, type Lecture } from '../lib/data';
+import { fmtTime, lectureRange, mins, type Lecture } from '../lib/data';
 import podcast from '../data/podcast.json';
+import briefsJson from '../data/briefs.json';
+// One or two lines on what each class is about, by video id. A class without one shows only its title.
+const briefs = briefsJson as Record<string, { en: string; kn: string }>;
 const eps = podcast as Record<string, (string | number)[]>;
 const { lectures, loopKey, n, chants = [] } = Astro.props as { lectures: Lecture[]; loopKey: string; n?: number; chants?: { id: string; a: number; b: number }[] };
 const found = chants.filter((c) => lectures.some((l) => l.id === c.id));
 const fmtDate = (d: string | null) => (d ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : '');
+const short = (l: Lecture) => l.title.replace(/^Bhagavad Gita \| /, '');
+const shortKn = (l: Lecture) => (l.from == null ? `ಅಧ್ಯಾಯ ${l.ch} ಸಾರಾಂಶ` : `${l.from === l.to ? 'ಶ್ಲೋಕ' : 'ಶ್ಲೋಕಗಳು'} ${lectureRange(l)}`);
 const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\s*${n}\\b|\\b${n}(st|nd|rd|th)\\s+verse`, 'i').test(title);
 ---
 <section class="cp" data-loop-key={loopKey} data-chants={JSON.stringify(found)}>
   <div class="cp-tabs" role="tablist" data-titles={JSON.stringify(Object.fromEntries(lectures.map((l) => [l.id, `Class ${l.num} · ${l.title.replace(/^Bhagavad Gita \| /, '')}`])))}>
     {lectures.map((l, i) => (
       <button role="tab" type="button" class="cp-tab" aria-selected={i === 0 ? 'true' : 'false'} data-id={l.id}>
-        <span class="n">#{l.num}</span> {l.title.replace(/^Bhagavad Gita \| /, '')}
+        <span class="n">#{l.num}</span> <T en={short(l)} kn={shortKn(l)} />
       </button>
     ))}
   </div>
@@ -30,7 +35,10 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
         <div class="cp-listen" data-id={l.id} data-ep={JSON.stringify(eps[l.id])} data-dur={l.duration}>
           <div class="cp-head">
             <img src="/swami-sketch.webp" alt="" width="56" height="56" loading="lazy" />
-            <p class="cp-name">{l.title.replace(/^Bhagavad Gita \| /, '')}</p>
+            <div>
+              <p class="cp-name"><T en={short(l)} kn={shortKn(l)} /></p>
+              {briefs[l.id] && <p class="cp-brief"><T en={briefs[l.id].en} kn={briefs[l.id].kn} /></p>}
+            </div>
           </div>
           <input class="cp-bar" type="range" min="0" max={l.duration} value="0" step="1" autocomplete="off" aria-label="Position in the class" />
           <div class="cp-times"><span class="cp-t">0:00</span><span class="cp-d">{fmtTime(l.duration)}</span></div>
@@ -94,6 +102,7 @@ const verseHit = (title: string) => n != null && new RegExp(`\\b(verse|verses)\\
   .cp-head { display: flex; align-items: center; gap: 14px; }
   .cp-head img { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: var(--paper); border: 1px solid var(--line); }
   .cp-name { margin: 0; font-weight: 600; line-height: 1.35; }
+  .cp-brief { margin: 3px 0 0; font-size: 0.92rem; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
   .cp-bar { --p: 0%; display: block; width: 100%; height: 24px; margin: 12px 0 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
   .cp-bar::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--sage) var(--p), color-mix(in srgb, var(--sage) 24%, transparent) var(--p)); }
   .cp-bar::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--sage) var(--p), color-mix(in srgb, var(--sage) 24%, transparent) var(--p)); }

@@ -50,8 +50,8 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
       </a>
       <div class="sample-say"><SwamiSay verse={ex} label /></div>
       <div class="note sample-note">
-        <T en={`Swami’s class #${exLec.num}, ${Math.round(exLec.duration / 60)} min.`} kn={`ಸ್ವಾಮೀಜಿಯವರ ತರಗತಿ #${exLec.num}, ${Math.round(exLec.duration / 60)} ನಿಮಿಷ.`} /><br />
-        <T en="Hear him chant it, then explain it." kn="ಅವರ ಪಠಣ ಕೇಳಿ, ನಂತರ ವಿವರಣೆ ಕೇಳಿ." />
+        <T en={`Swami’s class #${exLec.num}, ${Math.round(exLec.duration / 60)} min.`} kn={`ಸ್ವಾಮೀಜಿ ತರಗತಿ #${exLec.num}, ${Math.round(exLec.duration / 60)} ನಿಮಿಷ.`} /><br />
+        <T en="Hear him chant it, then explain it." kn="ಪಠಣ ಕೇಳಿ, ನಂತರ ವಿವರಣೆ." />
       </div>
       </div>
       <Invocation />
@@ -144,6 +144,8 @@ const taught = chapters.reduce((a, c) => a + c.taught, 0);
   .sample-m { margin: 0 0 0; color: var(--ink-2); font-size: 1rem; line-height: 36px; }
   .sample-by { margin: 0; line-height: 36px; }
   .sample-note { position: absolute; right: -10px; bottom: -48px; max-width: 250px; font-size: 1.02rem; }
+  :global(html[data-lang='kn']) .sample-note { max-width: 300px; font-size: 0.98rem; }
+  :global(html[data-lang='kn']) .sample-say { top: -26px; }
   @media (max-width: 900px) { .sample-note { position: static; margin-top: 16px; max-width: none; } }
   @media (max-width: 640px) {
     .hero { padding-top: 28px; padding-bottom: 48px; gap: 36px; }

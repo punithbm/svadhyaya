@@ -28,7 +28,7 @@ const one = (c: Lecture) => c.from === c.to;
         {prev ? <a class="btn ghost sm" href={`/classes/${prev.num}`}>← <T en={`Class ${prev.num}`} kn={`ತರಗತಿ ${prev.num}`} /></a> : <span />}
         {next && (
           <a class="btn sm" href={`/classes/${next.num}`}>
-            <T en={`Next: class ${next.num}`} kn={`ಮುಂದಿನದು: ತರಗತಿ ${next.num}`} /> →
+            <T en={`Next: class ${next.num}`} kn={`ತರಗತಿ ${next.num}`} /> →
           </a>
         )}
       </nav>

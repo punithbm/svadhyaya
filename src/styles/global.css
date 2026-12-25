@@ -79,7 +79,13 @@ button { font: inherit; color: inherit; }
 
 /* language and script switching */
 html[data-lang='en'] .i-kn, html[data-lang='kn'] .i-en { display: none !important; }
-html[data-lang='kn'] body { font-size: 16.5px; line-height: 1.75; }
+/* Kannada letters are wide with marks above and below: a little larger, with more room between lines.
+   The handwriting font has no Kannada, so notes and small headings use the Kannada font instead. */
+html[data-lang='kn'] { font-size: 106.25%; --hand: 'Noto Sans Kannada Variable', sans-serif; }
+html[data-lang='kn'] body { font-size: 17.5px; line-height: 1.75; }
+html[data-lang='kn'] :is(h1, h2, h3) { line-height: 1.35; letter-spacing: 0; }
+html[data-lang='kn'] .kicker { font-size: 1.1rem; line-height: 1.5; }
+html[data-lang='kn'] .note { line-height: 1.7; }
 .s-dev, .s-kn, .s-iast { display: none; }
 html[data-script='dev'] .s-dev, html[data-script='kn'] .s-kn, html[data-script='iast'] .s-iast { display: block; }
 
