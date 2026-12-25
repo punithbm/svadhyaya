@@ -50,6 +50,8 @@ function savePos(id: string, t: number, dur: number, meta: Meta) {
   } else if (t > 5) localStorage.setItem('np', JSON.stringify({ id, t: Math.floor(t), title: meta.title, href: meta.href, at: Date.now() }));
 }
 const RATES = [1, 1.25, 1.5, 1.75, 2];
+// Phones and tablets stop a YouTube video when they lock or the page is left. Computers don't.
+const onPhone = () => matchMedia('(pointer: coarse)').matches;
 const PV = { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 1 } as const;
 
 export class PlayerManager {
@@ -71,7 +73,8 @@ export class PlayerManager {
   private saver = 0;
   private ticker = 0;
   private dragging = false;
-  private locked = false; // the lock screen buttons are ours
+  private locked = ''; // title on the lock screen while its buttons are ours
+  private ranAt = 0; // when the video was last seen playing
   rate = (() => { const r = Number(localStorage.getItem('rate')); return RATES.includes(r) ? r : 1; })();
   setRate(r: number) {
     this.rate = r;
@@ -103,7 +106,7 @@ export class PlayerManager {
       this.lockScreen(false);
     }, true);
     addEventListener('pagehide', () => this.save());
-    document.addEventListener('visibilitychange', () => document.hidden && this.save());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.save(); this.handOver(); } });
     try {
       (navigator as any).mediaSession?.setActionHandler('enterpictureinpicture', () => this.popOut());
     } catch {}
@@ -125,12 +128,14 @@ export class PlayerManager {
     let st = -1; try { st = this.yt?.getPlayerState?.() ?? -1; } catch {}
     clearInterval(this.saver);
     clearInterval(this.ticker);
+    if (!this.sound) this.ranAt = st === 1 ? Infinity : this.ranAt === Infinity ? Date.now() : this.ranAt;
     if (st === 1) {
       document.dispatchEvent(new Event('ssay:stop'));
       document.querySelectorAll<HTMLAudioElement>('.ls-audio').forEach((a) => a.paused || a.pause());
       if (this.sound) this.lockScreen(true);
       this.ticker = window.setInterval(() => this.clock(), 1000);
-      this.saver = window.setInterval(() => this.save(), 5000);
+      this.saver = window.setInterval(() => { this.save(); this.keepReady(); }, 5000);
+      this.keepReady();
       try { if (this.yt.getPlaybackRate?.() !== this.rate) this.yt.setPlaybackRate(this.rate); } catch {}
     }
     else if (st === 2 || st === 0) this.save();
@@ -149,6 +154,7 @@ export class PlayerManager {
       if (start == null && this.id === id && !this.closed) start = this.time();
       try { this.yt?.pauseVideo?.(); } catch {}
       this.sound = sound;
+      this.ranAt = 0;
       if (!sound) this.lockScreen(false);
     }
     this.closed = false;
@@ -167,6 +173,8 @@ export class PlayerManager {
       return this.snd;
     }
     this.id = id;
+    // Loaded inside the tap, so iOS lets the sound start by itself when the phone locks.
+    if (onPhone() && hasSound(id) && !this.snd.loaded(id)) this.snd.load(id, start ?? 0);
     const YT = await ytApi();
     if (this.sound || this.id !== id) return this.yt;
     if (!this.video) {
@@ -193,6 +201,22 @@ export class PlayerManager {
     return this.yt;
   }
 
+  // While the video plays on a phone, the sound waits at the same moment.
+  private keepReady() {
+    if (this.sound || !this.id || !onPhone() || !hasSound(this.id)) return;
+    if (this.snd.loaded(this.id)) this.snd.seekTo(this.time());
+    else this.snd.load(this.id, this.time());
+  }
+
+  // The phone locked, or the page was left, with the video on: the sound carries on from there.
+  // It stays with the sound afterwards, so coming back never cuts it.
+  private handOver() {
+    if (this.sound || this.closed || this.inPip || !this.id || !onPhone() || !hasSound(this.id)) return;
+    // The phone may have paused the video a moment before telling the page.
+    if (Date.now() - this.ranAt > 400) return;
+    this.play(this.id, this.time(), this.meta, undefined, true);
+  }
+
   // The podcast did not load: carry on with the video from the same moment.
   private soundFailed() {
     if (!this.sound || this.closed || !this.id) return;
@@ -204,8 +228,11 @@ export class PlayerManager {
   // Title and buttons on the lock screen and in the car.
   private lockScreen(on: boolean) {
     const ms = navigator.mediaSession;
-    if (!ms || (!on && !this.locked)) return;
-    this.locked = on;
+    if (!ms || (on ? this.locked === this.meta.title : !this.locked)) return;
+    this.locked = on ? this.meta.title : '';
+    // Tells iOS this is a long listen, so it holds the speaker through a lock.
+    const as = (navigator as any).audioSession;
+    if (as) try { as.type = on ? 'playback' : 'auto'; } catch {}
     if (!on) ms.playbackState = 'none';
     const h: Record<string, MediaSessionActionHandler> = {
       play: () => this.snd.playVideo(),
@@ -249,7 +276,9 @@ export class PlayerManager {
     this.closed = true;
     clearInterval(this.ticker);
     this.vid = null;
-    if (this.sound) { this.snd.stopVideo(); this.sound = false; this.lockScreen(false); }
+    this.ranAt = 0;
+    this.snd.stopVideo();
+    if (this.sound) { this.sound = false; this.lockScreen(false); }
     try { this.video?.stopVideo?.(); } catch {}
     this.layout();
     this.emit();

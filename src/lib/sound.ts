@@ -23,7 +23,7 @@ export class Sound {
       if (this.want != null) { this.el.currentTime = this.want; this.want = null; }
     });
     for (const e of ['play', 'playing', 'pause', 'waiting', 'ended']) this.el.addEventListener(e, onState);
-    this.el.addEventListener('error', () => this.id && onFail());
+    this.el.addEventListener('error', () => { if (this.id) { this.id = null; onFail(); } });
   }
   // Everything up to play() runs inside the tap, which iOS insists on.
   load(id: string, t: number) {
